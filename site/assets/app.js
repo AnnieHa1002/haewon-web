@@ -946,13 +946,13 @@
   var GLYPH = { bell: '🔔', buy: '🧾', cal: '📅', mail: '✉' };
   var ICON_IMG = { sms: 'img/icon/chat.png', rec: 'img/icon/rec.png', memo: 'img/icon/memo.png', photo: 'img/icon/photo.png', doran: 'img/icon/doran.png', call: 'img/icon/phone.png', er: 'img/brand/hospital_color.png' };
   // 내용이 하나도 없는 앱은 홈에 두지 않는다 (작가가 채우면 저절로 생긴다)
-  function devMsgs(dev, kind) { var re = new RegExp('^' + dev + '-' + kind + '-'); return D.messages.filter(function (m) { return re.test(m.id); }); }
+  function devKind(dev, kind) { var re = new RegExp('^' + dev + '-' + kind + '-'); return D.messages.filter(function (m) { return re.test(m.id); }); }
   function appHas(dev, app) {
     if (/^b\//.test(app)) return devPosts(dev, app.slice(2)).length > 0;
-    if (app === 'sms') return devMsgs(dev, 'SMS').length > 0;
-    if (app === 'calls') return devMsgs(dev, 'CALL').length > 0;
-    if (app === 'rec') return devMsgs(dev, 'REC').length > 0;
-    if (app === 'er') return devMsgs(dev, 'ER').length > 0;
+    if (app === 'sms') return devKind(dev, 'SMS').length > 0;
+    if (app === 'calls') return devKind(dev, 'CALL').length > 0;
+    if (app === 'rec') return devKind(dev, 'REC').length > 0;
+    if (app === 'er') return devKind(dev, 'ER').length > 0;
     if (app === 'doran') return phoneChats(dev).rooms.length > 0;
     return true;
   }
@@ -1051,7 +1051,7 @@
   var DEV_ME = { S15: 'seo_jeongui' };
   function headOf(x) { var m = x.match(/^\(([^)]*)\)\s*/); return m ? { tag: m[1], body: x.slice(m[0].length) } : { tag: '', body: x }; }
   function smsApp(dev, who) {
-    var me = DEV_ME[dev], list = devMsgs(dev, 'SMS').map(function (m) { return Object.assign({}, m, { x: headOf(m.x).body }); });
+    var me = DEV_ME[dev], list = devKind(dev, 'SMS').map(function (m) { return Object.assign({}, m, { x: headOf(m.x).body }); });
     var rooms = {};
     list.forEach(function (m) { var o = m.f === me ? m.to : m.f; (rooms[o] = rooms[o] || []).push(m); });
     if (who) return appBar(dev, nick(who) || who, href(dev, 'sms')) + chatHTML(rooms[who] || [], me, 'sms');
@@ -1062,7 +1062,7 @@
   }
   // 통화 기록(메시지 탭): 머리말 '(통화 기록 · 발신 · 3분 20초)'만 보여 주고 뒤의 설명은 제작 메모로 본다
   function msgCallApp(dev) {
-    var list = devMsgs(dev, 'CALL').slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; });
+    var list = devKind(dev, 'CALL').slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; });
     return appBar(dev, '통화 기록') + '<ul class="d-calls">' + list.map(function (m) {
       var tag = headOf(m.x).tag.split('·').map(function (t) { return t.trim(); }).filter(function (t) { return t && t !== '통화 기록'; });
       var who = m.f === DEV_ME[dev] ? m.to : m.f;
@@ -1071,7 +1071,7 @@
   }
   // 녹음: 소리 없이 자막으로만 재생
   function recApp(dev, id) {
-    var list = devMsgs(dev, 'REC').slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; });
+    var list = devKind(dev, 'REC').slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; });
     if (id) {
       var m = list.find(function (x) { return x.id === id; }), hd = headOf(m.x);
       return appBar(dev, '녹음', href(dev, 'rec')) + '<div class="d-rec"><div class="rec-wave"></div><p class="rec-meta">' + when(m.d) + ' · ' + esc(hd.tag.replace(/^녹음 앱\s*·\s*/, '')) + '</p><div class="rec-sub">' + esc(hd.body).replace(/\n/g, '<br>') + '</div></div>';
