@@ -87,7 +87,7 @@
   function ampm(d) { var h = +d.slice(11, 13), m = d.slice(14, 16); return (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':' + m; }
   function href() { return '#/' + Array.prototype.map.call(arguments, encodeURIComponent).join('/'); }
   function qs(o) { var a = []; for (var k in o) if (o[k] !== '' && o[k] != null) a.push(k + '=' + encodeURIComponent(o[k])); return a.length ? '?' + a.join('&') : ''; }
-  function excerpt(x, n) { x = x.replace(/\[(사진|캡처)[^\]]*\]/g, '').replace(/\s+/g, ' ').trim(); return x.length > n ? x.slice(0, n) + '…' : x; }
+  function excerpt(x, n) { x = x.replace(/⟦작가⟧/g, '(작가 글 들어갈 자리)').replace(/\[(사진|캡처)[^\]]*\]/g, '').replace(/\s+/g, ' ').trim(); return x.length > n ? x.slice(0, n) + '…' : x; }
   function tint(id, s, l) { return 'hsl(' + (+hash(id) % 360) + ' ' + (s || 28) + '% ' + (l || 78) + '%)'; }
 
   var toastT;
@@ -105,6 +105,7 @@
     x.split('\n').forEach(function (line) {
       var t = line.trim(), m = t.match(/^\[(사진|캡처)\s*[:：]?\s*([\s\S]*?)\]$/);
       if (!t) { flush(); return; }
+      if (t === '⟦작가⟧') { flush(); out.push('<p><span class="tbd">작가 글 들어갈 자리</span></p>'); return; }
       if (m) {
         flush();
         if (id && PHOTO[id] && !used) { used = true; out.push('<figure class="ph-img"><img src="' + esc(PHOTO[id]) + '" alt="' + esc(m[2]) + '" loading="lazy"></figure>'); }
@@ -799,59 +800,11 @@
       else if (/^\[사진\]/.test(x)) inner = (PHOTO[m.id] ? '<img class="b-img" src="' + PHOTO[m.id] + '" alt="사진" loading="lazy">' : '<span class="b-ph">사진</span>') + esc(x.replace(/^\[사진\]\s*/, ''));
       else if (/^\[해원일보 링크\]/.test(x)) inner = '<span class="b-link">해원일보 · 기사 링크</span>' + esc(x.replace(/^\[해원일보 링크\]\s*/, ''));
       else if (/^\(받은 메시지/.test(x)) inner = '<span class="b-fw">' + esc(x.match(/^\(([^)]*)\)/)[1]) + '</span>' + esc(x.replace(/^\([^)]*\)\s*/, ''));
-      else inner = esc(x).replace(/\n/g, '<br>');
+      else inner = esc(x).replace(/\n/g, '<br>').replace(/⟦작가⟧/g, '<span class="tbd">작가 글 들어갈 자리</span>');
       h += '<div class="msg ' + (mine ? 'me' : 'you') + (m.fail ? ' fail' : '') + '">' + (!mine && names ? '<div class="who">' + esc(names(m.f)) + '</div>' : '') + '<div class="row">' + (m.fail ? '<i class="b-x">!</i>' : '') + '<div class="bub">' + inner + '</div><em>' + ampm(m.d) + '</em></div>' + (m.fail ? '<div class="b-failnote">전송 실패 · 차단된 번호</div>' : '') + '</div>';
     });
     return h + '</div>';
   }
-  function statusBar(time) { return '<div class="sbar"><span>' + (time || '19:14') + '</span><span>▂▄▆ 〒 ▮▮▮▯</span></div>'; }
-  function phone(cls, inner, title) { return { html: '<div class="phone ' + cls + '">' + inner + '</div>', title: title, skin: 'dev' }; }
-
-  // 기기별 연락처 표시 이름 (저장 이름)
-  var CONTACT = {
-    S2: { late_letter: '나', next_stop: '기사님' },
-    S3: { late_letter: '제비', sojin_doran: '소진' },
-    S13: { nare_nowhere: '나래' },
-    S14: { next_stop: '다음이 ♥' }
-  };
-  function cname(dev, id) { return (CONTACT[dev] && CONTACT[dev][id]) || nick(id); }
-  var OWNER = { S2: 'late_letter', S3: 'next_stop' };
-
-  function devMsgs(dev, kind) {
-    return D.messages.filter(function (m) { return m.s === dev && (!kind || m.id.indexOf(kind) >= 0); });
-  }
-  function devThreads(dev, kind) {
-    var me = OWNER[dev], by = {};
-    devMsgs(dev, kind).forEach(function (m) { var o = m.f === me ? m.to : m.f; (by[o] = by[o] || []).push(m); });
-    return Object.keys(by).map(function (k) { return { who: k, list: by[k], last: by[k][by[k].length - 1] }; }).sort(function (a, b) { return a.last.d < b.last.d ? 1 : -1; });
-  }
-  function threadList(dev, app, kind) {
-    return '<ul class="d-threads">' + devThreads(dev, kind).map(function (t) {
-      return '<li><a href="' + href(dev, app, t.who) + '">' + (AVATAR[t.who] ? '<span class="d-av img' + (AVATAR[t.who].indexOf('brand/') >= 0 ? ' fit' : '') + '"><img src="' + AVATAR[t.who] + '" alt=""></span>' : '<span class="d-av" style="background:' + tint(t.who, 30, 70) + '">' + esc(cname(dev, t.who).slice(0, 1)) + '</span>') + '<div><b>' + esc(cname(dev, t.who)) + '</b><p>' + esc(excerpt(t.last.x, 34)) + '</p></div><em>' + short(t.last.d) + '</em></a></li>';
-    }).join('') + '</ul>';
-  }
-  function appBar(dev, title, back) {
-    return '<div class="d-bar">' + (back ? '<a href="' + back + '">‹</a>' : '<a href="#/' + dev + '">‹</a>') + '<b>' + esc(title) + '</b><span></span></div>';
-  }
-  // 앱 경로가 'b/메모장'처럼 '/'를 품으면 나눠서 붙인다 (통째로 인코딩하면 '%2F'가 되어 라우터가 못 알아본다)
-  function appHref(dev, app, id) { return href.apply(null, [dev].concat(app.split('/'), id ? [id] : [])); }
-  function devPosts(dev, board) { return D.posts.filter(function (p) { return p.s === dev && p.b === board && p.c.t !== 'vault'; }); }
-  function notesList(dev, board, app, list) {
-    list = (list || devPosts(dev, board)).sort(function (a, b) { return a.d < b.d ? 1 : -1; });
-    return '<ul class="d-notes">' + list.map(function (p) {
-      return '<li><a href="' + appHref(dev, app, p.id) + '"><b>' + esc(p.t) + '</b><p>' + esc(excerpt(p.x, 40)) + '</p><em>' + ymd(p.d) + '</em></a></li>';
-    }).join('') + '</ul>';
-  }
-  function gallery(dev, board, app) {
-    var list = devPosts(dev, board).sort(function (a, b) { return a.d < b.d ? 1 : -1; });
-    return '<div class="d-gal">' + list.map(function (p) {
-      var bg = PHOTO[p.id] ? '#333 url(&quot;' + esc(PHOTO[p.id]) + '&quot;) center/cover' : 'linear-gradient(150deg,' + tint(p.id, 18, 72) + ',' + tint(p.id + 'g', 22, 52) + ')';
-      return '<a href="' + appHref(dev, app, p.id) + '" style="background:' + bg + '"><span>' + esc(p.t) + '</span></a>';
-    }).join('') + '</div>';
-  }
-  function photoView(p) { return '<div class="d-photo">' + rich(p.x, p.id) + '<div class="d-meta">' + esc(p.t) + ' · ' + when(p.d) + '</div></div>'; }
-  function noteView(p) { return '<div class="d-note"><h2>' + esc(p.t) + '</h2><div class="d-meta">' + when(p.d) + '</div>' + rich(p.x, p.id) + '</div>'; }
-
   function lockedFor(dev) {
     var f = st.fail[dev];
     if (f && f.until && Date.now() < f.until) return Math.ceil((f.until - Date.now()) / 1000);
@@ -869,127 +822,323 @@
     save(); return false;
   }
 
-  // ── S2 송은혜의 휴대폰 ────────────────────────────────────
-  // 진행 카드 D에서 보관함 꾸러미의 '제비의 휴대폰' 카드 QR로 들어온다. 잠금 없음
+  // ── 휴대폰 일곱 대 ──────────────────────────────────────
+  // 기준: 원고 「휴대폰 화면 스펙 · 빌드용」 탭(12-02 새 판). 글은 시트, 화면 모양·여는 조건은 스펙.
+  // 홈 = 위젯 한 줄 + 앱 격자 + 아래 고정 줄(독). 독은 전화·도란·인터넷·사진, 없는 앱은 다음 앱으로 채운다.
+  var PHONE_TIME = '';            // 상태 표시줄 시각 [작가]: 정해지면 '20:50'처럼 넣는다
+  var PHONE_DATE = '7월 24일 (목)';
+  var PHONE_SLUG = { haneul: 'S12', byeolkkot: 'S13', oegolsu: 'S14', gaudi: 'S15', bareum: 'S18' };
+  var DOCK = ['call', 'doran', 'web', 'photo'];
+  var DEVS = {
+    S2: { title: '송은혜의 휴대폰', me: 'late_letter', wall: 'w-gosu', tbd: "배경: '고수인쇄' 간판 앞 두 사람(1998.5)", bat: 47,
+      apps: ['doran', 'sms', 'memo', 'photo', 'web', 'alarm'], fav: ['S1', 'S5'], alarms: [['04:30', '고수 씨 깨우기', 0]],
+      board: { memo: '메모', photo: '사진첩' } },
+    S3: { title: '이다음의 휴대폰', me: 'next_stop', wall: 'w-sea', bat: 100, crack: 1,
+      apps: ['doran', 'memo', 'rec', 'photo', 'vault', 'call'], board: { memo: '메모', photo: '수첩 사진', rec: '녹음 목록', call: '통화 기록' } },
+    S12: { title: '하늘바라기의 휴대폰', lock: 4, wall: 'w-bujeok', tbd: '배경: 노란 부적 사진(붉은 글씨, 금방울당 도장)', bat: 82, size: 'big', widget: 'clock',
+      apps: ['call', 'doran', 'web', 'photo', 'cal', 'memo', 's6'], fav: ['S6', 'S5'], badge: { s6: 1 }, speed: '방 선생님',
+      board: { photo: '사진첩', cal: '달력', memo: '메모', call: '통화 기록' } },
+    S13: { title: '별꽃의 휴대폰', lock: 4, wall: 'w-navy', bat: 34, widget: 'memo', widgetMemo: 'S13-MEMO-009',
+      apps: ['memo', 'work', 'call', 'doran', 'web', 'photo', 'rec', 'locked'], folders: { work: ['업무', ['mail', 'cal']] }, fav: ['S1', 'S5'],
+      board: { memo: '메모장', photo: '사진첩', cal: '달력', call: '통화 기록' } },
+    S14: { title: '외골수의 휴대폰', lock: 4, wall: 'w-couple', tbd: '배경: 다음이와 둘이 찍은 사진(퇴근길 공장 앞, 트럭 조수석 셀카)', bat: 12, widget: 'dday', me: '한소진',
+      apps: ['doran', 'sms', 'memo', 'call', 'web', 'photo', 'alarm'], fav: ['S7', 'S1'], alarms: [['06:00', '다음이 모닝콜', 1]],
+      board: { memo: '메모', photo: '사진첩' } },
+    S15: { title: '가우디의 휴대폰', lock: 4, wall: 'w-bridge', tbd: '배경: 비 오는 밤의 해원대교 사진 · 찍은 사람: 바름', bat: 91, size: 'small', me: 'seo_jeongui',
+      apps: ['mail', 'er', 'doran', 'sms', 'call', 'rec', 'web', 'photo', 'calc'], fav: ['S1', 'S5'], board: { photo: '사진첩' } },
+    S18: { title: '바름의 휴대폰', lock: 8, wall: 'w-lego', apps: [] }
+  };
+  var APP = {
+    call: ['전화', 'img/icon/phone.png'], doran: ['도란', 'img/icon/doran.png'], web: ['인터넷', '', '◎'], photo: ['사진', 'img/icon/photo.png'],
+    sms: ['문자', 'img/icon/chat.png'], mail: ['메일', '', '✉'], memo: ['메모', 'img/icon/memo.png'], cal: ['달력', '', ''], rec: ['녹음', 'img/icon/rec.png'],
+    alarm: ['알람', '', '⏰'], calc: ['계산기', '', '±'], vault: ['보안 폴더', '', '🔒'], er: ['해원의료원 상담', 'img/brand/hospital_color.png'],
+    s6: ['금방울당', 'img/brand/geumbangul_color.png'], locked: ['', '', '🔒']
+  };
+  var CONTACT = {
+    S2: { late_letter: '나', next_stop: '기사님' },
+    S3: { late_letter: '제비', sojin_doran: '소진' },
+    S13: { nare_nowhere: '나래' },
+    S14: { next_stop: '다음이 ♥', '김 반장 (생산2팀)': '김 반장' },
+    S15: { ex_wife: '애 엄마' }
+  };
+  function cname(dev, id) { return (CONTACT[dev] && CONTACT[dev][id]) || nick(id) || id; }
+  function tbd(label) { return '<span class="tbd">' + esc(label || '작가 글 들어갈 자리') + '</span>'; }
+  function devPosts(dev, board) { return D.posts.filter(function (p) { return p.s === dev && p.b === board && p.c.t !== 'vault'; }); }
+  function devKind(dev, kind) { var re = new RegExp('^' + dev + '-' + kind + '-\\d+$'); return D.messages.filter(function (m) { return re.test(m.id); }); }
+  function headOf(x) { var m = x.match(/^\(([^)]*)\)\s*/); return m ? { tag: m[1], body: x.slice(m[0].length) } : { tag: '', body: x }; }
+  function byDate(desc) { return function (a, b) { return a.d < b.d ? (desc ? 1 : -1) : a.d > b.d ? (desc ? -1 : 1) : 0; }; }
+  function seen(id) { return !!(st.seen && st.seen[id]); }
+  function markSeen(ids) { st.seen = st.seen || {}; var ch = false; ids.forEach(function (i) { if (!st.seen[i]) { st.seen[i] = 1; ch = true; } }); if (ch) save(); }
+
+  // ── 상태 표시줄 · 잠금 화면 · 홈 ─────
+  function sbar(dev) {
+    var d = DEVS[dev];
+    return '<div class="sbar"><span>' + (PHONE_TIME || '<i class="tbd-t" title="시각은 작가가 정한다">--:--</i>') + ' <small>' + PHONE_DATE + '</small></span><span>▂▄▆ ' + (d.bat != null ? d.bat + '%' : '') + ' <i class="bat"><b style="width:' + (d.bat || 50) + '%"></b></i></span></div>';
+  }
+  function phone(dev, inner, inApp) {
+    var d = DEVS[dev];
+    return { html: '<div class="phone dv p-' + dev + (d.size ? ' sz-' + d.size : '') + (inApp ? ' in' : '') + '">' + inner + (d.crack ? crackSVG() : '') + '</div>', title: d.title, skin: 'dev' };
+  }
+  function crackSVG() { return '<svg class="crack" viewBox="0 0 100 200" preserveAspectRatio="none"><path d="M78 0 L70 38 L84 61 L66 90 L72 120 M70 38 L52 44 L40 70 M84 61 L100 66 M66 90 L45 104 L30 140 L34 200 M72 120 L95 150" /></svg>'; }
+  function lockScreen(dev) {
+    var d = DEVS[dev], wait = lockedFor(dev), n = d.lock;
+    var extra = dev === 'S18' ? '<div class="lego-case"><span class="lego">🧱</span><p>노란 케이스 · 레고 다리 스티커</p></div><p class="pl-hint">잠금 힌트: ' + tbd() + '</p>' : '';
+    return sbar(dev) + '<div class="home ' + d.wall + ' p-lock"><div class="pl-clock">' + (PHONE_TIME || '--:--') + '</div><div class="pl-date">7월 24일 목요일</div>' + extra +
+      '<form class="vault pl-form" data-vault="' + dev + '"><p>잠금 해제 번호 ' + (n === 8 ? '' : '네 자리') + '</p><input name="pw" type="password" inputmode="numeric" maxlength="' + (n === 8 ? 10 : 4) + '" autocomplete="off" ' +
+      (wait ? 'disabled placeholder="' + wait + '초 후에 다시"' : 'placeholder="' + (n === 8 ? '••••-••-••' : '••••') + '"') + '><button class="btn"' + (wait ? ' disabled' : '') + '>열기</button><p class="login-err" hidden></p></form>' +
+      (d.tbd ? '<span class="wall-tbd">' + esc(d.tbd) + ' — 그림 자리</span>' : '') + '</div>';
+  }
+  function appIcon(dev, a) {
+    var d = DEVS[dev], m = APP[a] || ['', '', '?'], label = m[0], to = href(dev, a), b = badge(dev, a), ic;
+    if (d.folders && d.folders[a]) {
+      label = d.folders[a][0];
+      ic = '<i class="ic folder">' + d.folders[a][1].map(function (x) { return '<span>' + iconInner(x) + '</span>'; }).join('') + '</i>';
+    } else ic = '<i class="ic a-' + a + '">' + iconInner(a) + '</i>';
+    if (a === 'locked') label = '잠긴 폴더';
+    return '<a href="' + to + '">' + ic + (b ? '<em class="badge">' + b + '</em>' : '') + '<span>' + esc(label) + '</span></a>';
+  }
+  function iconInner(a) {
+    var m = APP[a] || ['', '', '?'];
+    if (a === 'cal') return '<b class="cal-ic"><small>목</small>24</b>';
+    return m[1] ? '<img src="' + m[1] + '" alt="">' : m[2];
+  }
+  function dockOf(dev) {
+    var apps = DEVS[dev].apps.slice(), dock = DOCK.filter(function (a) { return apps.indexOf(a) >= 0; });
+    apps.forEach(function (a) { if (dock.length < 4 && dock.indexOf(a) < 0 && !(DEVS[dev].folders || {})[a] && a !== 'locked') dock.push(a); });
+    return dock;
+  }
+  function widget(dev) {
+    var w = DEVS[dev].widget;
+    if (w === 'clock') return '<div class="wg wg-clock"><b>' + (PHONE_TIME || '--:--') + '</b><span>7월 24일 (목) · 음력 6월 30일</span><em>오늘 · 19:00 다독임 4층</em></div>';
+    if (w === 'dday') return '<div class="wg wg-dday"><span>다음이 ♥</span><b>D+2305</b></div>';
+    if (w === 'memo') {
+      var m = POST[DEVS[dev].widgetMemo] || devPosts(dev, DEVS[dev].board.memo).sort(byDate(1))[0];
+      return m ? '<a class="wg wg-memo" href="' + href(dev, 'memo', m.id) + '"><span>메모 · ' + ymd(m.d) + '</span><p>' + esc(excerpt(m.x, 80)) + '</p></a>' : '';
+    }
+    return '';
+  }
+  function devHome(dev, open) {
+    var d = DEVS[dev], dock = dockOf(dev);
+    var grid = d.apps.filter(function (a) { return dock.indexOf(a) < 0; });
+    var folder = open && d.folders && d.folders[open] ? '<div class="fold-bg"><a class="fold-x" href="' + href(dev) + '" aria-label="닫기"></a><div class="fold"><b>' + esc(d.folders[open][0]) + '</b><div class="home-grid">' + d.folders[open][1].map(function (a) { return appIcon(dev, a); }).join('') + '</div></div></div>' : '';
+    return sbar(dev) + '<div class="home ' + d.wall + '">' + widget(dev) + '<div class="home-grid">' + grid.map(function (a) { return appIcon(dev, a); }).join('') + '</div>' +
+      (dev === 'S2' ? caseHint() : '') + (d.tbd ? '<span class="wall-tbd">' + esc(d.tbd) + ' — 그림 자리</span>' : '') +
+      '<div class="dock">' + dock.map(function (a) { return appIcon(dev, a); }).join('') + '</div><a class="homebar" href="' + href(dev) + '" aria-label="홈"></a></div>' + folder;
+  }
+  function appBar(dev, title, back, right) {
+    return '<div class="d-bar"><a href="' + (back || href(dev)) + '" aria-label="뒤로">‹</a><b>' + esc(title) + '</b><span>' + (right || '') + '</span></div>';
+  }
+  function inApp(dev, h) { return phone(dev, sbar(dev) + '<div class="d-app">' + h + '</div><a class="homebar in" href="' + href(dev) + '" aria-label="홈"></a>', true); }
+
+  // ── 알림 숫자: 시트의 '읽지 않음' 수. 연 것은 이 기기에서 지운다 ─────
+  function badge(dev, a) {
+    if (a === 'mail') return mailList(dev).filter(function (m) { var o = mailOf(m); return o.folder === 'inbox' && o.unread && !mailRead(m.id); }).length;
+    if (a === 'sms') return devKind(dev, 'SMS').filter(function (m) { return m.u && m.to === DEVS[dev].me && !seen(m.id); }).length;
+    if (a === 's6' && DEVS[dev].badge) return seen(dev + '-s6') ? 0 : DEVS[dev].badge.s6;
+    if (DEVS[dev].folders && DEVS[dev].folders[a]) return DEVS[dev].folders[a][1].reduce(function (n, x) { return n + (badge(dev, x) || 0); }, 0);
+    return 0;
+  }
+
+  // ── S2 케이스 속 사진 ─────
   function caseHint() {
     return '<details class="case"><summary>케이스 안쪽에 접힌 사진이 끼워져 있다</summary><div class="case-ph"><div class="case-front" aria-label="바다 사진 출력물"></div><div class="case-back">기사님이 보내 준 바다.<br>봄에 간대요.</div></div></details>';
   }
-  function s2(parts) {
-    var app = parts[1], id = parts[2], h;
-    if (!app) {
-      h = statusBar('19:16') + '<div class="home sea-photo"><div class="home-grid">' +
-        '<a href="' + href('S2', 'doran') + '"><i class="ic doran"><img src="img/icon/doran.png" alt=""></i>도란</a><a href="' + href('S2', 'sms') + '"><i class="ic sms"><img src="img/icon/chat.png" alt=""></i>문자</a>' +
-        '<a href="' + href('S2', 'memo') + '"><i class="ic memo"><img src="img/icon/memo.png" alt=""></i>메모</a><a href="' + href('S2', 'photo') + '"><i class="ic photo"><img src="img/icon/photo.png" alt=""></i>사진첩</a></div>' +
-        caseHint() + '</div>';
-      return phone('p-s2', h, '송은혜의 휴대폰');
-    }
-    if (app === 'doran') h = id ? appBar('S2', cname('S2', id), href('S2', 'doran')) + chatHTML(devThreads('S2', 'DORAN').find(function (t) { return t.who === id; }).list, OWNER.S2, 'doran') : appBar('S2', '도란') + threadList('S2', 'doran', 'DORAN');
-    else if (app === 'sms') h = id ? appBar('S2', cname('S2', id), href('S2', 'sms')) + chatHTML(devThreads('S2', 'SMS').find(function (t) { return t.who === id; }).list, OWNER.S2, 'sms') : appBar('S2', '문자') + threadList('S2', 'sms', 'SMS');
-    else if (app === 'memo') h = id ? appBar('S2', '메모', href('S2', 'memo')) + noteView(POST[id]) : appBar('S2', '메모') + notesList('S2', '메모', 'memo');
-    else if (app === 'photo') h = id ? appBar('S2', '사진', href('S2', 'photo')) + photoView(POST[id]) : appBar('S2', '사진첩') + gallery('S2', '사진첩', 'photo');
-    return phone('p-s2 in', statusBar('19:16') + '<div class="d-app">' + h + '</div>', '송은혜의 휴대폰');
-  }
 
-  // ── S3 이다음의 휴대폰 ──────────────────────────────────
-  function s3(parts) {
-    var crack = '<svg class="crack" viewBox="0 0 100 200" preserveAspectRatio="none"><path d="M78 0 L70 38 L84 61 L66 90 L72 120 M70 38 L52 44 L40 70 M84 61 L100 66 M66 90 L45 104 L30 140 L34 200 M72 120 L95 150" /></svg>';
-    var app = parts[1], id = parts[2], h;
-    if (!app) {
-      h = '<div class="home sea"><div class="home-grid">' +
-        '<a href="' + href('S3', 'doran') + '"><i class="ic doran"><img src="img/icon/doran.png" alt=""></i>도란</a><a href="' + href('S3', 'memo') + '"><i class="ic memo"><img src="img/icon/memo.png" alt=""></i>메모</a>' +
-        '<a href="' + href('S3', 'rec') + '"><i class="ic rec"><img src="img/icon/rec.png" alt=""></i>녹음</a><a href="' + href('S3', 'note') + '"><i class="ic photo"><img src="img/icon/photo.png" alt=""></i>수첩 사진</a>' +
-        '<a href="' + href('S3', 'vault') + '"><i class="ic vault">' + (isOpen('S3F') ? '🔓' : '🔒') + '</i>보안 폴더</a>' +
-        '<a href="#" data-act="auto" data-dev="S3" data-site="S1"><i class="ic web s1"><img src="img/brand/namunjari_white.png" alt=""></i>남은자리</a></div></div>';
-      return phone('p-s3', statusBar('19:16') + h + crack, '이다음의 휴대폰');
-    }
-    if (app === 'doran') h = id ? appBar('S3', cname('S3', id), href('S3', 'doran')) + chatHTML(devThreads('S3').find(function (t) { return t.who === id; }).list, OWNER.S3, 'doran s3c') : appBar('S3', '도란') + threadList('S3', 'doran');
-    else if (app === 'memo') h = id ? appBar('S3', '메모', href('S3', POST[id].c.t === 'vault' ? 'vault' : 'memo')) + noteView(POST[id]) : appBar('S3', '메모') + notesList('S3', '메모', 'memo');
-    else if (app === 'rec') h = appBar('S3', '녹음') + recList(devPosts('S3', '녹음 목록'));
-    else if (app === 'vault') {
-      if (!isOpen('S3F')) h = appBar('S3', '보안 폴더') + vaultLock();
-      else {
-        var vp = D.posts.filter(function (p) { return p.s === 'S3' && p.c.t === 'vault'; });
-        h = appBar('S3', '보안 폴더') + '<div class="d-sec">녹음</div>' + recList(vp.filter(function (p) { return p.b === '녹음 목록'; })) +
-          '<div class="d-sec">메모</div>' + notesList('S3', '메모', 'memo', vp.filter(function (p) { return p.b !== '녹음 목록'; }));
-      }
-    } else if (app === 'note') h = id ? appBar('S3', '수첩 사진', href('S3', 'note')) + photoView(POST[id]) : appBar('S3', '수첩 사진') + gallery('S3', '수첩 사진', 'note');
-    return phone('p-s3 in', statusBar('19:16') + '<div class="d-app">' + h + '</div>' + crack, '이다음의 휴대폰');
+  // ── 도란 ─────
+  function doranRooms(dev) {
+    var me, rooms = [];
+    if (dev === 'S2' || dev === 'S3') {
+      me = DEVS[dev].me;
+      var by = {};
+      D.messages.filter(function (m) { return m.s === dev && (dev === 'S3' || /-DORAN-/.test(m.id)); }).forEach(function (m) { var o = m.f === me ? m.to : m.f; (by[o] = by[o] || []).push(m); });
+      rooms = Object.keys(by).map(function (k) { return { id: k, list: by[k] }; });
+    } else if (dev === 'S13') { me = 'wiro_c'; rooms = [{ id: 'nare_nowhere', list: D.messages.filter(function (m) { return /^S4-DM-WIRO/.test(m.id); }) }]; }
+    else if (dev === 'S14') { me = 'sojin_doran'; rooms = [{ id: 'next_stop', pin: 1, list: D.messages.filter(function (m) { return m.s === 'S3' && (m.f === 'sojin_doran' || m.to === 'sojin_doran'); }) }]; }
+    rooms.forEach(function (r) { r.list.sort(byDate()); r.last = r.list[r.list.length - 1]; });
+    rooms.sort(function (a, b) { return (b.pin || 0) - (a.pin || 0) || (a.last.d < b.last.d ? 1 : -1); });
+    return { me: me, rooms: rooms };
   }
-
-  function recList(list) {
-    return '<ul class="d-rec">' + list.slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; }).map(function (p) {
-      var lines = p.x.split('\n'), len = (lines[0].match(/길이\s*(\S+)/) || [])[1] || '';
-      return '<li><details><summary><button class="play" data-act="play">▶</button><div><b>' + esc(p.t) + '</b><em>' + ymd(p.d) + ' ' + hm(p.d) + '</em></div><span>' + esc(len) + '</span></summary><div class="rec-x">' + rich(lines.slice(1).join('\n')) + '</div></details></li>';
+  function avatarOf(dev, id) {
+    if (dev === 'S14' && id === 'next_stop') return '<span class="d-av couple"></span>';
+    return AVATAR[id] ? '<span class="d-av img"><img src="' + AVATAR[id] + '" alt=""></span>' : '<span class="d-av" style="background:' + tint(id, 30, 70) + '">' + esc(cname(dev, id).slice(0, 1)) + '</span>';
+  }
+  function threadsHTML(dev, app, rooms) {
+    if (!rooms.length) return '<p class="d-empty">대화가 없습니다.</p>';
+    return '<ul class="d-threads">' + rooms.map(function (r) {
+      var n = r.list.filter(function (m) { return m.u && !seen(m.id); }).length;
+      return '<li' + (r.pin ? ' class="pinned"' : '') + '><a href="' + href(dev, app, r.id) + '">' + avatarOf(dev, r.id) + '<div><b>' + esc(cname(dev, r.id)) + (r.pin ? ' <small>📌</small>' : '') + '</b><p>' + esc(excerpt(headOf(r.last.x).body, 34)) + '</p></div><em>' + short(r.last.d) + (n ? '<i class="unread-n">' + n + '</i>' : '') + '</em></a></li>';
     }).join('') + '</ul>';
   }
-  // 보안 폴더 비밀번호: 띄어쓰기와 문장부호는 빼고 비교한다(봄 바다 · 봄,바다 · 봄.바다)
+  function pairable() { return !!(st.first && st.first.S3 && st.first.S14); }
+  function doranApp(dev, id) {
+    var c = doranRooms(dev);
+    if (!id) return appBar(dev, '도란') + threadsHTML(dev, 'doran', c.rooms);
+    var r = c.rooms.find(function (x) { return x.id === id; });
+    if (!r) return appBar(dev, '도란', href(dev, 'doran')) + '<p class="d-empty">대화가 없습니다.</p>';
+    var pair = ((dev === 'S14' && id === 'next_stop') || (dev === 'S3' && id === 'sojin_doran')) && pairable() ? '<a class="pair-btn" href="' + href(dev, 'pair') + '">나란히 보기</a>' : '';
+    return appBar(dev, cname(dev, id), href(dev, 'doran'), pair) + chatHTML(r.list, c.me, 'doran' + (dev === 'S3' ? ' s3c' : ''));
+  }
+  // 이다음 휴대폰(S3)과 외골수 휴대폰(S14) 나란히: 같은 대화방을 두 기기에서. 메시지마다 보낸 기기와 시각
+  function pairApp(dev) {
+    var list = D.messages.filter(function (m) { return m.s === 'S3' && (m.f === 'sojin_doran' || m.to === 'sojin_doran'); }).sort(byDate());
+    function col(owner, name) {
+      return '<div class="pair-col"><div class="pair-h">' + name + '</div>' + list.map(function (m) {
+        var mine = m.f === owner, from = m.f === 'sojin_doran' ? '소진 휴대폰' : '이다음 휴대폰';
+        return '<div class="pm ' + (mine ? 'me' : 'you') + '"><div class="bub">' + esc(m.x) + '</div><em>' + from + ' · ' + ymd(m.d) + ' ' + hm(m.d) + '</em></div>';
+      }).join('') + '</div>';
+    }
+    return appBar(dev, '나란히 보기', href(dev, 'doran', dev === 'S14' ? 'next_stop' : 'sojin_doran')) + '<div class="pair">' + col('sojin_doran', '외골수 휴대폰 · 다음이 ♥') + col('next_stop', '이다음 휴대폰 · 소진') + '</div>';
+  }
+
+  // ── 문자 ─────
+  function smsRooms(dev) {
+    var me = DEVS[dev].me, by = {};
+    devKind(dev, 'SMS').forEach(function (m) { var o = m.f === me ? m.to : m.f; (by[o] = by[o] || []).push(Object.assign({}, m, { x: headOf(m.x).body })); });
+    return Object.keys(by).map(function (k) { var l = by[k].sort(byDate()); return { id: k, list: l, last: l[l.length - 1] }; }).sort(function (a, b) { return a.last.d < b.last.d ? 1 : -1; });
+  }
+  function smsApp(dev, id) {
+    var rooms = smsRooms(dev);
+    if (!id) return appBar(dev, '문자') + threadsHTML(dev, 'sms', rooms);
+    var r = rooms.find(function (x) { return x.id === id; });
+    if (!r) return appBar(dev, '문자', href(dev, 'sms')) + '<p class="d-empty">문자가 없습니다.</p>';
+    markSeen(r.list.map(function (m) { return m.id; }));
+    return appBar(dev, cname(dev, id), href(dev, 'sms')) + chatHTML(r.list, DEVS[dev].me, 'sms');
+  }
+
+  // ── 메모 · 사진 · 달력 ─────
+  function memoApp(dev, id) {
+    var b = DEVS[dev].board.memo;
+    if (id) return appBar(dev, '메모', href(dev, 'memo')) + noteView(POST[id]);
+    var list = devPosts(dev, b).sort(byDate(1));
+    var extra = dev === 'S14' ? ['S1-FREE-038', 'S1-FREE-039'].filter(function (x) { return POST[x]; }).map(function (x) {
+      return '<li><a href="' + href('S1', 'p', x) + '"><b>남은자리에 올린 글 · ' + esc(POST[x].t) + '</b><p>' + esc(excerpt(POST[x].x, 40)) + '</p><em>' + ymd(POST[x].d) + '</em></a></li>';
+    }).join('') : '';
+    return appBar(dev, '메모') + '<ul class="d-notes">' + list.map(function (p) {
+      return '<li><a href="' + href(dev, 'memo', p.id) + '"><b>' + esc(p.t || '') + '</b><p>' + esc(excerpt(p.x, 40)) + '</p><em>' + ymd(p.d) + '</em></a></li>';
+    }).join('') + extra + '</ul>';
+  }
+  function noteView(p) { return '<div class="d-note"><h2>' + esc(p.t) + '</h2><div class="d-meta">' + when(p.d) + '</div>' + rich(p.x, p.id) + '</div>'; }
+  function photoApp(dev, id) {
+    var b = DEVS[dev].board.photo;
+    if (id) return appBar(dev, '사진', href(dev, 'photo')) + '<div class="d-photo">' + rich(POST[id].x, POST[id].id) + '<div class="d-meta">' + esc(POST[id].t) + ' · ' + when(POST[id].d) + '</div></div>';
+    var list = devPosts(dev, b).sort(byDate(1));
+    return appBar(dev, b === '수첩 사진' ? '사진 · 수첩' : '사진') + (list.length ? '<div class="d-gal">' + list.map(function (p) {
+      var bg = PHOTO[p.id] ? '#333 url(&quot;' + esc(PHOTO[p.id]) + '&quot;) center/cover' : 'linear-gradient(150deg,' + tint(p.id, 18, 72) + ',' + tint(p.id + 'g', 22, 52) + ')';
+      return '<a href="' + href(dev, 'photo', p.id) + '" style="background:' + bg + '"><span>' + (p.t ? esc(p.t) : '작가') + '</span></a>';
+    }).join('') + '</div>' : '<p class="d-empty">사진이 없습니다.</p>');
+  }
+  function calApp(dev, filter) {
+    var list = devPosts(dev, DEVS[dev].board.cal), shared = dev === 'S13';
+    var rep = list.filter(function (p) { return /반복/.test(p.x); }), one = list.filter(function (p) { return !/반복/.test(p.x); });
+    if (filter === 'ours') { rep = rep.filter(isOurs); one = one.filter(isOurs); }
+    if (filter === 'mine') { rep = rep.filter(function (p) { return !isOurs(p); }); one = one.filter(function (p) { return !isOurs(p); }); }
+    function isOurs(p) { return shared && p.a === 'nare_nowhere'; }
+    function row(p) {
+      var o = isOurs(p);
+      return '<li class="' + (o ? 'ours' : '') + '"><time>' + (/반복/.test(p.x) ? '' : ymd(p.d) + '<br>') + '<small>' + hm(p.d) + '</small></time><div><b>' + esc(p.t) + '</b>' + (p.x ? '<p>' + esc(p.x).replace(/\n/g, '<br>') + '</p>' : '') + (shared ? '<span class="cal-tag">' + (o ? '우리 집 · 나래' : '내 달력') + '</span>' : '') + '</div></li>';
+    }
+    var years = {};
+    one.sort(byDate(1)).forEach(function (p) { (years[p.d.slice(0, 4)] = years[p.d.slice(0, 4)] || []).push(p); });
+    var tabs = shared ? '<div class="cal-tabs">' + [['', '전체'], ['mine', '내 달력'], ['ours', '우리 집']].map(function (t) { return '<a href="' + href(dev, 'cal', t[0]).replace(/\/$/, '') + '"' + ((filter || '') === t[0] ? ' class="on"' : '') + '>' + t[1] + '</a>'; }).join('') + '</div>' : '';
+    return appBar(dev, '달력') + tabs + '<div class="cal-today"><b>7월 24일 목요일</b>' + (dev === 'S12' ? '<span>음력 6월 30일</span>' : '') + '</div>' +
+      (rep.length ? '<div class="d-sec">반복 일정</div><ul class="cal-list">' + rep.map(row).join('') + '</ul>' : '') +
+      Object.keys(years).sort().reverse().map(function (y) { return '<div class="d-sec">' + y + '</div><ul class="cal-list">' + years[y].map(row).join('') + '</ul>'; }).join('');
+  }
+
+  // ── 전화 ─────
+  function callApp(dev, tab) {
+    var d = DEVS[dev], rows = [];
+    if (d.board && d.board.call) rows = devPosts(dev, d.board.call).map(function (p) { return { who: p.t, line: p.x, d: p.d }; });
+    devKind(dev, 'CALL').forEach(function (m) {
+      var tag = headOf(m.x).tag.split('·').map(function (t) { return t.trim(); }).filter(function (t) { return t && t !== '통화 기록'; });
+      rows.push({ who: cname(dev, m.f === d.me ? m.to : m.f), line: hm(m.d) + ' · ' + tag.join(' · '), d: m.d });
+    });
+    rows.sort(byDate(1));
+    var recent = rows.length ? '<ul class="d-calls">' + rows.map(function (r) { return '<li><b>' + esc(r.who) + '</b><p>' + esc(r.line).replace(/\n/g, '<br>') + '</p><em>' + ymd(r.d) + '</em></li>'; }).join('') + '</ul>' : '<p class="d-empty">최근 기록이 없습니다.</p>';
+    if (!d.speed) return appBar(dev, '전화') + recent;
+    var t = tab || 'speed';
+    var tabs = '<div class="cal-tabs">' + [['speed', '단축번호'], ['recent', '최근 기록'], ['people', '연락처']].map(function (x) { return '<a href="' + href(dev, 'call', x[0]) + '"' + (t === x[0] ? ' class="on"' : '') + '>' + x[1] + '</a>'; }).join('') + '</div>';
+    var speed = '<div class="speed"><a href="#" data-act="toast" data-msg="통화할 수 없습니다."><span class="sp-n">1</span><b>' + esc(d.speed) + '</b><i>📞</i></a></div>';
+    var names = {}; rows.forEach(function (r) { names[r.who] = 1; }); names[d.speed] = 1;
+    var people = '<ul class="d-calls">' + Object.keys(names).sort().map(function (n) { return '<li><b>' + esc(n) + '</b></li>'; }).join('') + '</ul>';
+    return appBar(dev, '전화') + tabs + (t === 'speed' ? speed : t === 'recent' ? recent : people);
+  }
+
+  // ── 녹음: 소리 없이 자막. 재생 바가 움직이며 자막이 한 줄씩 ─────
+  function recItems(dev, vaultOnly) {
+    if (dev === 'S3') return D.posts.filter(function (p) { return p.s === 'S3' && p.b === '녹음 목록' && (vaultOnly ? p.c.t === 'vault' : p.c.t !== 'vault'); }).map(function (p) {
+      var lines = p.x.split('\n'); return { id: p.id, t: p.t, d: p.d, len: (lines[0].match(/길이\s*(\S+)/) || [])[1] || '', tag: '', lines: lines.slice(1).filter(Boolean) };
+    });
+    return devKind(dev, 'REC').map(function (m) {
+      var h = headOf(m.x), tag = h.tag.replace(/^녹음 앱\s*·?\s*/, '');
+      var t = tag.split('·')[0].trim() || '녹음';
+      return { id: m.id, t: t, d: m.d, len: '', tag: tag.split('·').slice(1).join('·').trim(), lines: h.body.split('\n').filter(Boolean) };
+    });
+  }
+  function recApp(dev, id, vault) {
+    var items = recItems(dev, vault).sort(byDate(1)), back = vault ? href(dev, 'vault') : href(dev, 'rec');
+    if (id) {
+      var r = items.find(function (x) { return x.id === id; }) || recItems(dev, true).find(function (x) { return x.id === id; });
+      if (!r) return appBar(dev, '녹음', back);
+      return appBar(dev, '녹음', back) + '<div class="rec-p" data-rec="' + r.id + '"><b>' + esc(r.t) + '</b><p class="rec-meta">' + (r.d ? when(r.d) : '날짜 ' + tbd('미정')) + (r.tag ? ' · ' + esc(r.tag) : '') + '</p>' +
+        '<div class="rec-bar"><span></span></div><button class="btn rec-go" data-act="rec-play">▶ 재생 (소리 없이 자막)</button><div class="rec-sub">' + r.lines.map(function (l) { return '<p hidden>' + (l === '⟦작가⟧' ? tbd() : esc(l)) + '</p>'; }).join('') + '</div></div>';
+    }
+    return appBar(dev, vault ? '보안 폴더 · 녹음' : '녹음', vault ? href(dev, 'vault') : null) + (items.length ? '<ul class="d-notes">' + items.map(function (r) {
+      return '<li><a href="' + href(dev, vault ? 'vrec' : 'rec', r.id) + '"><b>🎙 ' + esc(r.t) + '</b><p>' + (r.d ? ymd(r.d) + ' ' + hm(r.d) : '날짜 미정') + (r.len ? ' · ' + esc(r.len) : '') + (r.tag ? ' · ' + esc(r.tag) : '') + '</p></a></li>';
+    }).join('') + '</ul>' : '<p class="d-empty">녹음이 없습니다.</p>');
+  }
+
+  // ── 알람 · 계산기 · 보안 폴더 · 잠긴 폴더 · 병원 상담 · 금방울당 바로가기 ─────
+  function alarmApp(dev) {
+    return appBar(dev, '알람') + '<ul class="alarms">' + (DEVS[dev].alarms || []).map(function (a) {
+      return '<li class="' + (a[2] ? 'on' : '') + '"><b>' + a[0] + '</b><span>' + esc(a[1]) + '</span><i class="sw"></i></li>';
+    }).join('') + '</ul>';
+  }
+  function calcApp(dev) {
+    var keys = ['C', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '.', '='];
+    return appBar(dev, '계산기') + '<div class="calc"><div class="calc-d">0</div><div class="calc-k">' + keys.map(function (k) { return '<button data-act="calc" data-k="' + k + '"' + (k === '0' ? ' class="z"' : '') + '>' + k + '</button>'; }).join('') + '</div></div>';
+  }
   function vaultLock() {
     var wait = lockedFor('S3F');
     return '<form class="vault" data-vault="S3F"><div class="vault-ic">🔒</div><p>보안 폴더 비밀번호를 입력하세요.</p>' +
       '<input name="pw" type="password" autocomplete="off" ' + (wait ? 'disabled placeholder="' + wait + '초 후에 다시 시도하세요"' : 'placeholder="비밀번호"') + '><button class="btn"' + (wait ? ' disabled' : '') + '>확인</button><p class="login-err" hidden></p></form>';
   }
+  function vaultApp(dev, id) {
+    if (!isOpen('S3F')) return appBar(dev, '보안 폴더') + vaultLock();
+    if (id) return appBar(dev, '보안 폴더', href(dev, 'vault')) + noteView(POST[id]);
+    var memos = D.posts.filter(function (p) { return p.s === 'S3' && p.c.t === 'vault' && p.b !== '녹음 목록'; }).sort(byDate(1));
+    return appBar(dev, '보안 폴더') + '<div class="d-sec">녹음</div>' + recApp(dev, null, true).replace(/^<div class="d-bar">[\s\S]*?<\/div>/, '') +
+      '<div class="d-sec">메모</div><ul class="d-notes">' + memos.map(function (p) { return '<li><a href="' + href(dev, 'vault', p.id) + '"><b>' + esc(p.t) + '</b><p>' + esc(excerpt(p.x, 40)) + '</p><em>' + ymd(p.d) + '</em></a></li>'; }).join('') + '</ul>';
+  }
+  function lockedApp(dev) {
+    return appBar(dev, '잠긴 폴더') + '<div class="plan-tbd"><div class="vault-ic">🔒</div><p>폴더 이름·잠금 힌트·경고창 문구와 여는 연출은 작가가 고른 뒤 연결합니다.</p><p class="tbd">스펙 5-1 · 기획안 단계</p></div>';
+  }
+  function erApp(dev) {
+    var list = devKind(dev, 'ER').sort(byDate());
+    return appBar(dev, '해원의료원 상담') + chatHTML(list, 'seo_mail', 'doran er');
+  }
+  // 하늘바라기 홈의 금방울당 바로가기: 인터넷에서 S6 메시지함(자동 로그인)과 구매 내역
+  function s6App(dev) {
+    markSeen([dev + '-s6']);
+    return appBar(dev, '금방울당') + '<ul class="d-notes"><li><a href="#" data-act="auto" data-dev="' + dev + '" data-site="S6" data-to="msg"><b>회원 메시지함</b><p>선생님 메시지</p></a></li>' +
+      '<li><a href="#" data-act="auto" data-dev="' + dev + '" data-site="S6" data-to="buy"><b>구매 내역</b><p>구매·시주 내역 (2023~2025)</p></a></li></ul>';
+  }
 
-  // ── 4 휴대폰 (S12~S15): 인물마다 다른 주소(#/haneul 등) + 네 자리 번호 ─────
-  // 주소와 번호는 그 인물의 설정지 「지금, 여기」에만 둔다. 번호는 data/extra/logins.csv (빌드에서 해시만 남김)
-  // 즐겨찾기(자동 로그인) · 앱 · 주소창. 앱 목록은 시트 게시판·메시지 ID를 따른다
-  var PHONE_SLUG = { haneul: 'S12', byeolkkot: 'S13', oegolsu: 'S14', gaudi: 'S15' };
-  var PHONES = {
-    S12: { who: '하늘바라기', wall: 'w-star', fav: ['S6', 'S5'], apps: [['msg6', '금방울당', 'bell'], ['b/구매 내역', '구매 내역', 'buy'], ['b/달력', '달력', 'cal'], ['b/사진첩', '사진첩', 'photo'], ['b/통화 기록', '통화 기록', 'call'], ['b/메모', '메모', 'memo']] },
-    S13: { who: '별꽃', wall: 'w-sun', fav: ['S1', 'S5'], apps: [['b/메모장', '메모장', 'memo'], ['b/통화 기록', '통화 기록', 'call'], ['mail', '메일', 'mail'], ['doran', '도란', 'doran']] },
-    S14: { who: '외골수', wall: 'w-umb', fav: ['S7', 'S1'], apps: [['doran', '도란', 'doran'], ['b/메모', '메모', 'memo'], ['b/사진첩', '사진첩', 'photo']] },
-    S15: { who: '가우디', wall: 'w-bp', fav: ['S1', 'S5'], apps: [['mail', '메일', 'mail'], ['er', '병원 상담', 'er'], ['sms', '문자', 'sms'], ['calls', '통화 기록', 'call'], ['rec', '녹음', 'rec'], ['b/사진첩', '사진첩', 'photo']] }
-  };
-  var FAV = {
-    S1: ['남은자리', '<img src="img/brand/namunjari_white.png" alt="">', '#56635a'], S5: ['해원일보', '報', '#163a6b'],
-    S6: ['금방울당', '<img src="img/brand/geumbangul_color.png" alt="">', '#a50f0f'], S7: ['도원 사내망', '<img src="img/brand/dowon_color.png" alt="">', '#fff']
-  };
-  var GLYPH = { bell: '🔔', buy: '🧾', cal: '📅', mail: '✉' };
-  var ICON_IMG = { sms: 'img/icon/chat.png', rec: 'img/icon/rec.png', memo: 'img/icon/memo.png', photo: 'img/icon/photo.png', doran: 'img/icon/doran.png', call: 'img/icon/phone.png', er: 'img/brand/hospital_color.png' };
-  // 내용이 하나도 없는 앱은 홈에 두지 않는다 (작가가 채우면 저절로 생긴다)
-  function devKind(dev, kind) { var re = new RegExp('^' + dev + '-' + kind + '-'); return D.messages.filter(function (m) { return re.test(m.id); }); }
-  function appHas(dev, app) {
-    if (/^b\//.test(app)) return devPosts(dev, app.slice(2)).length > 0;
-    if (app === 'sms') return devKind(dev, 'SMS').length > 0;
-    if (app === 'calls') return devKind(dev, 'CALL').length > 0;
-    if (app === 'rec') return devKind(dev, 'REC').length > 0;
-    if (app === 'er') return devKind(dev, 'ER').length > 0;
-    if (app === 'doran') return phoneChats(dev).rooms.length > 0;
-    return true;
-  }
-  function phoneHome(dev) {
-    var ph = PHONES[dev];
-    var apps = ph.apps.filter(function (a) { return appHas(dev, a[0]); }).map(function (a) {
-      var ic = ICON_IMG[a[2]] ? '<i class="ic ' + a[2] + ' g-' + a[2] + '"><img src="' + ICON_IMG[a[2]] + '" alt=""></i>' : '<i class="ic g-' + a[2] + '">' + GLYPH[a[2]] + '</i>';
-      var to = a[0] === 'msg6' ? '#" data-act="auto" data-dev="' + dev + '" data-site="S6" data-to="msg' : href.apply(null, [dev].concat(a[0].split('/')));
-      return '<a href="' + to + '">' + ic + esc(a[1]) + '</a>';
-    }).join('');
-    var favs = ph.fav.map(function (sid) {
-      var f = FAV[sid];
-      return '<a href="#" data-act="auto" data-dev="' + dev + '" data-site="' + sid + '"><i class="ic fav' + (f[1].indexOf('<img') === 0 ? ' logo' : '') + '" style="background:' + f[2] + '">' + f[1] + '</i>' + f[0] + '</a>';
-    }).join('');
-    return statusBar('19:16') + '<div class="home ' + ph.wall + '">' + (dev === 'S14' ? '<div class="dday">다음이 ♥ 소진 <b>D+2305</b></div>' : '') +
-      addrBar(dev) + '<div class="home-grid">' + apps + '</div><div class="home-sec">즐겨찾기</div><div class="home-grid">' + favs + '</div></div>';
-  }
-  // 메일: 본문 첫 줄 '(메일 · …) 제목: …' 에서 폴더 표시와 제목을 뽑는다
+  // ── 메일 ─────
+  function mailList(dev) { return D.messages.filter(function (m) { return m.s === dev && /-(MAIL|SENT)-\d+$/.test(m.id); }).sort(byDate(1)); }
   function mailOf(m) {
-    var head = m.x.match(/^\(([^)]*)\)\s*제목:\s*([^\n]*)\n*/) || ['', '', ''];
-    var tag = head[1], folder = /휴지통/.test(tag) ? 'trash' : /보낸/.test(tag) || /-SENT-/.test(m.id) ? 'sent' : /보관함/.test(tag) ? 'archive' : 'inbox';
+    var head = m.x.match(/^\(([^)]*)\)\s*(?:제목:\s*([^\n]*)\n*)?/) || ['', '', ''];
+    var tag = head[1] || '', folder = /휴지통/.test(tag) ? 'trash' : /보낸/.test(tag) || /-SENT-/.test(m.id) ? 'sent' : /보관함/.test(tag) ? 'archive' : 'inbox';
     var video = (tag.match(/첨부 영상[^·]*(?:·[^·]*멈춤)?/) || [''])[0];
-    return { tag: tag, subj: head[2] || '(제목 없음)', body: m.x.slice(head[0].length), folder: folder, trash: folder === 'trash', unread: /읽지 않음/.test(tag), video: video };
+    var subj = head[2] && head[2] !== '⟦작가⟧' ? head[2] : '';
+    return { tag: tag, subj: subj, body: m.x.slice(head[0].length), folder: folder, trash: folder === 'trash', unread: /읽지 않음/.test(tag) || !!m.u, video: video };
   }
   var MAIL_FOLDER = { inbox: '받은 메일함', sent: '보낸 메일함', archive: '보관함', trash: '휴지통' };
   var MAIL_ICON = { inbox: '📥', sent: '📤', archive: '🗂', trash: '🗑' };
   function mailRead(id) { return !!(st.mread && st.mread[id]); }
-  function mailAv(id, big) {
-    var n = nick(id) || id;
-    return '<span class="m-av' + (big ? ' big' : '') + '" style="background:' + tint(id, 42, 52) + '">' + esc(n.replace(/^[(（]/, '').slice(0, 1)) + '</span>';
-  }
-  function mailDate(d) {
-    var y = d.slice(0, 4), m = +d.slice(5, 7), dd = +d.slice(8, 10);
-    return y === NOW.slice(0, 4) ? m + '월 ' + dd + '일' : y + '. ' + m + '. ' + dd + '.';
-  }
-  // 본문 → 문단 + '[첨부 n] …' 줄은 첨부 카드로
-  // 나중에 열리는 첨부: 메시지 탭의 '<메일ID>-A<n>' 줄. 별꽃 휴대폰을 처음 연 지 15분이 지나야 내려받기가 끝난다
+  function mailAv(id, big) { var n = nick(id) || id; return '<span class="m-av' + (big ? ' big' : '') + '" style="background:' + tint(id, 42, 52) + '">' + esc(n.replace(/^[(（\[]/, '').slice(0, 1)) + '</span>'; }
+  function mailDate(d) { var y = d.slice(0, 4), m = +d.slice(5, 7), dd = +d.slice(8, 10); return y === NOW.slice(0, 4) ? m + '월 ' + dd + '일' : y + '. ' + m + '. ' + dd + '.'; }
+  // 나중에 열리는 첨부: 메시지 탭의 '<메일ID>-A<n>' 줄. 그 휴대폰을 처음 연 지 15분이 지나야 내려받기가 끝난다
   var LATE_ATT_MS = 15 * 60 * 1000;
   function lateAtt(mailId, n) {
     var a = D.messages.find(function (m) { return m.id === mailId + '-A' + n; });
@@ -999,146 +1148,125 @@
   }
   function mailBody(x, mailId) {
     var att = [], paras = [];
-    x.split('\n').forEach(function (l) {
-      var m = l.match(/^\[첨부\s*(\d+)\]\s*(.*)$/);
-      if (m) att.push(m); else paras.push(l);
-    });
-    var body = paras.join('\n').trim().split(/\n{2,}/).map(function (pp) { return '<p>' + esc(pp).replace(/\n/g, '<br>') + '</p>'; }).join('');
+    x.split('\n').forEach(function (l) { var m = l.match(/^\[첨부\s*(\d+)\]\s*(.*)$/); if (m) att.push(m); else paras.push(l); });
+    var body = paras.join('\n').trim().split(/\n{2,}/).map(function (pp) { return pp.trim() === '⟦작가⟧' ? '<p>' + tbd() + '</p>' : '<p>' + esc(pp).replace(/\n/g, '<br>') + '</p>'; }).join('');
     var cards = att.length ? '<div class="m-att"><div class="m-att-h">📎 첨부 ' + att.length + '개</div>' + att.map(function (m) {
       var t = m[2], late = /내려받는 중/.test(t) && mailId ? lateAtt(mailId, m[1]) : null;
       if (late && late.ready) t = late.x;
       var k = t.indexOf(':'), head = k > 0 ? t.slice(0, k) : t.replace(/\s*\(.*$/, ''), rest = k > 0 ? t.slice(k + 1).trim() : '';
       var ic = /사진/.test(head) ? '🖼' : /메모/.test(head) ? '✍' : '📄';
       if (late && !late.ready) return '<div class="m-file dl" data-late="' + mailId + '"><i>⏳</i><div><b>' + esc(head) + '</b><p>용량이 커서 내려받는 중… <span class="m-pct">' + late.pct + '%</span></p><div class="m-prog"><span style="width:' + late.pct + '%"></span></div></div></div>';
-      return '<div class="m-file"><i>' + ic + '</i><div><b>' + esc(head) + '</b><p>' + esc(rest) + '</p></div></div>';
+      return '<div class="m-file"><i>' + ic + '</i><div><b>' + esc(head) + '</b><p>' + esc(rest).replace(/\n/g, '<br>') + '</p></div></div>';
     }).join('') + '</div>' : '';
     return body + cards;
   }
-  function mailApp(dev, id, folder) {
-    var all = D.messages.filter(function (m) { return m.s === dev && /-(MAIL|SENT)-\d+$/.test(m.id); }).sort(function (a, b) { return a.d < b.d ? 1 : -1; });
-    if (id) {
+  function mailApp(dev, sub, id) {
+    var all = mailList(dev);
+    if (sub === 'm' && id) {
       var m = all.find(function (x) { return x.id === id; }), mo = mailOf(m);
       if (!mailRead(id)) { st.mread = st.mread || {}; st.mread[id] = 1; save(); }
-      var back = href(dev, 'mail', mo.folder);
-      return '<div class="d-bar m-bar"><a href="' + back + '">‹</a><b></b><span class="m-tools">' + (mo.trash ? '<i title="복원">↺</i>' : '') + '<i title="삭제">🗑</i></span></div>' +
-        '<article class="m-view"><h2>' + esc(mo.subj) + '</h2>' +
-        '<div class="m-labels"><span class="m-lb' + (mo.trash ? ' trash' : '') + '">' + MAIL_FOLDER[mo.folder] + '</span></div>' +
-        '<div class="m-from">' + mailAv(m.f, 1) + '<div><b>' + esc(nick(m.f)) + '</b><small>받는 사람: ' + esc(nick(m.to)) + '</small></div><time>' + mailDate(m.d) + '<br>' + m.d.slice(11, 16) + '</time></div>' +
+      return '<div class="d-bar m-bar"><a href="' + href(dev, 'mail', mo.folder) + '">‹</a><b></b><span class="m-tools">' + (mo.trash ? '<i title="복원">↺</i>' : '') + '<i title="삭제">🗑</i></span></div>' +
+        '<article class="m-view"><h2>' + (mo.subj ? esc(mo.subj) : tbd('제목 · 작가')) + '</h2><div class="m-labels"><span class="m-lb' + (mo.trash ? ' trash' : '') + '">' + MAIL_FOLDER[mo.folder] + '</span></div>' +
+        '<div class="m-from">' + mailAv(m.f, 1) + '<div><b>' + esc(nick(m.f) || m.f) + '</b><small>받는 사람: ' + esc(nick(m.to) || m.to) + '</small></div><time>' + mailDate(m.d) + '<br>' + hm(m.d) + '</time></div>' +
         '<div class="m-body">' + mailBody(mo.body, m.id) + '</div>' +
         (mo.video ? '<div class="m-att"><div class="m-file vid"><i>▶</i><div><b>첨부 영상</b><p>' + esc(mo.video.replace(/^첨부 영상\s*\d*개?,?\s*/, '').replace(/^·\s*/, '') || '영상 1개') + '</p><div class="m-prog"><span style="width:6%"></span></div></div></div></div>' : '') +
         '<div class="m-reply"><span>↩ 답장</span><span>↪ 전달</span></div></article>';
     }
-    var cur = MAIL_FOLDER[folder] ? folder : 'inbox', trash = cur === 'trash';
+    var cur = MAIL_FOLDER[sub] ? sub : 'inbox';
     var list = all.filter(function (m) { return mailOf(m).folder === cur; });
-    var unreadIn = all.filter(function (m) { var o = mailOf(m); return o.folder === 'inbox' && o.unread && !mailRead(m.id); }).length;
     var count = function (f) { return all.filter(function (m) { return mailOf(m).folder === f; }).length; };
-    var shown = ['inbox', 'sent', 'archive', 'trash'].filter(function (f) { return f === 'inbox' || f === 'trash' || count(f); });
-    var tabs = '<div class="m-folders">' + shown.map(function (f) {
-      var n = count(f);
-      return '<a href="' + href(dev, 'mail', f) + '"' + (f === cur ? ' class="on"' : '') + '>' + MAIL_ICON[f] + ' ' + MAIL_FOLDER[f] + (f === 'inbox' && unreadIn ? ' <em>' + unreadIn + '</em>' : f !== 'inbox' && n ? ' <small>' + n + '</small>' : '') + '</a>';
-    }).join('') + '</div>';
-    var note = trash && list.length ? '<p class="m-note">휴지통을 비운 적이 없습니다 · 메일 ' + list.length + '통</p>' : '';
+    var unreadIn = all.filter(function (m) { var o = mailOf(m); return o.folder === 'inbox' && o.unread && !mailRead(m.id); }).length;
+    var drawer = '<details class="m-drawer"><summary aria-label="메일함 목록">☰</summary><nav>' + ['inbox', 'sent', 'archive', 'trash'].map(function (f) {
+      var n = f === 'inbox' ? unreadIn : count(f);
+      return '<a href="' + href(dev, 'mail', f) + '"' + (f === cur ? ' class="on"' : '') + '>' + MAIL_ICON[f] + ' ' + MAIL_FOLDER[f] + (n ? ' <small>' + n + '</small>' : '') + '</a>';
+    }).join('') + '</nav></details>';
+    var note = cur === 'trash' && list.length ? '<p class="m-note">휴지통을 비운 적이 없습니다 · 메일 ' + list.length + '통</p>' : '';
     var rows = list.map(function (m) {
       var mo = mailOf(m), un = mo.unread && !mailRead(m.id), att = /\[첨부/.test(mo.body) || mo.video, who = cur === 'sent' ? m.to : m.f;
       return '<li' + (un ? ' class="unread"' : '') + '><a href="' + href(dev, 'mail', 'm', m.id) + '">' + mailAv(who) +
-        '<div class="m-row"><div class="m-top"><b>' + (cur === 'sent' ? '받는 사람: ' : '') + esc(nick(who)) + '</b><time>' + mailDate(m.d) + '</time></div>' +
-        '<div class="m-subj">' + esc(mo.subj) + (att ? ' <span class="m-clip">📎</span>' : '') + '</div><p>' + esc(excerpt(mo.body, 60)) + '</p></div></a></li>';
+        '<div class="m-row"><div class="m-top"><b>' + (cur === 'sent' ? '받는 사람: ' : '') + esc(nick(who) || who) + '</b><time>' + mailDate(m.d) + '</time></div>' +
+        '<div class="m-subj">' + (mo.subj ? esc(mo.subj) : '<span class="tbd">제목 · 작가</span>') + (att ? ' <span class="m-clip">📎</span>' : '') + '</div><p>' + esc(excerpt(mo.body, 60)) + '</p></div></a></li>';
     }).join('');
-    return appBar(dev, '메일') + tabs + note + (list.length ? '<ul class="m-list">' + rows + '</ul>' :
-      '<div class="m-empty"><i>' + (trash ? '🗑' : '📭') + '</i><b>' + MAIL_FOLDER[cur] + '이 비어 있습니다</b><p>' + (cur === 'inbox' ? '새 메일이 오면 여기에 표시됩니다.' : '') + '</p></div>');
+    return '<div class="d-bar m-head">' + drawer + '<b>' + MAIL_FOLDER[cur] + '</b><span></span></div>' + note + (list.length ? '<ul class="m-list">' + rows + '</ul>' :
+      '<div class="m-empty"><i>' + (cur === 'trash' ? '🗑' : '📭') + '</i><b>' + MAIL_FOLDER[cur] + '이 비어 있습니다</b>' + (cur === 'inbox' ? '<p>왼쪽 위 ☰에서 다른 메일함을 볼 수 있습니다.</p>' : '') + '</div>');
   }
-  // 휴대폰 문자·통화·녹음 (메시지 탭 <기기>-SMS / -CALL / -REC). 본문 맨 앞 '(…)'은 앱 표시용 머리말
-  var DEV_ME = { S15: 'seo_jeongui' };
-  function headOf(x) { var m = x.match(/^\(([^)]*)\)\s*/); return m ? { tag: m[1], body: x.slice(m[0].length) } : { tag: '', body: x }; }
-  function smsApp(dev, who) {
-    var me = DEV_ME[dev], list = devKind(dev, 'SMS').map(function (m) { return Object.assign({}, m, { x: headOf(m.x).body }); });
-    var rooms = {};
-    list.forEach(function (m) { var o = m.f === me ? m.to : m.f; (rooms[o] = rooms[o] || []).push(m); });
-    if (who) return appBar(dev, nick(who) || who, href(dev, 'sms')) + chatHTML(rooms[who] || [], me, 'sms');
-    return appBar(dev, '문자') + '<ul class="d-threads">' + Object.keys(rooms).map(function (o) {
-      var l = rooms[o], last = l[l.length - 1];
-      return '<li><a href="' + href(dev, 'sms', o) + '"><b>' + esc(nick(o) || o) + '</b><p>' + esc(excerpt(last.x, 40)) + '</p><em>' + ymd(last.d) + '</em></a></li>';
-    }).join('') + '</ul>';
+
+  // ── 인터넷: 새 탭 = 즐겨찾기 갤러리 + 주소창. 즐겨찾기는 이 기기 브라우저에만 저장 ─────
+  var FAV_KEY = 'hw4-fav';
+  var SITE_URL = { S1: 'namunjari.kr', S4: 'hancut.me/nare_nowhere', S5: 'haewonilbo.co.kr', S6: 'geumbangul.kr', S7: 'eoffice.dowonchem.co.kr', S8: 'cheonmyeong.co.kr',
+    S9: 'saweonjeung.com', S11: 'haru.gl', S16: 'cafe.eunhaeng-market.kr', S17: 'dowonchem.co.kr', find: '검색' };
+  var TILE = {
+    S1: ['남은자리', '<img src="img/brand/namunjari_white.png" alt="">', '#56635a'], S4: ['한컷', '<img src="img/brand/hancut_mark.png" alt="">', '#fff'], S5: ['해원일보', '報', '#163a6b'],
+    S6: ['금방울당', '<img src="img/brand/geumbangul_color.png" alt="">', '#a50f0f'], S7: ['도원 사내망', '<img src="img/brand/dowon_color.png" alt="">', '#fff'],
+    S8: ['천명그룹', '<img src="img/brand/cheonmyeong_mark.png" alt="">', '#fff'], S9: ['사원증', '社', '#2b2b2b'], S11: ['하루글', '<img src="img/brand/harugl_color.png" alt="">', '#fff'],
+    S16: ['은행동 시장', '市', '#2f7d32'], S17: ['도원화학', '<img src="img/brand/dowon_color.png" alt="">', '#fff']
+  };
+  function favLoad() { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '{}'); } catch (e) { return {}; } }
+  function favOf(dev) { var f = favLoad()[dev]; return f || (DEVS[dev].fav || []).slice(); }
+  function favSet(dev, list) { var all = favLoad(); if (list) all[dev] = list; else delete all[dev]; try { localStorage.setItem(FAV_KEY, JSON.stringify(all)); } catch (e) { } }
+  function webApp(dev, q) {
+    var tiles = favOf(dev).filter(function (s) { return TILE[s]; }).map(function (s) {
+      var t = TILE[s];
+      return '<div class="tile" data-site="' + s + '"><a href="#" data-act="auto" data-dev="' + dev + '" data-site="' + s + '"><i style="background:' + t[2] + '">' + t[1] + '</i><span>' + esc(t[0]) + '</span></a><button class="tile-x" data-act="fav-del" data-dev="' + dev + '" data-site="' + s + '">삭제</button></div>';
+    }).join('');
+    return appBar(dev, '인터넷') + '<div class="web">' + addrBar(dev, q || '') + '<div class="sugg" hidden></div><div class="d-sec">즐겨찾기 <small>길게 누르면 삭제</small></div><div class="tiles c' + (DEVS[dev].size === 'big' ? 2 : 3) + '">' + tiles + '</div>' +
+      '<button class="lnk-btn" data-act="fav-reset" data-dev="' + dev + '">처음대로</button></div>';
   }
-  // 통화 기록(메시지 탭): 머리말 '(통화 기록 · 발신 · 3분 20초)'만 보여 주고 뒤의 설명은 제작 메모로 본다
-  function msgCallApp(dev) {
-    var list = devKind(dev, 'CALL').slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; });
-    return appBar(dev, '통화 기록') + '<ul class="d-calls">' + list.map(function (m) {
-      var tag = headOf(m.x).tag.split('·').map(function (t) { return t.trim(); }).filter(function (t) { return t && t !== '통화 기록'; });
-      var who = m.f === DEV_ME[dev] ? m.to : m.f;
-      return '<li><b>' + esc(nick(who) || who) + '</b><p>' + esc(m.d.slice(11, 16) + ' · ' + tag.join(' · ')) + '</p><em>' + ymd(m.d) + '</em></li>';
-    }).join('') + '</ul>';
+  // 휴대폰에서 연 사이트 위에 붙는 브라우저 막대: 홈 · 주소 · ☆ · 새 탭
+  function webBar(dev, site) {
+    var on = favOf(dev).indexOf(site) >= 0, url = SITE_URL[site] || site;
+    return '<div class="wb"><a class="wb-home" href="' + href(dev) + '" aria-label="휴대폰 홈">⌂</a><a class="wb-url" href="' + href(dev, 'web') + '">🔒 ' + esc(url) + '</a>' +
+      (TILE[site] ? '<button class="wb-star' + (on ? ' on' : '') + '" data-act="fav" data-dev="' + dev + '" data-site="' + site + '" aria-label="즐겨찾기">' + (on ? '★' : '☆') + '</button>' : '<span></span>') +
+      '<a class="wb-tab" href="' + href(dev, 'web') + '" aria-label="새 탭">⧉</a></div>';
   }
-  // 녹음: 소리 없이 자막으로만 재생
-  function recApp(dev, id) {
-    var list = devKind(dev, 'REC').slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; });
-    if (id) {
-      var m = list.find(function (x) { return x.id === id; }), hd = headOf(m.x);
-      return appBar(dev, '녹음', href(dev, 'rec')) + '<div class="d-rec"><div class="rec-wave"></div><p class="rec-meta">' + when(m.d) + ' · ' + esc(hd.tag.replace(/^녹음 앱\s*·\s*/, '')) + '</p><div class="rec-sub">' + esc(hd.body).replace(/\n/g, '<br>') + '</div></div>';
-    }
-    return appBar(dev, '녹음') + '<ul class="d-notes">' + list.map(function (m) {
-      return '<li><a href="' + href(dev, 'rec', m.id) + '"><b>🎙 ' + ymd(m.d) + ' ' + m.d.slice(11, 16) + '</b><p>' + esc(headOf(m.x).tag.replace(/^녹음 앱\s*·\s*/, '')) + '</p></a></li>';
-    }).join('') + '</ul>';
+  // 주소창 추천: 사이트 이름·낱말에 맞는 사이트 목록 + 전체 검색
+  function suggest(q) {
+    var t = q.trim().toLowerCase(); if (!t) return [];
+    var out = [];
+    ADDR.forEach(function (a) { if (a[0].test(t)) out.push(a[1]); });
+    Object.keys(TILE).forEach(function (s) { if (TILE[s][0].toLowerCase().indexOf(t) >= 0 || (SITE_URL[s] || '').indexOf(t) >= 0) out.push('#/' + s); });
+    var seenH = {};
+    return out.filter(function (h) { if (seenH[h]) return false; seenH[h] = 1; return true; });
   }
-  // 통화 기록: 본문 줄마다 한 칸
-  function callApp(dev, board) {
-    var list = devPosts(dev, board).sort(function (a, b) { return a.d < b.d ? 1 : -1; });
-    return appBar(dev, '통화 기록') + '<ul class="d-calls">' + list.map(function (p) {
-      return '<li><b>' + esc(p.t) + '</b><p>' + esc(p.x).replace(/\n/g, '<br>') + '</p><em>' + ymd(p.d) + '</em></li>';
-    }).join('') + '</ul>';
+  function suggHTML(q) {
+    var list = suggest(q);
+    function label(h) { var s = h.replace(/^#\//, '').split('/')[0]; return (TILE[s] ? TILE[s][0] : s) + (/신도 사랑방/.test(decodeURIComponent(h)) ? ' · 신도 사랑방' : ''); }
+    return list.map(function (h) { return '<a href="' + h + '">' + esc(label(h)) + '<small>' + esc(SITE_URL[h.replace(/^#\//, '').split('/')[0]] || '') + '</small></a>'; }).join('') +
+      '<a href="#/find' + qs({ q: q.trim() }) + '">⌕ ‘' + esc(q.trim()) + '’ 검색</a>';
   }
-  // 도란: 별꽃은 나래와의 방(한컷 DM과 같은 대화), 외골수는 다음이와의 방(이다음 휴대폰과 같은 대화를 소진 쪽에서) + 공장 단톡.
-  // 가우디 도란(seo_jeongui_doran)은 시트에 남은 메시지가 없어 앱을 두지 않는다
-  function phoneChats(dev) {
-    if (dev === 'S13') return { me: 'wiro_c', rooms: [{ id: 'nare_nowhere', list: D.messages.filter(function (m) { return /^S4-DM-WIRO/.test(m.id); }) }] };
-    if (dev === 'S14') return { me: 'sojin_doran', rooms: [
-      { id: 'next_stop', pin: 1, list: D.messages.filter(function (m) { return m.s === 'S3' && (m.f === 'sojin_doran' || m.to === 'sojin_doran'); }) },
-      { id: 'group', name: '생산2팀', group: 1, list: D.messages.filter(function (m) { return /^S14-CHAT/.test(m.id); }) }] };
-    return { me: '', rooms: [] };
+
+  // ── 바름의 휴대폰(S18) 안: [작가] ─────
+  function s18Home(dev) {
+    return sbar(dev) + '<div class="home ' + DEVS[dev].wall + '"><div class="plan-tbd light"><p>바름 휴대폰 안의 내용</p>' + tbd() + '<p><small>후보: 2021.10.13 밤 지하 창고의 드럼통 사진, 추석 다툼 뒤의 메모, 아버지의 서명을 증명하려던 기록</small></p></div></div>';
   }
-  function phoneDoran(dev, id) {
-    var c = phoneChats(dev);
-    c.rooms.forEach(function (r) { r.list.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }); });
-    if (id) {
-      var r = c.rooms.find(function (x) { return x.id === id; });
-      return appBar(dev, r.name || cname(dev, r.id), href(dev, 'doran')) + chatHTML(r.list, c.me, 'doran' + (r.group ? ' group' : ''), r.group ? nick : null);
-    }
-    var rooms = c.rooms.slice().sort(function (a, b) { return (b.pin || 0) - (a.pin || 0) || (a.list[a.list.length - 1].d < b.list[b.list.length - 1].d ? 1 : -1); });
-    return appBar(dev, '도란') + (rooms.length ? '<ul class="d-threads">' + rooms.map(function (r) {
-      var last = r.list[r.list.length - 1], name = r.name || cname(dev, r.id);
-      var avh = AVATAR[r.id] ? '<span class="d-av img"><img src="' + AVATAR[r.id] + '" alt=""></span>' : '<span class="d-av" style="background:' + tint(r.id, 30, 70) + '">' + esc(name.slice(0, 1)) + '</span>';
-      return '<li' + (r.pin ? ' class="pinned"' : '') + '><a href="' + href(dev, 'doran', r.id) + '">' + avh + '<div><b>' + esc(name) + (r.pin ? ' <small>📌</small>' : '') + '</b><p>' + esc(excerpt(last.x, 34)) + '</p></div><em>' + short(last.d) + (r.group ? '<i class="unread-n">' + r.list.length + '</i>' : '') + '</em></a></li>';
-    }).join('') + '</ul>' : '<p class="d-empty">대화가 없습니다.</p>');
-  }
-  function erApp(dev) {
-    var list = D.messages.filter(function (m) { return /^S15-ER/.test(m.id); });
-    return appBar(dev, '해원대학병원 보호자 상담') + chatHTML(list, 'seo_mail', 'doran er');
-  }
-  function phoneLock(dev) {
-    var wait = lockedFor(dev);
-    return statusBar('19:16') + '<div class="home ' + PHONES[dev].wall + ' p-lock"><div class="pl-clock">19:16</div><div class="pl-date">7월 24일 목요일</div>' +
-      '<form class="vault pl-form" data-vault="' + dev + '"><p>잠금 해제 번호 네 자리</p><input name="pw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" ' +
-      (wait ? 'disabled placeholder="' + wait + '초 후에 다시"' : 'placeholder="••••"') + '><button class="btn"' + (wait ? ' disabled' : '') + '>열기</button><p class="login-err" hidden></p></form></div>';
-  }
-  function phonePage(dev, parts) {
-    var ph = PHONES[dev], app = parts[1], h;
-    var title = ph.who + '의 휴대폰';
-    if (!isOpen(dev)) return phone('p-me p-' + dev, phoneLock(dev), title);
+
+  // ── 휴대폰 라우팅 ─────
+  function devPage(dev, parts) {
+    var d = DEVS[dev], app = parts[1], a2 = parts[2], a3 = parts[3];
+    if (d.lock && !isOpen(dev)) return phone(dev, lockScreen(dev));
     if (!st.first || !st.first[dev]) { st.first = st.first || {}; st.first[dev] = Date.now(); save(); }
-    if (!app) return phone('p-me p-' + dev, phoneHome(dev), title);
-    if (app === 'b') {
-      var board = parts[2], id = parts[3], kind = (ph.apps.find(function (a) { return a[0] === 'b/' + board; }) || [])[2];
-      if (kind === 'call') h = callApp(dev, board);
-      else if (kind === 'photo') h = id ? appBar(dev, board, href(dev, 'b', board)) + photoView(POST[id]) : appBar(dev, board) + gallery(dev, board, 'b/' + board);
-      else h = id ? appBar(dev, board, href(dev, 'b', board)) + noteView(POST[id]) : appBar(dev, board) + notesList(dev, board, 'b/' + board);
-    } else if (app === 'sms') h = smsApp(dev, parts[2]);
-    else if (app === 'calls') h = msgCallApp(dev);
-    else if (app === 'rec') h = recApp(dev, parts[2]);
-    else if (app === 'mail') h = parts[2] === 'm' ? mailApp(dev, parts[3]) : mailApp(dev, null, parts[2]);
-    else if (app === 'doran') h = phoneDoran(dev, parts[2]);
+    if (dev === 'S18') return phone(dev, s18Home(dev));
+    if (!app || (d.folders && d.folders[app])) return phone(dev, devHome(dev, app));
+    var h;
+    if (app === 'doran') h = doranApp(dev, a2);
+    else if (app === 'pair') h = pairApp(dev);
+    else if (app === 'sms') h = smsApp(dev, a2);
+    else if (app === 'mail') h = mailApp(dev, a2, a3);
+    else if (app === 'memo') h = memoApp(dev, a2);
+    else if (app === 'photo') h = photoApp(dev, a2);
+    else if (app === 'cal') h = calApp(dev, a2);
+    else if (app === 'call') h = callApp(dev, a2);
+    else if (app === 'rec') h = recApp(dev, a2);
+    else if (app === 'vrec') h = recApp(dev, a2, true);
+    else if (app === 'web') h = webApp(dev, a2);
+    else if (app === 'alarm') h = alarmApp(dev);
+    else if (app === 'calc') h = calcApp(dev);
+    else if (app === 'vault') h = vaultApp(dev, a2);
+    else if (app === 'locked') h = lockedApp(dev);
     else if (app === 'er') h = erApp(dev);
-    else return phone('p-me p-' + dev, phoneHome(dev), title);
-    return phone('p-me p-' + dev + ' in', statusBar('19:16') + '<div class="d-app">' + h + '</div>', title);
+    else if (app === 's6') h = s6App(dev);
+    else return phone(dev, devHome(dev));
+    return inApp(dev, h);
   }
 
   // ── 주소창: 사이트 이름·주소·낱말 → 그 사이트, 아니면 모든 공개 사이트에서 찾기 ─────
@@ -1175,7 +1303,7 @@
   }
 
   // ── 진행자 점검 (#/check): QR로 여는 화면이 모두 열리는지, 사진이 모두 뜨는지. 비밀번호는 두지 않는다 ─────
-  var CHECK = [['허브', ''], ['S1 남은자리', 'S1'], ['S2 제비의 휴대폰', 'S2'], ['S3 이다음의 휴대폰', 'S3'], ['하늘바라기의 휴대폰', 'haneul'], ['별꽃의 휴대폰', 'byeolkkot'],
+  var CHECK = [['S1 남은자리', 'S1'], ['S2 제비의 휴대폰', 'S2'], ['바름의 휴대폰', 'bareum'], ['S3 이다음의 휴대폰', 'S3'], ['하늘바라기의 휴대폰', 'haneul'], ['별꽃의 휴대폰', 'byeolkkot'],
     ['외골수의 휴대폰', 'oegolsu'], ['가우디의 휴대폰', 'gaudi'], ['S4 한컷', 'S4'], ['S5 해원일보', 'S5'], ['S6 금방울당', 'S6'], ['S7 도원화학 사내망', 'S7'], ['S8 천명그룹', 'S8'],
     ['S9 사원증', 'S9'], ['S11 하루글', 'S11'], ['S16 은행동 시장 상인회 (주소창)', 'S16'], ['S17 도원화학 (주소창)', 'S17']];
   function checkPage() {
@@ -1207,7 +1335,7 @@
     next();
   }
   function checkImages() {
-    var urls = Object.keys(PHOTO).map(function (k) { return PHOTO[k]; }).concat(['img/S2-WALL.jpg', 'img/S12-WALL.jpg', 'img/S13-WALL.jpg', 'img/S14-WALL.jpg', 'img/S15-WALL.svg', 'img/brand/dowon_color.png', 'img/brand/namunjari_white.png']);
+    var urls = Object.keys(PHOTO).map(function (k) { return PHOTO[k]; }).concat(['img/S2-WALL.jpg', 'img/brand/dowon_color.png', 'img/brand/namunjari_white.png']);
     var left = urls.length, bad = [];
     urls.forEach(function (u) {
       var im = new Image();
@@ -1261,22 +1389,22 @@
     if (qi >= 0) { raw.slice(qi + 1).split('&').forEach(function (kv) { var a = kv.split('='); if (a[0]) q[a[0]] = decodeURIComponent((a[1] || '').replace(/\+/g, ' ')); }); raw = raw.slice(0, qi); }
     return { parts: raw.split('/').filter(Boolean).map(decodeURIComponent), q: q };
   }
-  var curPhone = ''; // 휴대폰 화면에서 연 사이트는 '‹ 휴대폰'으로 돌아간다
+  var curPhone = (function () { try { return sessionStorage.getItem('hw4-cur') || ''; } catch (e) { return ''; } })(); // 휴대폰 인터넷에서 연 사이트
   function route() {
     closeSheet();
     var r = parse(), parts = r.parts, q = r.q, site = parts[0], out;
     if (PHONE_SLUG[site]) { location.replace('#/' + PHONE_SLUG[site]); return; }
-    if (site === 'S3' || (PHONES[site] && isOpen(site))) curPhone = site;
+    if (DEVS[site] && (!DEVS[site].lock || isOpen(site))) curPhone = site;
     else if (!site) curPhone = '';
+    try { sessionStorage.setItem('hw4-cur', curPhone); } catch (e) { }
     // 휴대폰에서 연 사이트는 그 휴대폰 주인 계정으로 자동 로그인 (즐겨찾기·주소창 모두)
     if (curPhone && site !== curPhone) {
       var ap = (D.auth.auto[curPhone] || []).find(function (x) { return x[0] === site; });
       if (ap && st.sess[site] !== ap[1]) { st.sess[site] = ap[1]; save(); }
     }
     if (!site) out = hub();
-    else if (site === 'S2') out = s2(parts);
-    else if (site === 'S3') out = s3(parts);
-    else if (PHONES[site]) out = phonePage(site, parts);
+    else if (DEVS[site]) out = devPage(site, parts);
+    else if (site === 'S6' && parts[1] === 'buy') out = s6Buy();
     else if (site === 'find') out = findPage(q);
     else if (site === 'check') out = checkPage();
     else if (site === 'reset') out = resetPage();
@@ -1298,7 +1426,10 @@
     app.className = 'skin-' + (out.skin || site || 'hub');
     document.body.className = 'b-' + (out.skin === 'dev' ? 'dev' : (site || 'hub'));
     // 허브로 가는 버튼은 두지 않는다(허브로는 브라우저 뒤로 가기). 휴대폰에서 연 사이트만 휴대폰으로 돌아가는 버튼을 단다.
-    app.innerHTML = out.html + (curPhone && site !== curPhone ? '<a class="pill" href="#/' + curPhone + '" aria-label="휴대폰으로">‹ 휴대폰</a>' : '');
+    // 휴대폰에서 연 사이트는 그 휴대폰의 인터넷 앱 안에서 보인다(위에 브라우저 막대)
+    var inWeb = curPhone && site !== curPhone && (SK[site] || site === 'find');
+    app.innerHTML = (inWeb ? webBar(curPhone, site) : '') + out.html;
+    document.body.classList.toggle('in-web', !!inWeb);
     document.title = out.title ? out.title : (SITE[site] ? SITE[site].name : '홈');
     window.scrollTo(0, 0);
     // 메신저 대화방은 실제 앱처럼 가장 최근 메시지에서 연다
@@ -1341,11 +1472,11 @@
     }
     if (f.dataset.vault) {
       e.preventDefault();
-      var dev = f.dataset.vault, v = f.pw.value.replace(/[\s.,·]/g, '');
-      if (unlockAttempt(dev, v)) { if (PHONES[dev]) curPhone = dev; route(); return; }
+      var dev = f.dataset.vault, v = f.pw.value.replace(/[\s.,·\-]/g, '');
+      if (unlockAttempt(dev, v)) { if (DEVS[dev]) curPhone = dev; route(); return; }
       var w = lockedFor(dev);
       if (w) { route(); toast(w + '초 동안 입력할 수 없습니다.'); return; }
-      var er3 = f.querySelector('.login-err'); er3.hidden = false; er3.textContent = PHONES[dev] ? '번호가 맞지 않습니다.' : '비밀번호가 맞지 않습니다.'; f.pw.value = '';
+      var er3 = f.querySelector('.login-err'); er3.hidden = false; er3.textContent = DEVS[dev] ? '번호가 맞지 않습니다.' : '비밀번호가 맞지 않습니다.'; f.pw.value = '';
       return;
     }
     if (f.classList.contains('addr')) { e.preventDefault(); addrGo(f.q.value); return; }
@@ -1389,10 +1520,75 @@
       try { navigator.clipboard.writeText(url).then(function () { toast('링크를 복사했습니다.'); }, function () { toast('링크를 복사하지 못했습니다.'); }); } catch (x) { toast('링크를 복사하지 못했습니다.'); }
     } else if (act === 'share-app') { e.preventDefault(); closeSheet(); toast('이 기기에서는 앱을 열 수 없습니다.');
     } else if (act === 'share-close') { e.preventDefault(); closeSheet();
-    } else if (act === 'play') { e.preventDefault(); toast('파일을 재생할 수 없습니다. (손상된 파일)'); }
+    } else if (act === 'play') { e.preventDefault(); toast('파일을 재생할 수 없습니다. (손상된 파일)');
+    } else if (act === 'toast') { e.preventDefault(); toast(a.dataset.msg || '');
+    } else if (act === 'fav') {
+      e.preventDefault();
+      var fl = favOf(a.dataset.dev), fi = fl.indexOf(a.dataset.site);
+      if (fi >= 0) fl.splice(fi, 1); else fl.push(a.dataset.site);
+      favSet(a.dataset.dev, fl); toast(fi >= 0 ? '즐겨찾기에서 뺐습니다.' : '즐겨찾기에 넣었습니다.'); route();
+    } else if (act === 'fav-del') {
+      e.preventDefault();
+      favSet(a.dataset.dev, favOf(a.dataset.dev).filter(function (x) { return x !== a.dataset.site; })); route();
+    } else if (act === 'fav-reset') { e.preventDefault(); favSet(a.dataset.dev, null); toast('즐겨찾기를 처음대로 되돌렸습니다.'); route();
+    } else if (act === 'calc') { e.preventDefault(); calcKey(a.dataset.k);
+    } else if (act === 'rec-play') { e.preventDefault(); recPlay(a.closest('.rec-p')); }
   });
 
-  function wipe() { st = mem = { sess: {}, open: {}, fail: {}, like: {} }; save(); curPhone = ''; route(); toast('기록을 지웠습니다.'); }
+  // 계산기
+  var calcS = { v: '0', acc: null, op: null, fresh: true };
+  function calcKey(k) {
+    var c = calcS, el = document.querySelector('.calc-d');
+    function n(x) { return parseFloat(x) || 0; }
+    function run() { var a = c.acc, b = n(c.v); return c.op === '+' ? a + b : c.op === '−' ? a - b : c.op === '×' ? a * b : c.op === '÷' ? (b ? a / b : 0) : b; }
+    if (/[0-9]/.test(k)) { c.v = c.fresh || c.v === '0' ? k : c.v + k; c.fresh = false; }
+    else if (k === '.') { if (c.fresh) { c.v = '0.'; c.fresh = false; } else if (c.v.indexOf('.') < 0) c.v += '.'; }
+    else if (k === 'C') { c.v = '0'; c.acc = null; c.op = null; c.fresh = true; }
+    else if (k === '±') c.v = String(-n(c.v));
+    else if (k === '%') c.v = String(n(c.v) / 100);
+    else if (k === '=') { if (c.op) { c.v = String(+run().toPrecision(12)); c.op = null; c.acc = null; c.fresh = true; } }
+    else { if (c.op && !c.fresh) c.v = String(+run().toPrecision(12)); c.acc = n(c.v); c.op = k; c.fresh = true; }
+    if (el) el.textContent = c.v;
+  }
+  // 녹음 재생: 소리 없이 자막만 한 줄씩. 재생 바가 함께 찬다
+  function recPlay(box) {
+    if (!box) return;
+    var lines = box.querySelectorAll('.rec-sub p'), bar = box.querySelector('.rec-bar span'), btn = box.querySelector('.rec-go'), i = 0;
+    clearInterval(recPlay.t);
+    lines.forEach(function (l) { l.hidden = true; });
+    btn.disabled = true; btn.textContent = '재생 중 · 소리 없이 자막';
+    function step() {
+      if (i < lines.length) { lines[i].hidden = false; i++; bar.style.width = Math.round(i / lines.length * 100) + '%'; }
+      else { clearInterval(recPlay.t); btn.disabled = false; btn.textContent = '▶ 다시 재생'; }
+    }
+    step(); recPlay.t = setInterval(step, 1800);
+  }
+  // 인터넷 주소창: 치는 동안 맞는 사이트 목록
+  document.addEventListener('input', function (e) {
+    var f = e.target.closest('.web form.addr'); if (!f) return;
+    var box = document.querySelector('.web .sugg'), q = e.target.value;
+    box.hidden = !q.trim(); box.innerHTML = q.trim() ? suggHTML(q) : '';
+  });
+  // 즐겨찾기 타일 길게 누르기 → 삭제 단추
+  var pressT;
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target.closest('.tile'); if (!t) return;
+    pressT = setTimeout(function () { t.classList.add('del'); t.dataset.held = '1'; }, 600);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { document.addEventListener(ev, function () { clearTimeout(pressT); }); });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('.tile'); if (t && t.dataset.held && !e.target.closest('.tile-x')) { e.preventDefault(); e.stopPropagation(); delete t.dataset.held; }
+  }, true);
+  document.addEventListener('contextmenu', function (e) { if (e.target.closest('.tile')) e.preventDefault(); });
+  // 금방울당 회원 구매 내역 (하늘바라기 휴대폰의 바로가기에서)
+  function s6Buy() {
+    var me = sess('S6');
+    if (me !== 'haneul_mideum') return s6Shell('', '<h2 class="pg-h">구매 내역</h2>' + lockBox('S6', '로그인이 필요합니다.'), '구매 내역');
+    var list = D.posts.filter(function (p) { return p.s === 'S12' && p.b === '구매 내역'; }).sort(function (a, b) { return a.d < b.d ? 1 : -1; });
+    return s6Shell('', '<h2 class="pg-h">구매 내역 · ' + esc(nick(me)) + '님</h2>' + list.map(function (p) { return '<section class="s6-buy"><h3>' + esc(p.t) + '</h3>' + rich(p.x, p.id) + '</section>'; }).join(''), '구매 내역');
+  }
+
+  function wipe() { st = mem = { sess: {}, open: {}, fail: {}, like: {} }; save(); try { localStorage.removeItem(FAV_KEY); } catch (e) { } curPhone = ''; route(); toast('기록을 지웠습니다.'); }
 
   window.addEventListener('hashchange', route);
   route();
@@ -1401,7 +1597,7 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !/chk=/.test(location.search)) {
     navigator.serviceWorker.register('sw.js').then(function () {
       // 사진은 화면이 한가할 때 한 장씩 미리 받아 둔다
-      var list = Object.keys(PHOTO).map(function (k) { return PHOTO[k]; }).concat(['img/S12-WALL.jpg', 'img/S13-WALL.jpg', 'img/S14-WALL.jpg', 'img/S15-WALL.svg', 'img/S2-WALL.jpg']);
+      var list = Object.keys(PHOTO).map(function (k) { return PHOTO[k]; }).concat(['img/S2-WALL.jpg']);
       var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 400); };
       (function warm() { var u = list.shift(); if (!u) return; fetch(u).catch(function () {}).then(function () { idle(warm); }); })();
     }).catch(function () {});

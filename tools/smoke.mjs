@@ -22,9 +22,9 @@ const routes = [
   ['#/S9', 's9'], ['#/S9/b/천명건설 라운지', 's9-lounge'], ['#/S9/p/S9-CM-001', 's9-post'], ['#/S11', 's11'], ['#/S11/b/일상', 's11-day'], ['#/S11/p/S11-OLD-003', 's11-lock'],
   ['#/S6', 's6'], ['#/S6/b/상품', 's6-shop'], ['#/S6/p/S6-SHOP-001', 's6-post'], ['#/S8', 's8'], ['#/S8/b/고객의 소리', 's8-voc'], ['#/S8/p/S8-VOC-001', 's8-post'],
   ['#/S7', 's7-gate'], ['#/S4', 's4'], ['#/S4/p/S4-FEED-001', 's4-post'], ['#/S4/msg', 's4-dm'], ['#/S2', 's2-home'], ['#/S3', 's3-home'], ['#/S3/vault', 's3-vault'],
-  ['#/S12', 's12'], ['#/S12/b/구매 내역', 's12-buy'], ['#/S13', 's13'], ['#/S13/mail', 's13-mail'], ['#/S13/doran/nare_nowhere', 's13-doran'],
-  ['#/S14', 's14'], ['#/S14/doran/next_stop', 's14-chat'], ['#/S14/doran/group', 's14-group'], ['#/S15/mail/trash', 's15-trash'], ['#/S15/er', 's15-er'],
-  ['#/S16', 's16'], ['#/S14/b/사진첩', 's14-album'], ['#/S15/b/사진첩', 's15-album'], ['#/S2/sms/nare_sms', 's2-fail'], ['#/check', 'check'], ['#/reset', 'reset'], ['#/S17', 's17'], ['#/S17/p/S17-PROD-001', 's17-post'], ['#/find?q=DW-7', 'find-dw'], ['#/find?q=망향', 'find'],
+  ['#/S12', 's12'], ['#/S12/cal', 's12-cal'], ['#/S12/call', 's12-call'], ['#/S12/s6', 's12-s6'], ['#/S13', 's13'], ['#/S13/mail', 's13-mail'], ['#/S13/doran/nare_nowhere', 's13-doran'],
+  ['#/S14', 's14'], ['#/S14/doran/next_stop', 's14-chat'], ['#/S14/sms', 's14-sms'], ['#/S14/pair', 's14-pair'], ['#/S13/cal', 's13-cal'], ['#/S13/rec/S13-REC-007', 's13-rec'], ['#/S13/work', 's13-work'], ['#/S15/calc', 's15-calc'], ['#/S15/rec', 's15-rec'], ['#/S15/call', 's15-call'], ['#/S12/web', 's12-web'], ['#/S6/buy', 's6-buy'], ['#/bareum', 's18-lock'], ['#/S15/mail/trash', 's15-trash'], ['#/S15/er', 's15-er'], ['#/S15/mail/archive', 's15-archive'], ['#/S15/mail/sent', 's15-sent'],
+  ['#/S16', 's16'], ['#/S14/photo', 's14-album'], ['#/S15/photo', 's15-album'], ['#/S3/call', 's3-call'], ['#/S2/alarm', 's2-alarm'], ['#/S2/sms/nare_sms', 's2-fail'], ['#/check', 'check'], ['#/reset', 'reset'], ['#/S17', 's17'], ['#/S17/p/S17-PROD-001', 's17-post'], ['#/find?q=DW-7', 'find-dw'], ['#/find?q=망향', 'find'],
 ];
 await go('#/haneul', 's12-lock');
 for (const [slug, pin] of [['haneul', '0717'], ['byeolkkot', '5050'], ['oegolsu', '0403'], ['gaudi', '1998']]) {
@@ -42,7 +42,7 @@ await go('#/S3/doran/sojin_doran', 's3-chat'); await go('#/S3/rec', 's3-rec');
 await page.goto(url + '#/S3/vault'); await page.fill('.vault input', '봄,바다'); await page.click('.vault .btn'); await page.waitForTimeout(150);
 await page.screenshot({ path: `${out}/s3-vault-open.png` });
 await go('#/S2/doran/next_stop', 's2-chat'); await go('#/S2/memo', 's2-memo'); await go('#/S2/photo', 's2-photo');
-await page.goto(url + '#/S12'); await page.fill('.addr input', '금방울당 신도'); await page.press('.addr input', 'Enter'); await page.waitForTimeout(200);
+await page.goto(url + '#/S12/web'); await page.fill('.addr input', '금방울당 신도'); await page.press('.addr input', 'Enter'); await page.waitForTimeout(200);
 await page.screenshot({ path: `${out}/s6-room.png` });
 await page.goto(url + '#/S4/login'); await page.fill('input[name=id]', 'nare_nowhere'); await page.fill('input[name=pw]', '19880924'); await page.click('form.login-box .btn'); await page.waitForTimeout(150);
 await go('#/S4/msg', 's4-dm-in');

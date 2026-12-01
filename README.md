@@ -13,13 +13,13 @@
 | 사이트 | QR | 주소 |
 | --- | --- | --- |
 | 진행 화면 (타이머·향·소리) — **테이블 가운데 노트북·태블릿용** | <img src="qr/stage.svg" width="140" alt="진행 화면 (타이머·향·소리) QR"> | `https://annieha1002.github.io/haewon-web/stage.html` |
-| 허브 (주소창 · 사이트) — 진행자용, 인쇄하지 않음 (11-26 허브 카드 없앰) | <img src="qr/hub.svg" width="140" alt="허브 (주소창 · 사이트) QR"> | `https://annieha1002.github.io/haewon-web/` |
 | S1 남은자리 | <img src="qr/s1.svg" width="140" alt="S1 남은자리 QR"> | `https://annieha1002.github.io/haewon-web/#/S1` |
 | S2 송은혜의 휴대폰 — **보관함 꾸러미의 '제비의 휴대폰' 카드에 인쇄** | <img src="qr/s2.svg" width="140" alt="S2 송은혜의 휴대폰 QR"> | `https://annieha1002.github.io/haewon-web/#/S2` |
 | 하늘바라기의 휴대폰 (번호 0717) — **하늘바라기 설정지 「지금, 여기」 첫 쪽에 인쇄** | <img src="qr/phone-haneul.svg" width="140" alt="하늘바라기의 휴대폰 (번호 0717) QR"> | `https://annieha1002.github.io/haewon-web/#/haneul` |
 | 별꽃의 휴대폰 (번호 5050) — **별꽃 설정지 「지금, 여기」 첫 쪽에 인쇄** | <img src="qr/phone-byeolkkot.svg" width="140" alt="별꽃의 휴대폰 (번호 5050) QR"> | `https://annieha1002.github.io/haewon-web/#/byeolkkot` |
 | 외골수의 휴대폰 (번호 0403) — **외골수 설정지 「지금, 여기」 첫 쪽에 인쇄** | <img src="qr/phone-oegolsu.svg" width="140" alt="외골수의 휴대폰 (번호 0403) QR"> | `https://annieha1002.github.io/haewon-web/#/oegolsu` |
 | 가우디의 휴대폰 (번호 1998) — **가우디 설정지 「지금, 여기」 첫 쪽에 인쇄** | <img src="qr/phone-gaudi.svg" width="140" alt="가우디의 휴대폰 (번호 1998) QR"> | `https://annieha1002.github.io/haewon-web/#/gaudi` |
+| 바름의 휴대폰 (잠금 2008-10-25) — **3막 천 가방 '가방 8 · 바름의 휴대폰' 카드에 인쇄** | <img src="qr/phone-bareum.svg" width="140" alt="바름의 휴대폰 (잠금 2008-10-25) QR"> | `https://annieha1002.github.io/haewon-web/#/bareum` |
 | S3 이다음의 휴대폰 — **외골수 카드 1에 인쇄** | <img src="qr/s3.svg" width="140" alt="S3 이다음의 휴대폰 QR"> | `https://annieha1002.github.io/haewon-web/#/S3` |
 | S4 한컷 nare_nowhere | <img src="qr/s4.svg" width="140" alt="S4 한컷 nare_nowhere QR"> | `https://annieha1002.github.io/haewon-web/#/S4` |
 | S5 해원일보 | <img src="qr/s5.svg" width="140" alt="S5 해원일보 QR"> | `https://annieha1002.github.io/haewon-web/#/S5` |
@@ -101,10 +101,12 @@ site/          배포 산출물. stage.html(진행 화면), index.html + assets/
   낱말이 하나라도 든 글은 다 나오고, 모든 낱말이 든 글이 맨 앞, 그다음 많이 든 순서다. 낱말 일부(예: '강우')만 쳐도 찾는다. 잠긴 글은 제목만, 비밀글은 찾지 않는다.
 - **쪽지·DM**은 로그인한 계정이 보내거나 받은 것만 보인다.
 - **휴대폰** 송은혜 폰(`#/S2`, 보관함 꾸러미 '제비의 휴대폰' 카드)과 이다음 폰(`#/S3`, 외골수 소지품 카드 1)은 허브에 없고 카드의 QR로만 들어간다.
-- **인물별 휴대폰 S12~S15** (`app.js`의 `PHONES`·`PHONE_SLUG`): 열면 잠금 화면에서 네 자리 번호를 묻는다(하늘바라기 0717 별이 생일 · 별꽃 5050 · 외골수 0403 다음이와 우산을 같이 쓴 날(2019.4.3) · 가우디 1998 바름이가 태어난 해).
-  번호는 시트가 아니라 `data/extra/logins.csv`에 있고 빌드에서 해시만 남긴다(시트 로그인 탭에 옮겨 적어도 같다). 잠금을 푼 뒤 홈 화면에 주소창·앱·즐겨찾기. 앱은 시트 게시판(구매 내역·달력·사진첩·통화 기록·메모장·메모)과
-  메시지 ID(`S13-MAIL`·`S15-MAIL` 메일, `S15-ER` 병원 상담, `S14-CHAT` 공장 단톡)를 따른다. 별꽃 도란은 한컷 DM(nare_nowhere↔wiro_c)과 같은 대화,
-  외골수 도란은 이다음 폰의 '소진' 방을 소진 쪽에서 본 것('다음이 ♥' 고정)과 '생산2팀' 단톡. 가우디 메일은 받은 메일함이 비어 있고 휴지통에 다섯 통. 가우디 도란은 시트에 메시지가 없어 앱을 두지 않았다.
+- **휴대폰 일곱 대** (`app.js`의 `DEVS`): 원고 「휴대폰 화면 스펙 · 빌드용」 탭을 따른다. 홈 = 위젯 + 앱 격자 + 아래 고정 줄(전화·도란·인터넷·사진, 없는 앱은 다음 앱으로). 상태 표시줄 '7월 24일 (목)', 시각은 `PHONE_TIME`(작가가 정하면 넣는다).
+  여는 길: QR `#/haneul`(0717) · `#/byeolkkot`(5050) · `#/oegolsu`(0403) · `#/gaudi`(1998) · `#/bareum`(바름, 2008-10-25) · `#/S2`(제비, 잠금 없음) · `#/S3`(이다음, 잠금 없음·보안 폴더 봄바다). 번호는 `data/extra/logins.csv`에만 있고 빌드에서 해시만 남는다.
+  하늘바라기는 글씨 크게(3칸), 가우디는 작게(5칸). 인터넷 앱 = 즐겨찾기 갤러리 + 주소창(치는 동안 맞는 사이트 목록). ☆로 즐겨찾기 추가, 길게 눌러 삭제, '처음대로'. 즐겨찾기는 그 기기 브라우저에만 저장된다.
+  휴대폰 인터넷에서 연 사이트 위에는 브라우저 막대(⌂ · 주소 · ☆ · 새 탭)가 붙는다. 녹음은 소리 없이 자막이 한 줄씩. 외골수·이다음 휴대폰을 둘 다 연 기기에서는 다음이 방에 '나란히 보기'.
+  시트에 아직 없는 S13 달력·사진·담당 상담사 메일·금방울당 주문 메일·녹음, S3 '관리실' 부재중은 `data/extra/posts.csv`·`messages.csv`에 임시로 두었다(시트로 옮기면 지운다).
+- **[작가] 자리**: 시트 글의 `[작가]` 문단은 회색 '작가 글 들어갈 자리'로 보인다(`build.py`의 `author_text`). 작가 초안 문장이 이미 있는 행은 `DRAFT_TEXT`에 적어 문장을 보여 준다. 시트가 날짜를 숫자로 내보낸 행도 날짜로 바꿔 읽는다.
 - **자동 로그인**: 휴대폰(S3·S12~S15)에서 연 사이트는 그 휴대폰 주인 계정으로 로그인된다(S3 next_stop, S12 haneul_mideum, S13 wiro_cha,
   S14 DW11-0347·two_umbrellas, S15 baram_dad). 시트 사이트 탭 '주요 화면'의 "(S1, wiro_cha 자동 로그인)" 표기와 로그인 탭에서 읽는다.
 - **주소창**(허브·인물별 휴대폰 홈): 사이트 이름(해원일보, 금방울당, 남은자리 …)을 넣으면 그 사이트로, '금방울당 신도'는 신도 사랑방으로,
