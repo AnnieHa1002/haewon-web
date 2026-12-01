@@ -714,3 +714,10 @@ body.b-S11 { background: #ece6da; }
 .m-file.dl b { color: #555; }
 .m-prog { height: 4px; border-radius: 2px; background: #e3e7ee; margin-top: 6px; overflow: hidden; }
 .m-prog span { display: block; height: 100%; background: #3d7be0; transition: width .6s; }
+
+/* 가우디 휴대폰: 첨부 영상 · 녹음(자막) */
+.m-file.vid i { color: #c0392b; }
+.d-rec { padding: 18px; }
+.rec-wave { height: 56px; border-radius: 10px; background: repeating-linear-gradient(90deg, #d7dbe2 0 3px, transparent 3px 7px); opacity: .7; }
+.rec-meta { font-size: 12px; color: #888; margin: 10px 0 14px; }
+.rec-sub { font-size: 15px; line-height: 1.8; background: #111; color: #f3f3f3; padding: 14px 16px; border-radius: 10px; }

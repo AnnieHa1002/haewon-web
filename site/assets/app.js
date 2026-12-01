@@ -934,20 +934,31 @@
   // 즐겨찾기(자동 로그인) · 앱 · 주소창. 앱 목록은 시트 게시판·메시지 ID를 따른다
   var PHONE_SLUG = { haneul: 'S12', byeolkkot: 'S13', oegolsu: 'S14', gaudi: 'S15' };
   var PHONES = {
-    S12: { who: '하늘바라기', wall: 'w-star', fav: ['S6', 'S5'], apps: [['msg6', '금방울당', 'bell'], ['b/구매 내역', '구매 내역', 'buy'], ['b/달력', '달력', 'cal'], ['b/사진첩', '사진첩', 'photo'], ['b/통화 기록', '통화 기록', 'call']] },
+    S12: { who: '하늘바라기', wall: 'w-star', fav: ['S6', 'S5'], apps: [['msg6', '금방울당', 'bell'], ['b/구매 내역', '구매 내역', 'buy'], ['b/달력', '달력', 'cal'], ['b/사진첩', '사진첩', 'photo'], ['b/통화 기록', '통화 기록', 'call'], ['b/메모', '메모', 'memo']] },
     S13: { who: '별꽃', wall: 'w-sun', fav: ['S1', 'S5'], apps: [['b/메모장', '메모장', 'memo'], ['b/통화 기록', '통화 기록', 'call'], ['mail', '메일', 'mail'], ['doran', '도란', 'doran']] },
     S14: { who: '외골수', wall: 'w-umb', fav: ['S7', 'S1'], apps: [['doran', '도란', 'doran'], ['b/메모', '메모', 'memo'], ['b/사진첩', '사진첩', 'photo']] },
-    S15: { who: '가우디', wall: 'w-bp', fav: ['S1', 'S5'], apps: [['mail', '메일', 'mail'], ['er', '병원 상담', 'er'], ['b/사진첩', '사진첩', 'photo']] }
+    S15: { who: '가우디', wall: 'w-bp', fav: ['S1', 'S5'], apps: [['mail', '메일', 'mail'], ['er', '병원 상담', 'er'], ['sms', '문자', 'sms'], ['calls', '통화 기록', 'call'], ['rec', '녹음', 'rec'], ['b/사진첩', '사진첩', 'photo']] }
   };
   var FAV = {
     S1: ['남은자리', '<img src="img/brand/namunjari_white.png" alt="">', '#56635a'], S5: ['해원일보', '報', '#163a6b'],
     S6: ['금방울당', '<img src="img/brand/geumbangul_color.png" alt="">', '#a50f0f'], S7: ['도원 사내망', '<img src="img/brand/dowon_color.png" alt="">', '#fff']
   };
   var GLYPH = { bell: '🔔', buy: '🧾', cal: '📅', mail: '✉' };
-  var ICON_IMG = { memo: 'img/icon/memo.png', photo: 'img/icon/photo.png', doran: 'img/icon/doran.png', call: 'img/icon/phone.png', er: 'img/brand/hospital_color.png' };
+  var ICON_IMG = { sms: 'img/icon/chat.png', rec: 'img/icon/rec.png', memo: 'img/icon/memo.png', photo: 'img/icon/photo.png', doran: 'img/icon/doran.png', call: 'img/icon/phone.png', er: 'img/brand/hospital_color.png' };
+  // 내용이 하나도 없는 앱은 홈에 두지 않는다 (작가가 채우면 저절로 생긴다)
+  function devMsgs(dev, kind) { var re = new RegExp('^' + dev + '-' + kind + '-'); return D.messages.filter(function (m) { return re.test(m.id); }); }
+  function appHas(dev, app) {
+    if (/^b\//.test(app)) return devPosts(dev, app.slice(2)).length > 0;
+    if (app === 'sms') return devMsgs(dev, 'SMS').length > 0;
+    if (app === 'calls') return devMsgs(dev, 'CALL').length > 0;
+    if (app === 'rec') return devMsgs(dev, 'REC').length > 0;
+    if (app === 'er') return devMsgs(dev, 'ER').length > 0;
+    if (app === 'doran') return phoneChats(dev).rooms.length > 0;
+    return true;
+  }
   function phoneHome(dev) {
     var ph = PHONES[dev];
-    var apps = ph.apps.map(function (a) {
+    var apps = ph.apps.filter(function (a) { return appHas(dev, a[0]); }).map(function (a) {
       var ic = ICON_IMG[a[2]] ? '<i class="ic ' + a[2] + ' g-' + a[2] + '"><img src="' + ICON_IMG[a[2]] + '" alt=""></i>' : '<i class="ic g-' + a[2] + '">' + GLYPH[a[2]] + '</i>';
       var to = a[0] === 'msg6' ? '#" data-act="auto" data-dev="' + dev + '" data-site="S6" data-to="msg' : href.apply(null, [dev].concat(a[0].split('/')));
       return '<a href="' + to + '">' + ic + esc(a[1]) + '</a>';
@@ -956,14 +967,18 @@
       var f = FAV[sid];
       return '<a href="#" data-act="auto" data-dev="' + dev + '" data-site="' + sid + '"><i class="ic fav' + (f[1].indexOf('<img') === 0 ? ' logo' : '') + '" style="background:' + f[2] + '">' + f[1] + '</i>' + f[0] + '</a>';
     }).join('');
-    return statusBar('19:16') + '<div class="home ' + ph.wall + '">' + (dev === 'S14' ? '<div class="dday">다음이 ♥ 소진 <b>D+2299</b></div>' : '') +
+    return statusBar('19:16') + '<div class="home ' + ph.wall + '">' + (dev === 'S14' ? '<div class="dday">다음이 ♥ 소진 <b>D+2305</b></div>' : '') +
       addrBar(dev) + '<div class="home-grid">' + apps + '</div><div class="home-sec">즐겨찾기</div><div class="home-grid">' + favs + '</div></div>';
   }
   // 메일: 본문 첫 줄 '(메일 · …) 제목: …' 에서 폴더 표시와 제목을 뽑는다
   function mailOf(m) {
     var head = m.x.match(/^\(([^)]*)\)\s*제목:\s*([^\n]*)\n*/) || ['', '', ''];
-    return { tag: head[1], subj: head[2] || '(제목 없음)', body: m.x.slice(head[0].length), trash: /휴지통/.test(head[1]), unread: /읽지 않음/.test(head[1]) };
+    var tag = head[1], folder = /휴지통/.test(tag) ? 'trash' : /보낸/.test(tag) || /-SENT-/.test(m.id) ? 'sent' : /보관함/.test(tag) ? 'archive' : 'inbox';
+    var video = (tag.match(/첨부 영상[^·]*(?:·[^·]*멈춤)?/) || [''])[0];
+    return { tag: tag, subj: head[2] || '(제목 없음)', body: m.x.slice(head[0].length), folder: folder, trash: folder === 'trash', unread: /읽지 않음/.test(tag), video: video };
   }
+  var MAIL_FOLDER = { inbox: '받은 메일함', sent: '보낸 메일함', archive: '보관함', trash: '휴지통' };
+  var MAIL_ICON = { inbox: '📥', sent: '📤', archive: '🗂', trash: '🗑' };
   function mailRead(id) { return !!(st.mread && st.mread[id]); }
   function mailAv(id, big) {
     var n = nick(id) || id;
@@ -1000,33 +1015,70 @@
     return body + cards;
   }
   function mailApp(dev, id, folder) {
-    var all = D.messages.filter(function (m) { return m.s === dev && /-MAIL-\d+$/.test(m.id); }).sort(function (a, b) { return a.d < b.d ? 1 : -1; });
+    var all = D.messages.filter(function (m) { return m.s === dev && /-(MAIL|SENT)-\d+$/.test(m.id); }).sort(function (a, b) { return a.d < b.d ? 1 : -1; });
     if (id) {
       var m = all.find(function (x) { return x.id === id; }), mo = mailOf(m);
       if (!mailRead(id)) { st.mread = st.mread || {}; st.mread[id] = 1; save(); }
-      var back = href(dev, 'mail', mo.trash ? 'trash' : 'inbox');
+      var back = href(dev, 'mail', mo.folder);
       return '<div class="d-bar m-bar"><a href="' + back + '">‹</a><b></b><span class="m-tools">' + (mo.trash ? '<i title="복원">↺</i>' : '') + '<i title="삭제">🗑</i></span></div>' +
         '<article class="m-view"><h2>' + esc(mo.subj) + '</h2>' +
-        '<div class="m-labels">' + (mo.trash ? '<span class="m-lb trash">휴지통</span>' : '<span class="m-lb">받은 메일함</span>') + '</div>' +
+        '<div class="m-labels"><span class="m-lb' + (mo.trash ? ' trash' : '') + '">' + MAIL_FOLDER[mo.folder] + '</span></div>' +
         '<div class="m-from">' + mailAv(m.f, 1) + '<div><b>' + esc(nick(m.f)) + '</b><small>받는 사람: ' + esc(nick(m.to)) + '</small></div><time>' + mailDate(m.d) + '<br>' + m.d.slice(11, 16) + '</time></div>' +
         '<div class="m-body">' + mailBody(mo.body, m.id) + '</div>' +
+        (mo.video ? '<div class="m-att"><div class="m-file vid"><i>▶</i><div><b>첨부 영상</b><p>' + esc(mo.video.replace(/^첨부 영상\s*\d*개?,?\s*/, '').replace(/^·\s*/, '') || '영상 1개') + '</p><div class="m-prog"><span style="width:6%"></span></div></div></div></div>' : '') +
         '<div class="m-reply"><span>↩ 답장</span><span>↪ 전달</span></div></article>';
     }
-    var trash = folder === 'trash';
-    var list = all.filter(function (m) { return mailOf(m).trash === trash; });
-    var unreadIn = all.filter(function (m) { var o = mailOf(m); return !o.trash && o.unread && !mailRead(m.id); }).length;
-    var trashN = all.filter(function (m) { return mailOf(m).trash; }).length;
-    var tabs = '<div class="m-folders"><a href="' + href(dev, 'mail', 'inbox') + '"' + (trash ? '' : ' class="on"') + '>📥 받은 메일함' + (unreadIn ? ' <em>' + unreadIn + '</em>' : '') + '</a>' +
-      '<a href="' + href(dev, 'mail', 'trash') + '"' + (trash ? ' class="on"' : '') + '>🗑 휴지통' + (trashN ? ' <small>' + trashN + '</small>' : '') + '</a></div>';
+    var cur = MAIL_FOLDER[folder] ? folder : 'inbox', trash = cur === 'trash';
+    var list = all.filter(function (m) { return mailOf(m).folder === cur; });
+    var unreadIn = all.filter(function (m) { var o = mailOf(m); return o.folder === 'inbox' && o.unread && !mailRead(m.id); }).length;
+    var count = function (f) { return all.filter(function (m) { return mailOf(m).folder === f; }).length; };
+    var shown = ['inbox', 'sent', 'archive', 'trash'].filter(function (f) { return f === 'inbox' || f === 'trash' || count(f); });
+    var tabs = '<div class="m-folders">' + shown.map(function (f) {
+      var n = count(f);
+      return '<a href="' + href(dev, 'mail', f) + '"' + (f === cur ? ' class="on"' : '') + '>' + MAIL_ICON[f] + ' ' + MAIL_FOLDER[f] + (f === 'inbox' && unreadIn ? ' <em>' + unreadIn + '</em>' : f !== 'inbox' && n ? ' <small>' + n + '</small>' : '') + '</a>';
+    }).join('') + '</div>';
     var note = trash && list.length ? '<p class="m-note">휴지통을 비운 적이 없습니다 · 메일 ' + list.length + '통</p>' : '';
     var rows = list.map(function (m) {
-      var mo = mailOf(m), un = mo.unread && !mailRead(m.id), att = /\[첨부/.test(mo.body);
-      return '<li' + (un ? ' class="unread"' : '') + '><a href="' + href(dev, 'mail', 'm', m.id) + '">' + mailAv(m.f) +
-        '<div class="m-row"><div class="m-top"><b>' + esc(nick(m.f)) + '</b><time>' + mailDate(m.d) + '</time></div>' +
+      var mo = mailOf(m), un = mo.unread && !mailRead(m.id), att = /\[첨부/.test(mo.body) || mo.video, who = cur === 'sent' ? m.to : m.f;
+      return '<li' + (un ? ' class="unread"' : '') + '><a href="' + href(dev, 'mail', 'm', m.id) + '">' + mailAv(who) +
+        '<div class="m-row"><div class="m-top"><b>' + (cur === 'sent' ? '받는 사람: ' : '') + esc(nick(who)) + '</b><time>' + mailDate(m.d) + '</time></div>' +
         '<div class="m-subj">' + esc(mo.subj) + (att ? ' <span class="m-clip">📎</span>' : '') + '</div><p>' + esc(excerpt(mo.body, 60)) + '</p></div></a></li>';
     }).join('');
     return appBar(dev, '메일') + tabs + note + (list.length ? '<ul class="m-list">' + rows + '</ul>' :
-      '<div class="m-empty"><i>' + (trash ? '🗑' : '📭') + '</i><b>' + (trash ? '휴지통이 비어 있습니다' : '받은 메일함이 비어 있습니다') + '</b><p>' + (trash ? '' : '새 메일이 오면 여기에 표시됩니다.') + '</p></div>');
+      '<div class="m-empty"><i>' + (trash ? '🗑' : '📭') + '</i><b>' + MAIL_FOLDER[cur] + '이 비어 있습니다</b><p>' + (cur === 'inbox' ? '새 메일이 오면 여기에 표시됩니다.' : '') + '</p></div>');
+  }
+  // 휴대폰 문자·통화·녹음 (메시지 탭 <기기>-SMS / -CALL / -REC). 본문 맨 앞 '(…)'은 앱 표시용 머리말
+  var DEV_ME = { S15: 'seo_jeongui' };
+  function headOf(x) { var m = x.match(/^\(([^)]*)\)\s*/); return m ? { tag: m[1], body: x.slice(m[0].length) } : { tag: '', body: x }; }
+  function smsApp(dev, who) {
+    var me = DEV_ME[dev], list = devMsgs(dev, 'SMS').map(function (m) { return Object.assign({}, m, { x: headOf(m.x).body }); });
+    var rooms = {};
+    list.forEach(function (m) { var o = m.f === me ? m.to : m.f; (rooms[o] = rooms[o] || []).push(m); });
+    if (who) return appBar(dev, nick(who) || who, href(dev, 'sms')) + chatHTML(rooms[who] || [], me, 'sms');
+    return appBar(dev, '문자') + '<ul class="d-threads">' + Object.keys(rooms).map(function (o) {
+      var l = rooms[o], last = l[l.length - 1];
+      return '<li><a href="' + href(dev, 'sms', o) + '"><b>' + esc(nick(o) || o) + '</b><p>' + esc(excerpt(last.x, 40)) + '</p><em>' + ymd(last.d) + '</em></a></li>';
+    }).join('') + '</ul>';
+  }
+  // 통화 기록(메시지 탭): 머리말 '(통화 기록 · 발신 · 3분 20초)'만 보여 주고 뒤의 설명은 제작 메모로 본다
+  function msgCallApp(dev) {
+    var list = devMsgs(dev, 'CALL').slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; });
+    return appBar(dev, '통화 기록') + '<ul class="d-calls">' + list.map(function (m) {
+      var tag = headOf(m.x).tag.split('·').map(function (t) { return t.trim(); }).filter(function (t) { return t && t !== '통화 기록'; });
+      var who = m.f === DEV_ME[dev] ? m.to : m.f;
+      return '<li><b>' + esc(nick(who) || who) + '</b><p>' + esc(m.d.slice(11, 16) + ' · ' + tag.join(' · ')) + '</p><em>' + ymd(m.d) + '</em></li>';
+    }).join('') + '</ul>';
+  }
+  // 녹음: 소리 없이 자막으로만 재생
+  function recApp(dev, id) {
+    var list = devMsgs(dev, 'REC').slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; });
+    if (id) {
+      var m = list.find(function (x) { return x.id === id; }), hd = headOf(m.x);
+      return appBar(dev, '녹음', href(dev, 'rec')) + '<div class="d-rec"><div class="rec-wave"></div><p class="rec-meta">' + when(m.d) + ' · ' + esc(hd.tag.replace(/^녹음 앱\s*·\s*/, '')) + '</p><div class="rec-sub">' + esc(hd.body).replace(/\n/g, '<br>') + '</div></div>';
+    }
+    return appBar(dev, '녹음') + '<ul class="d-notes">' + list.map(function (m) {
+      return '<li><a href="' + href(dev, 'rec', m.id) + '"><b>🎙 ' + ymd(m.d) + ' ' + m.d.slice(11, 16) + '</b><p>' + esc(headOf(m.x).tag.replace(/^녹음 앱\s*·\s*/, '')) + '</p></a></li>';
+    }).join('') + '</ul>';
   }
   // 통화 기록: 본문 줄마다 한 칸
   function callApp(dev, board) {
@@ -1064,7 +1116,7 @@
   }
   function phoneLock(dev) {
     var wait = lockedFor(dev);
-    return statusBar('19:16') + '<div class="home ' + PHONES[dev].wall + ' p-lock"><div class="pl-clock">19:16</div><div class="pl-date">7월 17일 목요일</div>' +
+    return statusBar('19:16') + '<div class="home ' + PHONES[dev].wall + ' p-lock"><div class="pl-clock">19:16</div><div class="pl-date">7월 24일 목요일</div>' +
       '<form class="vault pl-form" data-vault="' + dev + '"><p>잠금 해제 번호 네 자리</p><input name="pw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" ' +
       (wait ? 'disabled placeholder="' + wait + '초 후에 다시"' : 'placeholder="••••"') + '><button class="btn"' + (wait ? ' disabled' : '') + '>열기</button><p class="login-err" hidden></p></form></div>';
   }
@@ -1079,7 +1131,10 @@
       if (kind === 'call') h = callApp(dev, board);
       else if (kind === 'photo') h = id ? appBar(dev, board, href(dev, 'b', board)) + photoView(POST[id]) : appBar(dev, board) + gallery(dev, board, 'b/' + board);
       else h = id ? appBar(dev, board, href(dev, 'b', board)) + noteView(POST[id]) : appBar(dev, board) + notesList(dev, board, 'b/' + board);
-    } else if (app === 'mail') h = parts[2] === 'm' ? mailApp(dev, parts[3]) : mailApp(dev, null, parts[2]);
+    } else if (app === 'sms') h = smsApp(dev, parts[2]);
+    else if (app === 'calls') h = msgCallApp(dev);
+    else if (app === 'rec') h = recApp(dev, parts[2]);
+    else if (app === 'mail') h = parts[2] === 'm' ? mailApp(dev, parts[3]) : mailApp(dev, null, parts[2]);
     else if (app === 'doran') h = phoneDoran(dev, parts[2]);
     else if (app === 'er') h = erApp(dev);
     else return phone('p-me p-' + dev, phoneHome(dev), title);
@@ -1088,6 +1143,7 @@
 
   // ── 주소창: 사이트 이름·주소·낱말 → 그 사이트, 아니면 모든 공개 사이트에서 찾기 ─────
   var ADDR = [
+    [/eunhye_song/, '#/S11/b/' + encodeURIComponent('일상')],
     [/금방울당\s*신도|신도\s*사랑방/, '#/S6/b/' + encodeURIComponent('신도 사랑방')],
     [/은행동\s*시장|상인회|한일\s*상회/, '#/S16'],
     [/남은\s*자리|namunjari/, '#/S1'], [/해원\s*일보|뉴스|신문/, '#/S5'], [/금방울/, '#/S6'], [/사내망|e-?office/, '#/S7'], [/도원\s*화학|dowon|dw\s*-?\s*[37]|세척액|세정제/, '#/S17'],

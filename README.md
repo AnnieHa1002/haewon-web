@@ -13,12 +13,12 @@
 | 사이트 | QR | 주소 |
 | --- | --- | --- |
 | 진행 화면 (타이머·향·소리) — **테이블 가운데 노트북·태블릿용** | <img src="qr/stage.svg" width="140" alt="진행 화면 (타이머·향·소리) QR"> | `https://annieha1002.github.io/haewon-web/stage.html` |
-| 허브 (주소창 · 사이트) — **진행 카드 D-1(4 휴대폰)에 인쇄** | <img src="qr/hub.svg" width="140" alt="허브 (주소창 · 사이트) QR"> | `https://annieha1002.github.io/haewon-web/` |
+| 허브 (주소창 · 사이트) — 진행자용, 인쇄하지 않음 (11-26 허브 카드 없앰) | <img src="qr/hub.svg" width="140" alt="허브 (주소창 · 사이트) QR"> | `https://annieha1002.github.io/haewon-web/` |
 | S1 남은자리 | <img src="qr/s1.svg" width="140" alt="S1 남은자리 QR"> | `https://annieha1002.github.io/haewon-web/#/S1` |
 | S2 송은혜의 휴대폰 — **보관함 꾸러미의 '제비의 휴대폰' 카드에 인쇄** | <img src="qr/s2.svg" width="140" alt="S2 송은혜의 휴대폰 QR"> | `https://annieha1002.github.io/haewon-web/#/S2` |
 | 하늘바라기의 휴대폰 (번호 0717) — **하늘바라기 설정지 「지금, 여기」 첫 쪽에 인쇄** | <img src="qr/phone-haneul.svg" width="140" alt="하늘바라기의 휴대폰 (번호 0717) QR"> | `https://annieha1002.github.io/haewon-web/#/haneul` |
 | 별꽃의 휴대폰 (번호 5050) — **별꽃 설정지 「지금, 여기」 첫 쪽에 인쇄** | <img src="qr/phone-byeolkkot.svg" width="140" alt="별꽃의 휴대폰 (번호 5050) QR"> | `https://annieha1002.github.io/haewon-web/#/byeolkkot` |
-| 외골수의 휴대폰 (번호 0402) — **외골수 설정지 「지금, 여기」 첫 쪽에 인쇄** | <img src="qr/phone-oegolsu.svg" width="140" alt="외골수의 휴대폰 (번호 0402) QR"> | `https://annieha1002.github.io/haewon-web/#/oegolsu` |
+| 외골수의 휴대폰 (번호 0403) — **외골수 설정지 「지금, 여기」 첫 쪽에 인쇄** | <img src="qr/phone-oegolsu.svg" width="140" alt="외골수의 휴대폰 (번호 0403) QR"> | `https://annieha1002.github.io/haewon-web/#/oegolsu` |
 | 가우디의 휴대폰 (번호 1998) — **가우디 설정지 「지금, 여기」 첫 쪽에 인쇄** | <img src="qr/phone-gaudi.svg" width="140" alt="가우디의 휴대폰 (번호 1998) QR"> | `https://annieha1002.github.io/haewon-web/#/gaudi` |
 | S3 이다음의 휴대폰 — **외골수 카드 1에 인쇄** | <img src="qr/s3.svg" width="140" alt="S3 이다음의 휴대폰 QR"> | `https://annieha1002.github.io/haewon-web/#/S3` |
 | S4 한컷 nare_nowhere | <img src="qr/s4.svg" width="140" alt="S4 한컷 nare_nowhere QR"> | `https://annieha1002.github.io/haewon-web/#/S4` |
@@ -37,7 +37,7 @@
 
 - 망향 향이 타들어 가는 길이가 그 구간의 남은 시간이다. 연기는 뒤로 갈수록 옅어진다 (처음 진함 → 「지금, 여기」 거의 없음 → 엔딩 꺼짐).
 - 진행표 (원고 「구성품」 탭 '상담 포스터' 뒷면·진행 카드 A~F, 약 2시간 28분): 준비 5 → 공통 대본 ① 20 → [A] 회상의 시간 읽기 10 · 토론 15 →
-  [B] 들여다보기(공통 대본 ② + 천 가방) 15 → [C] 떠오르는 기억 읽기 10 · 토론 15 → 공통 대본 ③ 3 → [D] 지금, 여기 25 (D-1 휴대폰) →
+  [B] 들여다보기(공통 대본 ② + 천 가방) 15 → [C] 떠오르는 기억 읽기 10 · 토론 15 → 공통 대본 ③ 3 → [D] 지금, 여기 25 (진행 카드 D · 휴대폰) →
   [E] 마지막 토론 15 → [F] 최종 추리 4 (한 사람씩 1분, 1분마다 방울) · 투표 1 → 엔딩북 10.
   진행 카드가 바뀌는 구간에서는 방울 소리와 함께 그 카드를 읽는 사람(A·C 별꽃, B·F 하늘바라기, D 가우디, E 외골수)과 대사, 할 일을 띄운다.
 - 투표: 화면을 두 번 누르면 "하나, 둘, 셋"을 세고, 그 순간 모두 범인을 가리키며 마지막 선택을 한다. 자기 자신은 못 가리키고, 제비가 스스로 목숨을 끊었다고 보면 하늘을, 기권은 주먹.
@@ -101,7 +101,7 @@ site/          배포 산출물. stage.html(진행 화면), index.html + assets/
   낱말이 하나라도 든 글은 다 나오고, 모든 낱말이 든 글이 맨 앞, 그다음 많이 든 순서다. 낱말 일부(예: '강우')만 쳐도 찾는다. 잠긴 글은 제목만, 비밀글은 찾지 않는다.
 - **쪽지·DM**은 로그인한 계정이 보내거나 받은 것만 보인다.
 - **휴대폰** 송은혜 폰(`#/S2`, 보관함 꾸러미 '제비의 휴대폰' 카드)과 이다음 폰(`#/S3`, 외골수 소지품 카드 1)은 허브에 없고 카드의 QR로만 들어간다.
-- **인물별 휴대폰 S12~S15** (`app.js`의 `PHONES`·`PHONE_SLUG`): 열면 잠금 화면에서 네 자리 번호를 묻는다(하늘바라기 0717 별이 생일 · 별꽃 5050 · 외골수 0402 우산을 같이 쓴 날 · 가우디 1998 바름이가 태어난 해).
+- **인물별 휴대폰 S12~S15** (`app.js`의 `PHONES`·`PHONE_SLUG`): 열면 잠금 화면에서 네 자리 번호를 묻는다(하늘바라기 0717 별이 생일 · 별꽃 5050 · 외골수 0403 다음이와 우산을 같이 쓴 날(2019.4.3) · 가우디 1998 바름이가 태어난 해).
   번호는 시트가 아니라 `data/extra/logins.csv`에 있고 빌드에서 해시만 남긴다(시트 로그인 탭에 옮겨 적어도 같다). 잠금을 푼 뒤 홈 화면에 주소창·앱·즐겨찾기. 앱은 시트 게시판(구매 내역·달력·사진첩·통화 기록·메모장·메모)과
   메시지 ID(`S13-MAIL`·`S15-MAIL` 메일, `S15-ER` 병원 상담, `S14-CHAT` 공장 단톡)를 따른다. 별꽃 도란은 한컷 DM(nare_nowhere↔wiro_c)과 같은 대화,
   외골수 도란은 이다음 폰의 '소진' 방을 소진 쪽에서 본 것('다음이 ♥' 고정)과 '생산2팀' 단톡. 가우디 메일은 받은 메일함이 비어 있고 휴지통에 다섯 통. 가우디 도란은 시트에 메시지가 없어 앱을 두지 않았다.

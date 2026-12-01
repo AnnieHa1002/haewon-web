@@ -27,7 +27,7 @@ const routes = [
   ['#/S16', 's16'], ['#/S14/b/사진첩', 's14-album'], ['#/S15/b/사진첩', 's15-album'], ['#/S2/sms/nare_sms', 's2-fail'], ['#/check', 'check'], ['#/reset', 'reset'], ['#/S17', 's17'], ['#/S17/p/S17-PROD-001', 's17-post'], ['#/find?q=DW-7', 'find-dw'], ['#/find?q=망향', 'find'],
 ];
 await go('#/haneul', 's12-lock');
-for (const [slug, pin] of [['haneul', '0717'], ['byeolkkot', '5050'], ['oegolsu', '0402'], ['gaudi', '1998']]) {
+for (const [slug, pin] of [['haneul', '0717'], ['byeolkkot', '5050'], ['oegolsu', '0403'], ['gaudi', '1998']]) {
   await page.goto(url + '#/' + slug); await page.waitForTimeout(80); await page.fill('.pl-form input', pin); await page.click('.pl-form .btn'); await page.waitForTimeout(80);
 }
 for (const [h, n] of routes) await go(h, n);
