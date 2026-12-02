@@ -1053,3 +1053,76 @@ body.in-web #app { padding-top: 46px; }
 .s17-warn b { color: #9a6700; }
 .s17-warn ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.6; }
 .s17-contact { margin: 10px 12px 20px; padding: 12px; background: #f3f5f8; border-radius: 8px; font-size: 12.5px; color: #555; text-align: center; }
+/* 도란: 카톡처럼 */
+.chat.kakao { background: #bacee0; }
+.chat.kakao.s3c { background: #c3cfdb; }
+.kmsg { display: flex; gap: 8px; margin: 2px 0; }
+.kmsg.first { margin-top: 10px; }
+.kmsg.me { justify-content: flex-end; }
+.kmsg .k-av { width: 38px; flex: none; }
+.kmsg .k-av .d-av { width: 38px; height: 38px; border-radius: 15px; font-size: 15px; }
+.kmsg .k-col { max-width: 74%; display: flex; flex-direction: column; }
+.kmsg.me .k-col { align-items: flex-end; }
+.kmsg .who { font-size: 12px; color: #3d4652; margin: 0 0 4px 2px; }
+.kmsg .row { display: flex; align-items: flex-end; gap: 5px; }
+.kmsg .bub { border-radius: 4px 14px 14px 14px; background: #fff; color: #111; box-shadow: none; }
+.kmsg:not(.first).you .bub { border-radius: 14px; }
+.kmsg.me .bub { background: #fee500; color: #111; border-radius: 14px 4px 14px 14px; }
+.kmsg.me:not(.first) .bub { border-radius: 14px; }
+.p-s3 .kmsg.me .bub { background: #fee500; color: #111; }
+.k-meta { display: flex; flex-direction: column; align-items: flex-end; flex: none; line-height: 1.2; }
+.kmsg.you .k-meta { align-items: flex-start; }
+.k-meta em { font-size: 10px; color: #556; font-style: normal; }
+.k-one { font-size: 10.5px; color: #f2b100; font-weight: 800; }
+.chat-mark { text-align: center; margin: 12px 0; font-size: 11.5px; color: #fff; background: rgba(60, 80, 100, .35); border-radius: 12px; padding: 3px 0; }
+.chat.kakao .chat-day { display: table; margin: 14px auto 8px; padding: 3px 12px; border-radius: 12px; background: rgba(0, 0, 0, .14); color: #fff; }
+.chat.kakao .chat-day::before, .chat.kakao .chat-day::after { content: none; }
+.d-av.couple { background: linear-gradient(150deg, #f6b6a5, #d595b4 55%, #7b6fae); }
+.d-av.couple::after { content: "♥"; color: #fff; font-size: 17px; }
+/* S19 뷰튜브 */
+.skin-S19, .skin-S19 body { background: #0f0f0f; }
+.vt-h { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #0f0f0f; color: #fff; position: sticky; top: 0; z-index: 5; }
+.vt-logo { display: flex; align-items: center; gap: 5px; color: #fff; text-decoration: none; font-weight: 800; font-size: 18px; letter-spacing: -.03em; }
+.vt-logo b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #ff5a36; font-size: 10px; padding-left: 2px; }
+.vt-logo small { font-size: 9px; color: #aaa; font-weight: 400; }
+.vt-q { flex: 1; }
+.vt-q input { width: 100%; padding: 7px 12px; border-radius: 18px; border: 1px solid #333; background: #121212; color: #ddd; font-size: 13px; }
+.vt-chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 12px 10px; background: #0f0f0f; scrollbar-width: none; }
+.vt-chips::-webkit-scrollbar { display: none; }
+.vt-chips a { flex: none; padding: 6px 12px; border-radius: 8px; background: #272727; color: #f1f1f1; font-size: 13px; text-decoration: none; white-space: nowrap; }
+.vt-chips a.on { background: #f1f1f1; color: #0f0f0f; }
+.vt-main { background: #0f0f0f; color: #f1f1f1; min-height: 60vh; padding-bottom: 20px; }
+.vt-main .tbd { background: #3a3a3a; color: #bbb; }
+.vt-list { list-style: none; margin: 0; padding: 0; }
+.vt-list li a { display: block; color: #f1f1f1; text-decoration: none; padding-bottom: 14px; }
+.vt-thumb { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--vt) 70%, #fff 10%), #111 75%); color: #fff; }
+.vt-thumb i { font-style: normal; font-size: 26px; width: 54px; height: 38px; display: grid; place-items: center; background: rgba(0, 0, 0, .55); border-radius: 10px; }
+.vt-thumb small { position: absolute; top: 8px; left: 10px; font-size: 10.5px; color: rgba(255, 255, 255, .6); }
+.vt-thumb em { position: absolute; right: 8px; bottom: 8px; font-style: normal; font-size: 11.5px; background: rgba(0, 0, 0, .8); padding: 1px 5px; border-radius: 4px; }
+.vt-meta { display: flex; gap: 10px; padding: 10px 12px 0; }
+.vt-meta b { display: block; font-size: 14.5px; line-height: 1.35; font-weight: 600; }
+.vt-meta div > span { display: block; font-size: 12px; color: #aaa; margin-top: 3px; }
+.vt-topic { display: block; font-size: 12px; color: #9ab; font-weight: 400; margin-top: 3px; }
+.vt-av { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px; }
+.vt-av.big { width: 64px; height: 64px; font-size: 26px; }
+.vt-banner { height: 90px; }
+.vt-ch { display: flex; gap: 14px; padding: 14px 14px 8px; align-items: center; }
+.vt-ch h1 { font-size: 20px; margin: 0 0 4px; }
+.vt-ch p { margin: 0; font-size: 12.5px; color: #aaa; }
+.vt-ch .vt-desc { margin-top: 6px; color: #ccc; }
+.vt-sub { display: block; margin: 6px 14px 4px; padding: 9px 16px; border: 0; border-radius: 18px; background: #f1f1f1; color: #0f0f0f; font-weight: 700; font-size: 14px; }
+.vt-row .vt-sub { margin: 0; }
+.vt-sec { font-size: 16px; padding: 14px 12px 8px; margin: 0; }
+.vt-kw { padding: 10px 12px; color: #aaa; font-size: 13px; margin: 0; }
+.vt-player { position: relative; }
+.vt-thumb.big i { width: 68px; height: 48px; font-size: 30px; }
+.vt-mute { position: absolute; left: 10px; bottom: 10px; font-size: 11.5px; background: rgba(0, 0, 0, .75); color: #fff; padding: 2px 7px; border-radius: 4px; }
+.vt-info { padding: 12px; }
+.vt-info h1 { font-size: 18px; line-height: 1.35; margin: 0 0 4px; }
+.vt-info > p { margin: 0 0 10px; color: #aaa; font-size: 12.5px; }
+.vt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.vt-row a { display: flex; align-items: center; gap: 8px; color: #f1f1f1; text-decoration: none; }
+.vt-box { background: #272727; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; font-size: 14px; line-height: 1.6; }
+.vt-box summary, .vt-box > b { font-weight: 700; display: block; margin-bottom: 4px; }
+.skin-S19 .cmts, .skin-S19 .comments { color: #ddd; }
+.vt-f { text-align: center; color: #777; font-size: 11px; padding: 18px 12px; background: #0f0f0f; }

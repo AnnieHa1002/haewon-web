@@ -109,6 +109,8 @@ def cond(raw):
         return {"t": "pub", "kw": [w.strip() for w in re.split(r"[·,]", m.group(1)) if w.strip()]}
     if c.startswith("S3 보안 폴더"):
         return {"t": "vault", "d": "S3F"}
+    if re.search(r"메일 보관함\(잠김", c):  # 가우디 휴대폰 메일 보관함: 따로 잠김 (12-02 작가)
+        return {"t": "pub", "box": "S15A"}
     if re.match(r"^(S2 휴대폰 카드|외골수 소지품 카드|S1[2-7]\b)", c):
         return {"t": "pub"}
     m = re.match(r"로그인 필요:\s*([\w-]+)", c)
@@ -212,7 +214,7 @@ def build():
         if m:
             accounts[m.group(1)] = {"s": site, "h": hashes(m.group(1), m.group(2))}
             continue
-        m = re.match(r"^(S1[2-58]) PIN (\d{4}|\d{8})$", acct)  # 4의 인물별 휴대폰 잠금 (data/extra/logins.csv)
+        m = re.match(r"^(S1[2-58]A?) PIN (\d{4}|\d{8})$", acct)  # 4의 인물별 휴대폰 잠금 (data/extra/logins.csv)
         if m:
             devices[m.group(1)] = {"k": "pin", "h": secret(m.group(1), m.group(2))}
             continue
@@ -220,7 +222,7 @@ def build():
             m = re.search(r"입력값\s*(\S+)", r["비밀번호를 아는 경로"])
             if m:
                 devices["S3F"] = {"k": "word", "h": secret("S3F", m.group(1))}
-    for need in ("S3F", "S12", "S13", "S14", "S15", "S18"):
+    for need in ("S3F", "S12", "S13", "S14", "S15", "S15A", "S18"):
         if need not in devices:
             sys.exit(f"로그인 탭에서 {need} 잠금 정보를 찾지 못했습니다")
 
@@ -238,7 +240,7 @@ def build():
     gm_rows = []
     for r in rows("logins"):
         acct = r["계정"]
-        m = re.match(r"^(S1[2-58]) PIN (\d+)$", acct)
+        m = re.match(r"^(S1[2-58]A?) PIN (\d+)$", acct)
         if m:
             gm_rows.append(["휴대폰", r["누가 열 수 있나"], m.group(1), m.group(2), r["비밀번호를 아는 경로"]])
         elif acct.startswith("S3 보안 폴더"):

@@ -33,7 +33,9 @@
       notice: ['공통 대본 ③', '마지막 세션: 깨어나기', '공통 대본 ③을 함께 읽습니다.\n다 읽으면 진행 카드 D를 뒤집으세요.'] },
     { bgm: 'probe', act: '지금, 여기', what: '조사', sub: '소지품 카드 · 제비의 휴대폰 · 각자 휴대폰', min: 25, smoke: .3, card: 'D',
       snd: { rain: .4, thunder: .15, drone: .22, root: 46.25 },
-      notice: ['진행 카드 D · 가우디', '“신고했습니다. 경찰 도착까지 30분입니다. 눈으로 먼저.”', '「지금, 여기」를 읽고 소지품 카드 3장을 꺼내세요.\n카드 1은 혼자 보고 내 앞에 엎어 두세요(마지막 선택용). 카드 2·3은 공개해도, 숨겨도 됩니다.\nD 아래의 ‘제비의 휴대폰’을 원탁에 공개하세요. 천 가방도 다시 살펴볼 수 있습니다.\n25분이 되면 각자 토론에 쓸 기록 하나를 고르고 E를 여세요.'] },
+      notice: ['진행 카드 D · 가우디', '“신고했습니다. 경찰 도착까지 30분입니다. 눈으로 먼저.”', '「지금, 여기」를 읽고 소지품 카드 3장을 꺼내세요.\n3장 가운데 한 장을 골라 원탁에 내놓으세요. 남은 두 장은 내 앞에 엎어 두세요.\nD 아래의 ‘제비의 휴대폰’을 원탁에 공개하세요. 천 가방도 다시 살펴볼 수 있습니다.\n막히면 확인할 질문 하나를 고르세요.\n25분이 되면 주머니를 확인합니다.'],
+      warn: ['1분 남았습니다', '곧 주머니를 확인합니다', '내 앞에 엎어 둔 두 장을 그대로 두세요.'],
+      gate: ['주머니 확인', '왼쪽 사람이 뽑습니다', '왼쪽 사람이 내 앞에 엎어 둔 두 장 가운데 한 장을 보지 않고 뽑아 원탁에 뒤집어 놓으세요.\n마지막 한 장은 공개해도, 숨겨도 됩니다.\n각자 토론에 쓸 기록 하나를 고르고, 다 되면 화면을 눌러 E를 여세요.'] },
     { bgm: 'deep', act: '마지막 토론', what: '한 사람씩 1분, 그다음 묻고 답하기', min: 17, smoke: .2, card: 'E',
       snd: { rain: .5, thunder: .25, drone: .26, root: 46.25 },
       notice: ['진행 카드 E · 외골수', '“경찰 오기 전에 끝내요. 누가 했는지.”', '한 사람씩 1분 동안 의심하는 사람과 근거 기록 하나를 말하세요.\n남은 시간에 한 사람에게 한 가지씩 물으세요. 이미 답한 질문은 건너뛰세요.\n15분이 되면 설정지 마지막 장을 읽고 A·B를 정한 뒤 F를 여세요.'] },
@@ -253,7 +255,7 @@
 
   function enter(i, quiet) {
     var p = PHASES[i];
-    S.i = i; S.t0 = now(); S.pausedAt = null; S.armed = p.arm || null; S.turn = 0; S.done = false; S.extra = 0; save();
+    S.i = i; S.t0 = now(); S.pausedAt = null; S.armed = p.arm || null; S.turn = 0; S.done = false; S.extra = 0; S.gated = false; S.warned = false; save();
     applySound(p);
     if (!quiet) { bell(p.card ? 587 : 660); notice(p.notice[0], p.notice[1], p.notice[2], p.hold ? 0 : NOTICE_MS); }
     renderList();
@@ -269,11 +271,14 @@
     if (!S.started) return;
     var p = phase(), rem = remaining();
     if (!S.done && !S.pausedAt && rem <= 0) {
+      // 진행 카드 D ⑤⑥: 시간이 다 되면 '주머니 확인'에서 멈추고, 누르면 다음 카드
+      if (p.gate && !S.gated) { S.gated = true; S.pausedAt = now(); save(); bell(587, .4); notice(p.gate[0], p.gate[1], p.gate[2], 0); return; }
       if (S.i < PHASES.length - 1) enter(S.i + 1); else finish();
       return;
     }
+    if (p.warn && !S.warned && !S.pausedAt && rem <= 60 && rem > 0) { S.warned = true; save(); bell(700, .2); notice(p.warn[0], p.warn[1], p.warn[2]); }
     // 규칙서: "잠시 쉬어요"라고 하면 모두 잠시 멈춘다
-    var sub = S.pausedAt && !S.done ? '잠시 쉬어요. 모두 잠시 멈춥니다.' : p.sub || '';
+    var sub = S.gated ? '주머니 확인 · 다 되면 화면을 누르세요' : S.pausedAt && !S.done ? '잠시 쉬어요. 모두 잠시 멈춥니다.' : p.sub || '';
     // 한 사람씩 n분: 차례가 바뀌면 방울
     if (p.turns && !S.done) {
       var turn = Math.min(Math.floor(elapsed() / 60 / p.turns), Math.round(dur() / 60 / p.turns) - 1);
@@ -285,9 +290,9 @@
     $('what').textContent = p.what;
     $('sub').textContent = sub;
     var c = $('clock');
-    c.textContent = S.done ? '00:00' : mmss(rem);
+    c.textContent = S.done || S.gated ? '00:00' : mmss(rem);
     c.classList.toggle('low', rem < 60 && !S.done);
-    c.classList.toggle('paused', !!S.pausedAt && !S.done);
+    c.classList.toggle('paused', !!S.pausedAt && !S.done && !S.gated);
     $('total').classList.toggle('tip', now() < tipUntil);
     $('total').textContent = now() < tipUntil ? tipText : (S.pausedAt && !S.done ? '일시정지 · ' : '') + '전체 ' + hm(before(S.i) + Math.min(elapsed(), dur())) + ' / ' + hm(TOTAL);
     smokeLevel = S.done ? 0 : p.smoke * (S.pausedAt ? .4 : 1);
@@ -361,14 +366,17 @@
 
   // ── 조작 ────────────────────────────────────────────────
   function togglePause() {
-    if (S.done) return;
+    if (S.done || S.gated) return;
     if (S.pausedAt) { S.t0 += now() - S.pausedAt; S.pausedAt = null; } else S.pausedAt = now();
     save(); applySound(phase(), true);
     document.querySelector('[data-c=pause]').textContent = S.pausedAt ? '다시 시작' : '일시정지';
     syncBar();
   }
   // +는 남은 시간을 늘린다
-  function shift(sec) { if (S.done) return; S.extra = Math.max((S.extra || 0) + sec, elapsed() - phase().min * 60); save(); tick(); }
+  function shift(sec) {
+    if (S.done) return;
+    if (S.gated && sec > 0) { S.gated = false; S.warned = true; S.t0 += now() - S.pausedAt; S.pausedAt = null; hideNotice(); } // 주머니 확인 전에 시간을 더 준다
+    S.extra = Math.max((S.extra || 0) + sec, elapsed() - phase().min * 60); save(); tick(); }
   function renderList() {
     var ol = $('plist'); if (!ol) return;
     ol.innerHTML = PHASES.map(function (p, k) {
@@ -441,6 +449,7 @@
     var t = now();
     if (S.armed && t - lastTap < 400) { countdown(S.armed); lastTap = 0; return; }
     lastTap = t;
+    if (S.gated && !S.done) { hideNotice(); if (S.i < PHASES.length - 1) enter(S.i + 1); else finish(); return; }
     if (!$('notice').hidden && !S.done && !S.armed) hideNotice();
   });
   document.addEventListener('keydown', function (e) {
@@ -467,6 +476,7 @@
     else {
       applySound(phase(), true); save(); renderList();
       if (S.done) notice('', '향이 다 탔습니다', '경찰이 도착합니다.', 0);
+      else if (S.gated) notice(phase().gate[0], phase().gate[1], phase().gate[2], 0);
       else if (S.armed) notice(phase().notice[0], phase().notice[1], phase().notice[2], 0);
     }
     syncMix();

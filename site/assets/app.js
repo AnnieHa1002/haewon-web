@@ -206,7 +206,7 @@
     'AD-03': ['img/S6-SHOP-001.jpg', '상담 예약', '가신 분 생각에 숨이 막히는 밤, 한 대 피우십시오'],
     'AD-04': ['img/ad/together.jpg', '☎ 109 바로 걸기', '24시간 · 무료 · 비밀 보장'],
     'AD-05': ['img/brand/dajeong_ibyeol.png', '참여 신청', '7월 24일(목) 저녁 7시 · 다독임 4층 다목적실'],
-    'AD-06': ['', '함께하기', '해바라기의 집과 12년, 아이들의 내일을 짓습니다'],
+    'AD-06': ['', '함께하기', '지역 아동센터와 함께하는 하루, 아이들의 내일을 짓습니다'],
     'AD-07': ['img/ad/market.jpg', '셀러 신청', '매주 토·일 오후 1시~7시 · 카페거리 광장'],
     'AD-08': ['img/ad/cranes.jpg', '천명건설 실적', '1987 창립 · 해원대교 · 천명타워'],
     'AD-09': ['img/ad/lab.jpg', '채용 공고 보기', '생산·연구 정규직 · 기숙사 제공 · 지역 인재 우대'],
@@ -783,7 +783,7 @@
     S8: function (b, t) { return s8Shell('', b, t); }, S9: function (b, t) { return s9Shell('', b, t); },
     S4: function (b, t) { return s4Shell(b, t, 'msg'); },
     S11: function (b, t) { return s11Shell('', b, t); }, S16: function (b, t) { return s16Shell('', b, t); },
-    S17: function (b, t) { return s17Shell('', b, t); }
+    S17: function (b, t) { return s17Shell('', b, t); }, S19: function (b, t) { return s19Shell('', b, t); }
   };
   var MSG_NAME = { S1: '쪽지함', S6: '회원 메시지함', S4: 'DM' };
   function loginPage(site, q) {
@@ -846,11 +846,26 @@
 
   // ── 휴대폰 공통 ────────────────────────────────────────
   // 메신저 말풍선. me = 이 기기 주인 아이디
-  function chatHTML(list, me, cls, names) {
+  // o (도란 전용): av(id) 프로필, mark 안 읽은 첫 메시지 앞 '여기까지 읽었습니다'
+  function chatHTML(list, me, cls, names, o) {
     var h = '<div class="chat ' + (cls || '') + '">', lastDay = '';
-    list.forEach(function (m) {
+    o = o || {};
+    list.forEach(function (m, i) {
       var day = m.d.slice(0, 10);
       if (day !== lastDay) { h += '<div class="chat-day">' + kdate(m.d) + '</div>'; lastDay = day; }
+      if (o.mark && o.mark === m.id) h += '<div class="chat-mark">여기까지 읽었습니다</div>';
+      if (o.av) {  // 카톡처럼: 같은 사람이 같은 분에 이어 보내면 프로필·이름은 처음에, 시각은 끝에만
+        var pv = list[i - 1], nx = list[i + 1], same = function (a, b) { return a && b && a.f === b.f && a.d.slice(0, 16) === b.d.slice(0, 16) && !/^\(부재중/.test(a.x + b.x); };
+        var first = !same(pv, m), last = !same(m, nx), mine2 = m.f === me;
+        var bodyK = esc(m.x).replace(/\n/g, '<br>').replace(/⟦작가⟧/g, '<span class="tbd">작가 글 들어갈 자리</span>');
+        if (/^\[사진\]/.test(m.x)) bodyK = (PHOTO[m.id] ? '<img class="b-img" src="' + PHOTO[m.id] + '" alt="사진" loading="lazy">' : '<span class="b-ph">사진</span>') + esc(m.x.replace(/^\[사진\]\s*/, ''));
+        if (/^\(웃는 이모티콘\)$/.test(m.x)) bodyK = '<span class="emo">☺</span>';
+        if (/^\(부재중 통화 \d+\)$/.test(m.x) || /^부재중 발신/.test(m.x)) { h += '<div class="chat-sys">📞 ' + esc(m.x.replace(/[()]/g, '')) + ' <em>' + ampm(m.d) + '</em></div>'; return; }
+        var meta = '<span class="k-meta">' + (mine2 && m.u ? '<b class="k-one">1</b>' : '') + (last ? '<em>' + ampm(m.d) + '</em>' : '') + '</span>';
+        h += '<div class="kmsg ' + (mine2 ? 'me' : 'you') + (first ? ' first' : '') + '">' + (!mine2 ? '<span class="k-av">' + (first ? o.av(m.f) : '') + '</span>' : '') +
+          '<div class="k-col">' + (!mine2 && first ? '<div class="who">' + esc(names ? names(m.f) : m.f) + '</div>' : '') + '<div class="row">' + (mine2 ? meta : '') + '<div class="bub">' + bodyK + '</div>' + (!mine2 ? meta : '') + '</div></div></div>';
+        return;
+      }
       var mine = m.f === me, x = m.x;
       var sys = /^\(부재중 통화 \d+\)$/.test(x) || /^부재중 발신/.test(x);
       if (sys) { h += '<div class="chat-sys">📞 ' + esc(x.replace(/[()]/g, '')) + ' <em>' + ampm(m.d) + '</em></div>'; return; }
@@ -992,6 +1007,7 @@
   // ── 알림 숫자: 시트의 '읽지 않음' 수. 연 것은 이 기기에서 지운다 ─────
   function badge(dev, a) {
     if (a === 'mail') return mailList(dev).filter(function (m) { var o = mailOf(m); return o.folder === 'inbox' && o.unread && !mailRead(m.id); }).length;
+    if (a === 'doran') { var dc = doranRooms(dev); return dc.rooms.reduce(function (n, r) { return n + r.list.filter(function (m) { return m.u && m.f !== dc.me && !seen(m.id); }).length; }, 0); }
     if (a === 'sms') return devKind(dev, 'SMS').filter(function (m) { return m.u && m.to === DEVS[dev].me && !seen(m.id); }).length;
     if (a === 's6' && DEVS[dev].badge) return seen(dev + '-s6') ? 0 : DEVS[dev].badge.s6;
     if (DEVS[dev].folders && DEVS[dev].folders[a]) return DEVS[dev].folders[a][1].reduce(function (n, x) { return n + (badge(dev, x) || 0); }, 0);
@@ -1013,7 +1029,7 @@
       rooms = Object.keys(by).map(function (k) { return { id: k, list: by[k] }; });
     } else if (dev === 'S13') { me = 'wiro_c'; rooms = [{ id: 'nare_nowhere', list: D.messages.filter(function (m) { return /^S4-DM-WIRO/.test(m.id); }) }]; }
     else if (dev === 'S14') { me = 'sojin_doran'; rooms = [{ id: 'next_stop', pin: 1, list: D.messages.filter(function (m) { return m.s === 'S3' && (m.f === 'sojin_doran' || m.to === 'sojin_doran'); }) }]; }
-    rooms.forEach(function (r) { r.list.sort(byDate()); r.last = r.list[r.list.length - 1]; });
+    rooms.forEach(function (r) { r.list.sort(byDate()); r.last = r.list[r.list.length - 1]; r.me = me; });
     rooms.sort(function (a, b) { return (b.pin || 0) - (a.pin || 0) || (a.last.d < b.last.d ? 1 : -1); });
     return { me: me, rooms: rooms };
   }
@@ -1024,7 +1040,7 @@
   function threadsHTML(dev, app, rooms) {
     if (!rooms.length) return '<p class="d-empty">대화가 없습니다.</p>';
     return '<ul class="d-threads">' + rooms.map(function (r) {
-      var n = r.list.filter(function (m) { return m.u && !seen(m.id); }).length;
+      var n = r.list.filter(function (m) { return m.u && !seen(m.id) && (!r.me || m.f !== r.me); }).length;
       return '<li' + (r.pin ? ' class="pinned"' : '') + '><a href="' + href(dev, app, r.id) + '">' + avatarOf(dev, r.id) + '<div><b>' + esc(cname(dev, r.id)) + (r.pin ? ' <small>📌</small>' : '') + '</b><p>' + esc(excerpt(headOf(r.last.x).body, 34)) + '</p></div><em>' + short(r.last.d) + (n ? '<i class="unread-n">' + n + '</i>' : '') + '</em></a></li>';
     }).join('') + '</ul>';
   }
@@ -1035,7 +1051,10 @@
     var r = c.rooms.find(function (x) { return x.id === id; });
     if (!r) return appBar(dev, '도란', href(dev, 'doran')) + '<p class="d-empty">대화가 없습니다.</p>';
     var pair = ((dev === 'S14' && id === 'next_stop') || (dev === 'S3' && id === 'sojin_doran')) && pairable() ? '<a class="pair-btn" href="' + href(dev, 'pair') + '">나란히 보기</a>' : '';
-    return appBar(dev, cname(dev, id), href(dev, 'doran'), pair) + chatHTML(r.list, c.me, 'doran' + (dev === 'S3' ? ' s3c' : ''));
+    var firstNew = r.list.find(function (m) { return m.u && m.f !== c.me && !seen(m.id); });
+    var html = chatHTML(r.list, c.me, 'doran kakao' + (dev === 'S3' ? ' s3c' : ''), function (x) { return cname(dev, x); }, { av: function (x) { return avatarOf(dev, x); }, mark: firstNew && firstNew.id });
+    markSeen(r.list.filter(function (m) { return m.u && m.f !== c.me; }).map(function (m) { return m.id; }));
+    return appBar(dev, cname(dev, id), href(dev, 'doran'), pair) + html;
   }
   // 이다음 휴대폰(S3)과 외골수 휴대폰(S14) 나란히: 같은 대화방을 두 기기에서. 메시지마다 보낸 기기와 시각
   function pairApp(dev) {
@@ -1272,10 +1291,10 @@
   function mailList(dev) { return D.messages.filter(function (m) { return m.s === dev && /-(MAIL|SENT)-\d+$/.test(m.id); }).sort(byDate(1)); }
   function mailOf(m) {
     var head = m.x.match(/^\(([^)]*)\)\s*(?:제목:\s*([^\n]*)\n*)?/) || ['', '', ''];
-    var tag = head[1] || '', folder = /휴지통/.test(tag) ? 'trash' : /보낸/.test(tag) || /-SENT-/.test(m.id) ? 'sent' : /보관함/.test(tag) ? 'archive' : 'inbox';
+    var tag = head[1] || '', folder = m.c && m.c.box ? 'archive' : /휴지통/.test(tag) ? 'trash' : /보낸/.test(tag) || /-SENT-/.test(m.id) ? 'sent' : /보관함/.test(tag) ? 'archive' : 'inbox';
     var video = (tag.match(/첨부 영상[^·]*(?:·[^·]*멈춤)?/) || [''])[0];
     var subj = head[2] && head[2] !== '⟦작가⟧' ? head[2] : '';
-    return { tag: tag, subj: subj, body: m.x.slice(head[0].length), folder: folder, trash: folder === 'trash', unread: /읽지 않음/.test(tag) || !!m.u, video: video };
+    return { tag: tag, box: m.c && m.c.box, subj: subj, body: m.x.slice(head[0].length), folder: folder, trash: folder === 'trash', unread: /읽지 않음/.test(tag) || !!m.u, video: video };
   }
   var MAIL_FOLDER = { inbox: '받은 메일함', sent: '보낸 메일함', archive: '보관함', trash: '휴지통' };
   var MAIL_ICON = { inbox: '📥', sent: '📤', archive: '🗂', trash: '🗑' };
@@ -1308,6 +1327,7 @@
     var all = mailList(dev);
     if (sub === 'm' && id) {
       var m = all.find(function (x) { return x.id === id; }), mo = mailOf(m);
+      if (mo.box && !isOpen(mo.box)) return mailApp(dev, 'archive');
       if (!mailRead(id)) { st.mread = st.mread || {}; st.mread[id] = 1; save(); }
       return '<div class="d-bar m-bar"><a href="' + href(dev, 'mail', mo.folder) + '">‹</a><b></b><span class="m-tools">' + (mo.trash ? '<i title="복원">↺</i>' : '') + '<i title="삭제">🗑</i></span></div>' +
         '<article class="m-view"><h2>' + (mo.subj ? esc(mo.subj) : tbd('제목 · 작가')) + '</h2><div class="m-labels"><span class="m-lb' + (mo.trash ? ' trash' : '') + '">' + MAIL_FOLDER[mo.folder] + '</span></div>' +
@@ -1318,11 +1338,13 @@
     }
     var cur = MAIL_FOLDER[sub] ? sub : 'inbox';
     var list = all.filter(function (m) { return mailOf(m).folder === cur; });
+    // 잠긴 보관함 (가우디 휴대폰, 12-02 작가): 바름 휴대폰과 같은 번호
+    var box = cur === 'archive' && all.some(function (m) { var o = mailOf(m); return o.folder === 'archive' && o.box && !isOpen(o.box); }) ? mailOf(all.find(function (m) { return mailOf(m).box; })).box : '';
     var count = function (f) { return all.filter(function (m) { return mailOf(m).folder === f; }).length; };
     var unreadIn = all.filter(function (m) { var o = mailOf(m); return o.folder === 'inbox' && o.unread && !mailRead(m.id); }).length;
     var drawer = '<details class="m-drawer"><summary aria-label="메일함 목록">☰</summary><nav>' + ['inbox', 'sent', 'archive', 'trash'].map(function (f) {
-      var n = f === 'inbox' ? unreadIn : count(f);
-      return '<a href="' + href(dev, 'mail', f) + '"' + (f === cur ? ' class="on"' : '') + '>' + MAIL_ICON[f] + ' ' + MAIL_FOLDER[f] + (n ? ' <small>' + n + '</small>' : '') + '</a>';
+      var n = f === 'inbox' ? unreadIn : count(f), lk = f === 'archive' && all.some(function (m) { var o = mailOf(m); return o.box && !isOpen(o.box); });
+      return '<a href="' + href(dev, 'mail', f) + '"' + (f === cur ? ' class="on"' : '') + '>' + MAIL_ICON[f] + ' ' + MAIL_FOLDER[f] + (lk ? ' 🔒' : n ? ' <small>' + n + '</small>' : '') + '</a>';
     }).join('') + '</nav></details>';
     var note = cur === 'trash' && list.length ? '<p class="m-note">휴지통을 비운 적이 없습니다 · 메일 ' + list.length + '통</p>' : '';
     var rows = list.map(function (m) {
@@ -1331,6 +1353,9 @@
         '<div class="m-row"><div class="m-top"><b>' + (cur === 'sent' ? '받는 사람: ' : '') + esc(nick(who) || who) + '</b><time>' + mailDate(m.d) + '</time></div>' +
         '<div class="m-subj">' + (mo.subj ? esc(mo.subj) : '<span class="tbd">제목 · 작가</span>') + (att ? ' <span class="m-clip">📎</span>' : '') + '</div><p>' + esc(excerpt(mo.body, 60)) + '</p></div></a></li>';
     }).join('');
+    if (box) { var wait = lockedFor(box); return '<div class="d-bar m-head">' + drawer + '<b>' + MAIL_FOLDER[cur] + ' 🔒</b><span></span></div>' +
+      '<form class="vault m-lock" data-vault="' + box + '"><div class="vault-ic">🔒</div><p>보관함은 잠겨 있습니다.<br>비밀번호 여덟 자리를 입력하세요.</p><input name="pw" type="password" inputmode="numeric" maxlength="10" autocomplete="off" ' +
+      (wait ? 'disabled placeholder="' + wait + '초 후에 다시"' : 'placeholder="••••••••"') + '><button class="btn"' + (wait ? ' disabled' : '') + '>열기</button><p class="login-err" hidden></p></form>'; }
     return '<div class="d-bar m-head">' + drawer + '<b>' + MAIL_FOLDER[cur] + '</b><span></span></div>' + note + (list.length ? '<ul class="m-list">' + rows + '</ul>' :
       '<div class="m-empty"><i>' + (cur === 'trash' ? '🗑' : '📭') + '</i><b>' + MAIL_FOLDER[cur] + '이 비어 있습니다</b>' + (cur === 'inbox' ? '<p>왼쪽 위 ☰에서 다른 메일함을 볼 수 있습니다.</p>' : '') + '</div>');
   }
@@ -1338,12 +1363,12 @@
   // ── 인터넷: 새 탭 = 즐겨찾기 갤러리 + 주소창. 즐겨찾기는 이 기기 브라우저에만 저장 ─────
   var FAV_KEY = 'hw4-fav';
   var SITE_URL = { S1: 'namunjari.kr', S4: 'hancut.me/nare_nowhere', S5: 'haewonilbo.co.kr', S6: 'geumbangul.kr', S7: 'eoffice.dowonchem.co.kr', S8: 'cheonmyeong.co.kr',
-    S9: 'saweonjeung.com', S11: 'haru.gl', S16: 'cafe.eunhaeng-market.kr', S17: 'dowonchem.co.kr', find: '검색' };
+    S9: 'saweonjeung.com', S11: 'haru.gl', S16: 'cafe.eunhaeng-market.kr', S17: 'dowonchem.co.kr', S19: 'viewtube.co.kr', find: '검색' };
   var TILE = {
     S1: ['남은자리', '<img src="img/brand/namunjari_white.png" alt="">', '#56635a'], S4: ['한컷', '<img src="img/brand/hancut_mark.png" alt="">', '#fff'], S5: ['해원일보', '報', '#163a6b'],
     S6: ['금방울당', '<img src="img/brand/geumbangul_color.png" alt="">', '#a50f0f'], S7: ['도원 사내망', '<img src="img/brand/dowon_color.png" alt="">', '#fff'],
     S8: ['천명그룹', '<img src="img/brand/cheonmyeong_mark.png" alt="">', '#fff'], S9: ['사원증', '社', '#2b2b2b'], S11: ['하루글', '<img src="img/brand/harugl_color.png" alt="">', '#fff'],
-    S16: ['은행동 시장', '市', '#2f7d32'], S17: ['도원화학', '<img src="img/brand/dowon_color.png" alt="">', '#fff']
+    S16: ['은행동 시장', '市', '#2f7d32'], S17: ['도원화학', '<img src="img/brand/dowon_color.png" alt="">', '#fff'], S19: ['뷰튜브', '▶', '#ff5a36']
   };
   function favLoad() { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '{}'); } catch (e) { return {}; } }
   function favOf(dev) { var f = favLoad()[dev]; return f || (DEVS[dev].fav || []).slice(); }
@@ -1419,6 +1444,7 @@
     [/금방울당\s*신도|신도\s*사랑방/, '#/S6/b/' + encodeURIComponent('신도 사랑방')],
     [/은행동\s*시장|상인회|한일\s*상회/, '#/S16'],
     [/남은\s*자리|namunjari/, '#/S1'], [/해원\s*일보|뉴스|신문/, '#/S5'], [/금방울/, '#/S6'], [/사내망|e-?office/, '#/S7'], [/도원\s*화학|dowon|dw\s*-?\s*[37]|세척액|세정제/, '#/S17'],
+    [/구름재/, '#/S19?q=' + encodeURIComponent('구름재')], [/뷰\s*튜브|viewtube|사건\s*파일|진실의\s*방|오늘의\s*미스터리/, '#/S19'],
     [/천명\s*그룹|천명건설|천명개발/, '#/S8'], [/사원증/, '#/S9'], [/하루글|늦은\s*편지/, '#/S11'], [/한컷|nare_nowhere/, '#/S4']
   ];
   var FIND_SITES = ['S1', 'S5', 'S6', 'S8', 'S9', 'S4', 'S11', 'S16', 'S17', 'S7'];
@@ -1600,6 +1626,45 @@
     return s17Shell(p.b, '<div class="s17-ph"><em>' + esc(p.b) + '</em><h1>' + esc(p.t) + '</h1><div>' + ymd(p.d) + '</div></div><article class="post-x">' + rich(p.x, p.id) + '</article>', p.t);
   }
   SK.S17 = { list: s17List, post: s17Post, shell: s17Shell };
+
+  // ── S19 뷰튜브 (가칭, 이름 [작가]) · 가상 동영상 사이트. 소리 없이 자막 ─────
+  var S19_CH = { '해원 사건파일': ['#c62828', 'vt_casefile'], '진실의 방': ['#4a148c', 'vt_truthroom'], '오늘의 미스터리': ['#1e3a5f', 'vt_mystery'] };
+  function s19Name(b) { return /\[작가\]/.test(b) ? tbd('채널 이름 · 작가') : esc(b); }
+  function s19Topic(t) { var m = (t || '').match(/^\(주제\)\s*(.*)$/); return m ? tbd('제목 · 작가') + '<small class="vt-topic">주제: ' + esc(m[1]) + '</small>' : esc(t); }
+  function s19Views(v) { v = +v || 0; return v >= 10000 ? (Math.round(v / 1000) / 10) + '만회' : v.toLocaleString() + '회'; }
+  function s19Av(b, big) { var c = (S19_CH[b] || ['#555'])[0]; return '<span class="vt-av' + (big ? ' big' : '') + '" style="background:' + c + '">' + (/\[작가\]/.test(b) ? '?' : esc(b.charAt(0))) + '</span>'; }
+  function s19Thumb(p, big) { var c = (S19_CH[p.b] || ['#555'])[0]; return '<span class="vt-thumb' + (big ? ' big' : '') + '" style="--vt:' + c + '"><i>▶</i><small>썸네일 그림 자리</small><em>' + (4 + (+hash(p.id) % 18)) + ':' + ('0' + (+hash(p.id + 's') % 60)).slice(-2) + '</em></span>'; }
+  function s19Shell(active, body, title) {
+    var chips = '<a href="#/S19"' + (!active ? ' class="on"' : '') + '>전체</a>' + (D.boards.S19 || []).map(function (b) { return '<a href="' + href('S19', 'b', b.name) + '"' + (active === b.name ? ' class="on"' : '') + '>' + s19Name(b.name) + '</a>'; }).join('');
+    return { html: '<header class="vt-h"><a class="vt-logo" href="#/S19"><b>▶</b>뷰튜브 <small>가칭</small></a><form class="vt-q" onsubmit="return false"><input placeholder="검색" disabled></form></header><nav class="vt-chips">' + chips + '</nav><main class="vt-main">' + body + '</main><footer class="vt-f">뷰튜브(가칭 · 이름은 작가) · 소리 없는 화면, 자막으로 봅니다</footer>', title: title || '뷰튜브' };
+  }
+  function s19Card(o) {
+    var p = o.p;
+    return '<li><a href="' + href('S19', 'p', p.id) + '">' + s19Thumb(p) + '<div class="vt-meta">' + s19Av(p.b) + '<div><b>' + s19Topic(p.t) + '</b><span>' + s19Name(p.b) + ' · 조회수 ' + s19Views(p.v) + ' · ' + ymd(p.d) + '</span></div></div></a></li>';
+  }
+  function s19List(board, q) {
+    var all = sitePosts('S19', board || '');
+    var kw = (q && q.q || '').trim();
+    if (kw) all = all.filter(function (o) { return (o.p.t + ' ' + o.p.b).indexOf(kw) >= 0; });
+    if (board) {
+      var b = (D.boards.S19 || []).find(function (x) { return x.name === board; }) || { desc: '' }, c = (S19_CH[board] || ['#555'])[0];
+      var subs = (b.desc.match(/구독자\s*([^·]+)/) || [])[1] || '', desc = b.desc.replace(/구독자\s*[^·]+·\s*/, '').replace(/\s*\[임시\]$/, '');
+      return s19Shell(board, '<div class="vt-banner" style="background:linear-gradient(120deg,' + c + ',#111)"></div><div class="vt-ch">' + s19Av(board, 1) + '<div><h1>' + s19Name(board) + '</h1><p>@' + ((S19_CH[board] || [, 'channel'])[1]) + ' · 구독자 ' + (/작가/.test(subs) ? tbd() : esc(subs.trim())) + ' · 동영상 ' + all.length + '개</p><p class="vt-desc">' + esc(desc) + '</p></div></div>' +
+        '<button class="vt-sub" data-act="toast" data-msg="구독할 수 없습니다.">구독</button><h2 class="vt-sec">동영상</h2><ul class="vt-list">' + all.map(s19Card).join('') + '</ul>', board);
+    }
+    return s19Shell('', (kw ? '<p class="vt-kw">‘' + esc(kw) + '’ 검색 결과 ' + all.length + '개</p>' : '') + '<ul class="vt-list">' + all.map(s19Card).join('') + '</ul>');
+  }
+  function s19Post(p) {
+    var more = sitePosts('S19', p.b).filter(function (o) { return o.p.id !== p.id; });
+    var body = p.x.trim() ? rich(p.x, p.id) : tbd();
+    return s19Shell(p.b, '<div class="vt-player">' + s19Thumb(p, 1) + '<span class="vt-mute">🔇 소리 없음 · 자막</span></div>' +
+      '<div class="vt-info"><h1>' + s19Topic(p.t) + '</h1><p>조회수 ' + s19Views(p.v) + ' · ' + ymd(p.d) + '</p>' +
+      '<div class="vt-row"><a href="' + href('S19', 'b', p.b) + '">' + s19Av(p.b) + '<b>' + s19Name(p.b) + '</b></a><button class="vt-sub" data-act="toast" data-msg="구독할 수 없습니다.">구독</button></div>' +
+      '<details class="vt-box" open><summary>설명란</summary>' + body + '</details>' +
+      '<div class="vt-box"><b>자막</b>' + '<p>' + tbd('자막 한두 단락 · 작가') + '</p></div></div>' +
+      commentsHTML(p, { label: '댓글' }) + (more.length ? '<h2 class="vt-sec">이 채널의 다른 영상</h2><ul class="vt-list sm">' + more.map(s19Card).join('') + '</ul>' : ''), p.b);
+  }
+  SK.S19 = { list: s19List, post: s19Post, shell: s19Shell };
 
   // ── 라우터 ─────────────────────────────────────────────
   function parse() {
