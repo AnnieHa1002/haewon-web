@@ -1126,3 +1126,27 @@ body.in-web #app { padding-top: 46px; }
 .vt-box summary, .vt-box > b { font-weight: 700; display: block; margin-bottom: 4px; }
 .skin-S19 .cmts, .skin-S19 .comments { color: #ddd; }
 .vt-f { text-align: center; color: #777; font-size: 11px; padding: 18px 12px; background: #0f0f0f; }
+/* 한컷: 둘러보기·프로필 */
+.s4-login { font-size: 13px; font-weight: 700; color: #fff; background: #0095f6; padding: 5px 12px; border-radius: 8px; text-decoration: none; }
+.s4-find { padding: 10px 12px 4px; }
+.s4-find input { width: 100%; padding: 9px 12px; border: 0; border-radius: 10px; background: #efefef; font-size: 14px; }
+.s4-join { margin: 8px 12px; padding: 10px 12px; border-radius: 10px; background: #f6f9ff; font-size: 13px; color: #444; }
+.s4-join a { color: #0095f6; font-weight: 700; }
+.s4-sec { font-size: 15px; margin: 10px 12px 6px; }
+.s4-hi { padding: 10px 14px; font-size: 12.5px; color: #888; border-bottom: 1px solid #efefef; }
+.s4-av img { width: 100%; height: 100%; object-fit: cover; }
+.s4-av b { display: grid; place-items: center; width: 100%; height: 100%; color: #fff; font-size: 32px; }
+.s4-av.sm { width: 32px; height: 32px; } .s4-av.sm b { font-size: 14px; }
+.s4-av.xs { width: 24px; height: 24px; vertical-align: middle; } .s4-av.xs b { font-size: 11px; }
+.s4-card { border-bottom: 1px solid #efefef; padding-bottom: 8px; }
+.s4-ch, .s4-ph { display: flex; align-items: center; gap: 8px; padding: 10px 12px; color: #262626; text-decoration: none; }
+.s4-ci { display: block; }
+.s4-ci img, .s4-ci span { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.s4-ci span { display: grid; place-items: center; color: #fff; font-size: 13px; padding: 20px; text-align: center; }
+.s4-follow { margin: 10px 0 0; width: 100%; padding: 8px; border: 0; border-radius: 8px; background: #0095f6; color: #fff; font-weight: 700; font-size: 14px; }
+.s4-out { margin-top: 10px; width: 100%; }
+.s4-acc { list-style: none; margin: 0; padding: 6px 0; }
+.s4-acc a { display: flex; gap: 10px; align-items: center; padding: 8px 14px; color: #262626; text-decoration: none; }
+.s4-acc b { display: block; font-size: 14px; } .s4-acc span { font-size: 12.5px; color: #888; }
+.s4-av.xs { box-shadow: none; }
+.s4-prof .s4-follow, .s4-prof .s4-out { grid-column: 1 / -1; }

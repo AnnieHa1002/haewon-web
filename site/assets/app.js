@@ -736,31 +736,68 @@
   }
   SK.S7 = { list: s7List, post: s7Post, shell: s7Shell, search: s7Search, gate: function () { return !sess('S7'); } };
 
-  // ── S4 한컷 nare_nowhere ───────────────────────────────
-  var S4_OWNER = 'nare_nowhere';
+  // ── S4 한컷 · 사진 SNS. 첫 화면은 로그인 없는 '둘러보기', 계정마다 프로필 ─────
+  var S4_BIO = {
+    nare_nowhere: '어디에도 없고 어디에나 있음. 토요일엔 해바라기의 집 🌻', wiro_c: '상담하는 사람. 말보다 듣는 쪽.',
+    bareum_bridge: '다리를 짓고 싶은 사람 🌉', haebaragi_kim: '해바라기의 집 · 토요일 봉사 문의는 DM', jimin_mint: '민트초코 ❤ 동네 빵 지도 만드는 중',
+    photo_kang: '필름 · 비 오는 날', sohee_88: '소희 아님 주의', dadam_kid: '', nunting3y: ''
+  };
+  function s4Av(id, cls) { return '<span class="s4-av ' + (cls || '') + '">' + (AVATAR[id] ? '<img src="' + AVATAR[id] + '" alt="">' : '<b style="background:' + tint(id, 35, 60) + '">' + esc((nick(id) || id).slice(0, 1)) + '</b>') + '</span>'; }
+  function s4Accounts() { return Object.keys(D.users).filter(function (u) { return D.users[u].s.split(/,\s*/).indexOf('S4') >= 0; }); }
   function s4Shell(body, title, tab) {
     var me = sess('S4');
-    var h = '<header class="s4-h"><a class="s4-logo" href="#/S4"><img src="img/brand/hancut_color.png" alt="한컷"></a><a class="s4-dm" href="' + href('S4', 'msg') + '" aria-label="DM">✉' + (me ? '' : '<i>🔒</i>') + '</a></header>';
-    return { html: h + '<main class="s4-main">' + body + '</main><nav class="s4-tabbar"><a href="#/S4"' + (tab !== 'msg' ? ' class="on"' : '') + '>⌂</a><a href="' + href('S4', 'msg') + '"' + (tab === 'msg' ? ' class="on"' : '') + '>✉</a><a href="' + href('S4', me ? 'me' : 'login') + '">' + (me ? '●' : '○') + '</a></nav>', title: title || 'nare_nowhere · 한컷' };
+    var h = '<header class="s4-h"><a class="s4-logo" href="#/S4"><img src="img/brand/hancut_color.png" alt="한컷"></a>' + (me ? '<a class="s4-dm" href="' + href('S4', 'msg') + '" aria-label="DM">✉</a>' : '<a class="s4-login" href="' + href('S4', 'login') + '">로그인</a>') + '</header>';
+    return { html: h + '<main class="s4-main">' + body + '</main><nav class="s4-tabbar"><a href="#/S4"' + (tab === 'home' ? ' class="on"' : '') + '>⌂</a><a href="' + href('S4', 'search') + '"' + (tab === 'search' ? ' class="on"' : '') + '>⌕</a><a href="' + href('S4', 'msg') + '"' + (tab === 'msg' ? ' class="on"' : '') + '>✉</a><a href="' + (me ? href('S4', 'u', me) : href('S4', 'login')) + '"' + (tab === 'me' ? ' class="on"' : '') + '>' + (me ? s4Av(me, 'xs') : '○') + '</a></nav>', title: title || '한컷' };
   }
   function photoOf(x) { var m = x.match(/\[(?:사진|캡처)\s*[:：]?\s*([^\]]*)\]/); return m ? m[1] : ''; }
-  function s4Tile(o, i) {
+  function s4Tile(o) {
     var p = o.p, s = o.s;
     var bg = PHOTO[p.id] ? "background:#ddd url('" + esc(PHOTO[p.id]) + "') center/cover" : 'background:linear-gradient(160deg,' + tint(p.id, 35, 80) + ',' + tint(p.id + 'x', 30, 62) + ')';
-    // 가려진 글: 사진을 흐리게 깔고 경고 표시만 (원문은 주인 로그인 시)
     if (s.k !== 'show') return '<a class="s4-tile blind-t" href="' + href('S4', 'p', p.id) + '">' + (PHOTO[p.id] ? '<i style="background:url(\'' + esc(PHOTO[p.id]) + '\') center/cover"></i>' : '') + '<span>!</span></a>';
     return '<a class="s4-tile" style="' + bg + '" href="' + href('S4', 'p', p.id) + '"><span>' + esc(excerpt(photoOf(s.body) || p.t, 26)) + '</span></a>';
   }
-  function s4List() {
-    var all = sitePosts('S4', '피드');
-    var u = D.users[S4_OWNER];
-    var head = '<section class="s4-prof"><div class="s4-av"><img src="img/avatar/nare_nowhere.png" alt="나래"></div><div class="s4-stats"><div><b>' + all.length + '</b>게시물</div><div><b>214</b>팔로워</div><div><b>187</b>팔로잉</div></div>' +
-      '<div class="s4-bio"><b>나래</b> <span>@nare_nowhere</span><br>어디에도 없고 어디에나 있음. 토요일엔 해바라기의 집 🌻<br><small>가입 ' + ymd(u.j) + '</small></div></section>';
+  function s4Card(o) {
+    var p = o.p, s = o.s;
+    if (s.k !== 'show') return '';
+    var cap = (s.body || '').split('\n').filter(function (l) { return !/^\[(사진|캡처)/.test(l.trim()); }).join(' ').trim();
+    var img = PHOTO[p.id] ? '<img src="' + esc(PHOTO[p.id]) + '" alt="" loading="lazy">' : '<span style="background:linear-gradient(160deg,' + tint(p.id, 35, 82) + ',' + tint(p.id + 'x', 30, 64) + ')">' + esc(photoOf(s.body)) + '</span>';
+    return '<article class="s4-card"><a class="s4-ch" href="' + href('S4', 'u', p.a) + '">' + s4Av(p.a, 'sm') + '<b>' + esc(p.a) + '</b></a><a class="s4-ci" href="' + href('S4', 'p', p.id) + '">' + img + '</a>' +
+      '<div class="s4-act">♡ ' + num(p.l) + '</div><div class="s4-cap"><b>' + esc(p.a) + '</b> ' + esc(excerpt(cap, 70)) + '</div><div class="s4-d">' + kdate(p.d) + '</div></article>';
+  }
+  function s4AdRow() {
+    var mids = adsFor('S4', 'mid', NOW, 'grid').concat(adsFor('S4', 'mid', '2022-06-01 00:00', 'grid')), seen = {};
+    return mids.filter(function (o) { if (seen[o.ad.id]) return false; seen[o.ad.id] = 1; return true; }).map(function (o) { return adHTML(o.ad, 'ad-mid s4-ad'); }).join('');
+  }
+  function s4List(board, q) {
+    var me = sess('S4'), all = sitePosts('S4', '피드').filter(function (o) { return o.s.k === 'show'; });
+    if (me) {  // 로그인: 팔로우한 계정 소식 (최근 것부터)
+      var feed = all.filter(function (o) { return o.p.a !== me; }).sort(function (a, b) { return a.p.d < b.p.d ? 1 : -1; });
+      var cards = feed.map(s4Card);
+      return s4Shell('<div class="s4-hi">' + esc(nick(me) || me) + '님이 팔로우하는 계정의 소식</div>' + cards.slice(0, 4).join('') + s4AdRow() + cards.slice(4).join(''), '한컷', 'home');
+    }
+    // 로그아웃: 둘러보기 (계정이 섞인 격자, 순서는 매번 같게 섞는다)
+    var mix = all.slice().sort(function (a, b) { return +hash('mix' + a.p.id) - +hash('mix' + b.p.id); });
+    var tiles = mix.map(s4Tile);
+    return s4Shell('<form class="s4-find" onsubmit="location.hash=\'#/S4/search?q=\'+encodeURIComponent(this.q.value);return false"><input name="q" type="search" placeholder="계정 검색 (아이디나 이름)" autocomplete="off"></form>' +
+      '<div class="s4-join">한컷에 로그인하고 친구들의 소식을 받아 보세요. <a href="' + href('S4', 'login') + '">로그인</a></div><h2 class="s4-sec">둘러보기</h2>' +
+      '<div class="s4-grid">' + tiles.slice(0, 9).join('') + '</div>' + s4AdRow() + '<div class="s4-grid">' + tiles.slice(9).join('') + '</div>', '한컷 · 둘러보기', 'home');
+  }
+  function s4User(id) {
+    var u = D.users[id];
+    if (!u || u.s.split(/,\s*/).indexOf('S4') < 0) return s4Shell('<p class="d-empty">찾을 수 없는 계정입니다.</p>', '한컷');
+    var all = sitePosts('S4', '피드').filter(function (o) { return o.p.a === id; });
+    var f1 = id === 'nare_nowhere' ? 214 : 20 + (+hash(id) % 400), f2 = id === 'nare_nowhere' ? 187 : 30 + (+hash(id + 'g') % 300);
+    var head = '<section class="s4-prof">' + s4Av(id) + '<div class="s4-stats"><div><b>' + all.length + '</b>게시물</div><div><b>' + f1 + '</b>팔로워</div><div><b>' + f2 + '</b>팔로잉</div></div>' +
+      '<div class="s4-bio"><b>' + esc(nick(id) || id) + '</b> <span>@' + esc(id) + '</span>' + (S4_BIO[id] ? '<br>' + esc(S4_BIO[id]) : '') + '<br><small>가입 ' + ymd(u.j) + '</small></div>' +
+      (sess('S4') === id ? '<button class="btn ghost s4-out" data-act="logout" data-site="S4">로그아웃</button>' : '<button class="s4-follow" data-act="toast" data-msg="로그인이 필요합니다.">팔로우</button>') + '</section>';
     var tiles = all.map(s4Tile);
-    var mids = adsFor('S4', 'mid', NOW, 'grid').concat(adsFor('S4', 'mid', '2022-06-01 00:00', 'grid'));
-    var seen = {}, adRow = mids.filter(function (o) { if (seen[o.ad.id]) return false; seen[o.ad.id] = 1; return true; })
-      .map(function (o) { return adHTML(o.ad, 'ad-mid s4-ad'); }).join('');
-    return s4Shell(head + '<div class="s4-grid">' + tiles.slice(0, 9).join('') + '</div>' + adRow + '<div class="s4-grid">' + tiles.slice(9).join('') + '</div>');
+    return s4Shell(head + (tiles.length ? '<div class="s4-grid">' + tiles.join('') + '</div>' : '<p class="d-empty">게시물이 없습니다.</p>'), id + ' · 한컷', sess('S4') === id ? 'me' : '');
+  }
+  function s4Search(q) {
+    var t = ((q && q.q) || '').trim().toLowerCase();
+    var acc = s4Accounts().filter(function (u) { return t && (u.toLowerCase().indexOf(t) >= 0 || (nick(u) || '').toLowerCase().indexOf(t) >= 0); });
+    return s4Shell('<form class="s4-find" onsubmit="location.hash=\'#/S4/search?q=\'+encodeURIComponent(this.q.value);return false"><input name="q" type="search" value="' + esc((q && q.q) || '') + '" placeholder="계정 검색 (아이디나 이름)" autocomplete="off" autofocus></form>' +
+      (t ? (acc.length ? '<ul class="s4-acc">' + acc.map(function (u) { return '<li><a href="' + href('S4', 'u', u) + '">' + s4Av(u, 'sm') + '<div><b>' + esc(u) + '</b><span>' + esc(nick(u) || '') + '</span></div></a></li>'; }).join('') + '</ul>' : '<p class="d-empty">‘' + esc(t) + '’ 계정이 없습니다.</p>') : '<p class="d-empty">아이디나 이름을 넣어 보세요.</p>'), '검색 · 한컷', 'search');
   }
   function s4Post(p) {
     var s = postState(p);
@@ -768,13 +805,13 @@
     lines.forEach(function (l) { var m = l.trim().match(/^\[(사진|캡처)\s*[:：]?\s*([\s\S]*?)\]$/); if (m && !ph) ph = m[2]; else cap.push(l); });
     var photo = s.k === 'show' ? (PHOTO[p.id] ? '<div class="s4-photo img"><img src="' + esc(PHOTO[p.id]) + '" alt="' + esc(ph || '') + '"></div>' : '<div class="s4-photo" style="background:linear-gradient(160deg,' + tint(p.id, 35, 82) + ',' + tint(p.id + 'x', 30, 64) + ')"><span>' + esc(ph || '') + '</span></div>') :
       '<div class="s4-photo blind-p"><span>' + BLIND_MSG + '<br><small>커뮤니티 가이드라인에 따라 가려진 게시물입니다</small></span></div>';
-    var h = '<div class="s4-ph"><div class="s4-av sm"><img src="img/avatar/nare_nowhere.png" alt=""></div><b>nare_nowhere</b>' + (s.label ? ' <span class="lbl">' + s.label + '</span>' : '') + '</div>' + photo +
-      (s.k === 'show' ? '<div class="s4-act">♡ ' + num(p.l) + '</div><div class="s4-cap"><b>nare_nowhere</b> ' + rich(cap.join('\n').trim()) + '</div>' : '') +
+    var h = '<a class="s4-ph" href="' + href('S4', 'u', p.a) + '">' + s4Av(p.a, 'sm') + '<b>' + esc(p.a) + '</b>' + (s.label ? ' <span class="lbl">' + s.label + '</span>' : '') + '</a>' + photo +
+      (s.k === 'show' ? '<div class="s4-act">♡ ' + num(p.l) + '</div><div class="s4-cap"><b>' + esc(p.a) + '</b> ' + rich(cap.join('\n').trim()) + '</div>' : '') +
       '<div class="s4-d">' + kdate(p.d) + '</div>';
     var mid = adsFor('S4', 'mid', p.d, p.id)[0];
     return s4Shell(h + commentsHTML(p, { label: '댓글', date: short }) + (mid ? adHTML(mid.ad, 'ad-mid s4-ad') : ''), p.t);
   }
-  SK.S4 = { list: s4List, post: s4Post, shell: s4Shell };
+  SK.S4 = { list: s4List, post: s4Post, shell: s4Shell, search: s4Search, user: s4User };
 
   // ── 계정별 페이지: 로그인 · 내 글 · 쪽지 · 작성자 글 ────
   var SHELL_OF = {
@@ -1362,7 +1399,7 @@
 
   // ── 인터넷: 새 탭 = 즐겨찾기 갤러리 + 주소창. 즐겨찾기는 이 기기 브라우저에만 저장 ─────
   var FAV_KEY = 'hw4-fav';
-  var SITE_URL = { S1: 'namunjari.kr', S4: 'hancut.me/nare_nowhere', S5: 'haewonilbo.co.kr', S6: 'geumbangul.kr', S7: 'eoffice.dowonchem.co.kr', S8: 'cheonmyeong.co.kr',
+  var SITE_URL = { S1: 'namunjari.kr', S4: 'hancut.me', S5: 'haewonilbo.co.kr', S6: 'geumbangul.kr', S7: 'eoffice.dowonchem.co.kr', S8: 'cheonmyeong.co.kr',
     S9: 'saweonjeung.com', S11: 'haru.gl', S16: 'cafe.eunhaeng-market.kr', S17: 'dowonchem.co.kr', S19: 'viewtube.co.kr', find: '검색' };
   var TILE = {
     S1: ['남은자리', '<img src="img/brand/namunjari_white.png" alt="">', '#56635a'], S4: ['한컷', '<img src="img/brand/hancut_mark.png" alt="">', '#fff'], S5: ['해원일보', '報', '#163a6b'],
@@ -1445,7 +1482,7 @@
     [/은행동\s*시장|상인회|한일\s*상회/, '#/S16'],
     [/남은\s*자리|namunjari/, '#/S1'], [/해원\s*일보|뉴스|신문/, '#/S5'], [/금방울/, '#/S6'], [/사내망|e-?office/, '#/S7'], [/도원\s*화학|dowon|dw\s*-?\s*[37]|세척액|세정제/, '#/S17'],
     [/구름재/, '#/S19?q=' + encodeURIComponent('구름재')], [/뷰\s*튜브|viewtube|사건\s*파일|진실의\s*방|오늘의\s*미스터리/, '#/S19'],
-    [/천명\s*그룹|천명건설|천명개발/, '#/S8'], [/사원증/, '#/S9'], [/하루글|늦은\s*편지/, '#/S11'], [/한컷|nare_nowhere/, '#/S4']
+    [/천명\s*그룹|천명건설|천명개발/, '#/S8'], [/사원증/, '#/S9'], [/하루글|늦은\s*편지/, '#/S11'], [/nare_nowhere/, '#/S4/u/nare_nowhere'], [/한컷|hancut/, '#/S4']
   ];
   var FIND_SITES = ['S1', 'S5', 'S6', 'S8', 'S9', 'S4', 'S11', 'S16', 'S17', 'S7'];
   function addrBar(dev, q) {
@@ -1702,7 +1739,7 @@
       else if (what === 'login') out = loginPage(site, q);
       else if (what === 'me') out = mePage(site);
       else if (what === 'msg') out = msgPage(site, parts[2]);
-      else if (what === 'u') out = userPage(site, parts[2]);
+      else if (what === 'u') out = sk.user ? sk.user(parts[2]) : userPage(site, parts[2]);
       else if (what === 'c' && sk.company) out = sk.company(parts[2]);
     }
     if (!out) out = hub();
