@@ -67,3 +67,22 @@ Wikimedia Commons에 올라온 Free Music Archive 음원. 모노 mp3로 다시 �
 | audio/gagool.mp3 | Gagool | Kevin MacLeod | [File:Kevin MacLeod - Gagool.ogg](https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Gagool.ogg) | CC BY 3.0 |
 | audio/devastation.mp3 | Devastation and Revenge | Kevin MacLeod | [File:Kevin MacLeod - Devastation and Revenge.ogg](https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Devastation_and_Revenge.ogg) | CC BY 3.0 |
 | audio/denouement.mp3 | Denouement | Kai Engel | [File:Kai Engel - 09 - Denouement.ogg](https://commons.wikimedia.org/wiki/File:Kai_Engel_-_09_-_Denouement.ogg) | CC BY 4.0 |
+
+### 광고·회사 소개용 (Unsplash, `img/ad/`)
+
+| 파일 | 쓰인 곳 | 원본 |
+| --- | --- | --- |
+| img/ad/tower.jpg | 천명타워 분양·리모델링 광고 | https://images.unsplash.com/photo-1486406146926-c627a92ad1ab |
+| img/ad/skyline.jpg | 천명그룹 첫 화면, S8-ABOUT-001 | https://images.unsplash.com/photo-1477959858617-67f85cf4f1df |
+| img/ad/cranes.jpg | 천명건설 광고, S8-ABOUT-002 | https://images.unsplash.com/photo-1565008447742-97f6f38c985c |
+| img/ad/site.jpg | 천명건설 인턴 광고, S8-ABOUT-013, S8-RECRUIT-003 | https://images.unsplash.com/photo-1504307651254-35680f356dfd |
+| img/ad/groundwork.jpg | S8-ABOUT-005 | https://images.unsplash.com/photo-1541888946425-d81bb19240f5 |
+| img/ad/plant.jpg | 도원화학 광고·첫 화면, S17-ABOUT-001 | https://images.unsplash.com/photo-1513828583688-c52646db42da |
+| img/ad/lab.jpg | 도원화학 채용 광고, 제품 안내 | https://images.unsplash.com/photo-1532187863486-abf9dbad1b69 |
+| img/ad/engineer.jpg | 도원화학 생산직·수상 광고, 소식 | https://images.unsplash.com/photo-1581091226825-a6a2a5aee158 |
+| img/ad/apartment.jpg | 오피스텔 분양 광고 | https://images.unsplash.com/photo-1545324418-cc1a3fa10c00 |
+| img/ad/market.jpg | 카페거리 플리마켓 광고 | https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a |
+| img/ad/together.jpg | 정신건강복지센터 광고 | https://images.unsplash.com/photo-1529156069898-49953e39b3ac |
+| img/ad/justice.jpg | 법무법인 정도 광고 | https://images.unsplash.com/photo-1589829545856-d10d557cf95f |
+| img/ad/flowers.jpg | 해원 추모공원 광고 | https://images.unsplash.com/photo-1490750967868-88aa4486c946 |
+| img/ad/office.jpg | 이직 플랫폼 광고 | https://images.unsplash.com/photo-1497366216548-37526070297c |

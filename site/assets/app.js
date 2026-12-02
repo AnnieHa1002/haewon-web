@@ -193,12 +193,49 @@
     var board = (D.boards[site] || []).find(function (x) { return x.name === b || x.name.indexOf(b) === 0; });
     return board ? href(site, 'b', board.name) : href(site);
   }
+  // 광고주별 꾸밈: 색, 로고, 사진, 버튼, 덧붙임 문구
+  var AD_BRAND = [
+    [/천명/, '#0b4fa8', 'img/brand/cheonmyeong_mark.png'], [/도원화학/, '#2b4c7e', 'img/brand/dowon_color.png'],
+    [/금방울당/, '#a50f0f', 'img/brand/geumbangul_color.png'], [/다독임/, '#5c7f63', 'img/brand/dadokim_color.png'],
+    [/정신건강복지센터/, '#2e7d32', ''], [/법무법인/, '#2f3542', ''], [/추모공원/, '#6b7a55', ''],
+    [/카페거리/, '#c2410c', ''], [/오피스텔/, '#334155', ''], [/이직/, '#6d28d9', '']
+  ];
+  var AD_LOOK = {
+    'AD-01': ['img/ad/tower.jpg', '분양 문의', '전용 59~84㎡ · 옥상 정원 · 구도심 역세권 · 즉시 입주'],
+    'AD-02': ['img/ad/plant.jpg', '도원화학 알아보기', '1997년부터 해원공단 · 무재해 2,000일'],
+    'AD-03': ['img/S6-SHOP-001.jpg', '상담 예약', '가신 분 생각에 숨이 막히는 밤, 한 대 피우십시오'],
+    'AD-04': ['img/ad/together.jpg', '☎ 109 바로 걸기', '24시간 · 무료 · 비밀 보장'],
+    'AD-05': ['img/brand/dajeong_ibyeol.png', '참여 신청', '7월 24일(목) 저녁 7시 · 다독임 4층 다목적실'],
+    'AD-06': ['', '함께하기', '해바라기의 집과 12년, 아이들의 내일을 짓습니다'],
+    'AD-07': ['img/ad/market.jpg', '셀러 신청', '매주 토·일 오후 1시~7시 · 카페거리 광장'],
+    'AD-08': ['img/ad/cranes.jpg', '천명건설 실적', '1987 창립 · 해원대교 · 천명타워'],
+    'AD-09': ['img/ad/lab.jpg', '채용 공고 보기', '생산·연구 정규직 · 기숙사 제공 · 지역 인재 우대'],
+    'AD-10': ['img/ad/justice.jpg', '무료 상담', '착수금 0원 · 승소 후 정산 · 유족 상담 전담팀'],
+    'AD-11': ['img/ad/flowers.jpg', '봉안당 둘러보기', '사계절 꽃이 피는 언덕 · 해원 솔바람 추모공원'],
+    'AD-12': ['img/brand/geumbangul_banner.png', '상담 예약', '을사년 삼재 · 신년 운세 · 부적'],
+    'AD-13': ['img/S6-SHOP-003.jpg', '특가 보기', '망향 한 상자 · 정화유 100ml · 7월 칠성기도 회원 한정'],
+    'AD-14': ['', '자세히', '천명건설이 구름재 기도터의 길과 축대를 다시 놓습니다'],
+    'AD-17': ['img/ad/tower.jpg', '옥상 정원 둘러보기', '12층 옥탑 커뮤니티 · 2019 리모델링'],
+    'AD-18': ['img/ad/plant.jpg', '파트너사 소개', '산업 부산물 위탁 처리 · 공정 세척'],
+    'AD-19': ['img/ad/site.jpg', '지원하기', '현장 실습 8주 · 우수 인턴 정규직 전환'],
+    'AD-20': ['img/ad/engineer.jpg', '지원하기', '3조 2교대 · 기숙사 · 통근 버스'],
+    'AD-21': ['img/ad/apartment.jpg', '분양 문의', '해원역 도보 3분 · 원룸·투룸 · 직장인 중도금 무이자'],
+    'AD-22': ['img/ad/office.jpg', '무료로 시작', '내 연봉, 업계 평균과 비교해 보세요'],
+    'AD-25': ['', '지원 창구 안내', '피해 접수: 천명빌딩 1층 · 평일 9시~18시'],
+    'AD-26': ['img/ad/engineer.jpg', '수상 소식', '해원시 안전문화 대상 · 무재해 사업장']
+  };
+  function adBrand(who) { for (var i = 0; i < AD_BRAND.length; i++) if (AD_BRAND[i][0].test(who)) return AD_BRAND[i]; return [null, '#5a4a20', '']; }
   function adHTML(ad, cls, halted) {
     if (halted) return '<div class="ad ad-halt ' + (cls || '') + '"><span>광고 송출 중단</span></div>';
-    var link = adLink(ad);
-    return '<a class="ad ' + (cls || '') + '" ' + (link ? 'href="' + link + '"' : 'data-ext="1"') + '>' +
-      '<span class="ad-badge">' + (/정신건강|보건/.test(ad.who) ? '공익' : ad.pos.indexOf('스폰서') >= 0 ? 'Sponsored' : 'AD') + '</span>' +
-      '<b class="ad-who">' + esc(ad.who) + '</b><span class="ad-x">' + esc(ad.x) + '</span></a>';
+    var link = adLink(ad), br = adBrand(ad.who), lk = AD_LOOK[ad.id] || ['', '자세히', ''];
+    var parts = ad.x.split('·'), head = parts[0].trim(), sub = parts.slice(1).join('·').trim();
+    var badge = /정신건강|보건/.test(ad.who) ? '공익' : ad.pos.indexOf('스폰서') >= 0 ? 'Sponsored' : 'AD';
+    var logo = br[2] ? '<img class="ad-logo" src="' + br[2] + '" alt="">' : '';
+    var img = lk[0] ? '<span class="ad-img' + (/brand\//.test(lk[0]) ? ' contain' : '') + '" style="background-image:url(&quot;' + lk[0] + '&quot;)"></span>' : '';
+    return '<a class="ad ad-card ' + (img ? 'has-img ' : 'no-img ') + (cls || '') + '" style="--ad:' + br[1] + '" ' + (link ? 'href="' + link + '"' : 'data-ext="1"') + '>' + img +
+      '<span class="ad-body"><span class="ad-meta"><span class="ad-badge">' + badge + '</span>' + logo + '<span class="ad-who">' + esc(ad.who) + '</span></span>' +
+      '<b class="ad-h">' + esc(head) + '</b>' + (sub ? '<span class="ad-s">' + esc(sub) + '</span>' : '') + (lk[2] ? '<span class="ad-x">' + esc(lk[2]) + '</span>' : '') +
+      '<span class="ad-cta">' + esc(lk[1]) + ' ›</span></span></a>';
   }
   // pos: top|mid|bottom|login, d: 그 화면의 시점
   function adsFor(site, pos, d, seed) {
@@ -582,13 +619,37 @@
       return '<tr' + (s.k !== 'show' ? ' class="dim"' : '') + '><td>' + (all.length - (page - 1) * PAGE - i) + '</td><td><a href="' + href('S6', 'p', p.id) + '">' + (s.k === 'secret' ? '🔒 ' : '') + esc(titleOf(p, s)) + '</a>' +
         (commentCount(p, s) ? ' <span class="cc">(' + commentCount(p, s) + ')</span>' : '') + (board === '상품' ? '' : '<div class="s6-w">' + esc(nick(p.a)) + '</div>') + '</td><td>' + short(p.d) + '</td></tr>';
     });
+    if (board === '상품') return s6Shell(board, '<h2 class="s6-tt">◈ 금방울당 상품 ◈</h2><p class="s6-shop-note">★ 모든 상품은 선생님이 직접 기도를 올려 드립니다 ★<br>구매·상담은 <a href="' + href('S6', 'msg') + '">회원 메시지함</a>으로</p><div class="s6-shop">' + all.map(function (o) {
+      var p = o.p, pr = prodPrices(p.x)[0], img = PHOTO[p.id];
+      return '<a class="s6-card" href="' + href('S6', 'p', p.id) + '">' + (img ? '<span class="s6-cimg" style="background-image:url(&quot;' + esc(img) + '&quot;)"></span>' : '<span class="s6-cimg none">🔔</span>') +
+        (/망향|정화유/.test(p.t) ? '<i class="s6-best">BEST</i>' : '') + '<b>' + esc(p.t.split('·')[0].trim()) + '</b><small>' + esc((p.t.split('·')[1] || '').trim()) + '</small>' +
+        '<em>' + (pr ? esc(pr.v) + (prodPrices(p.x).length > 1 ? ' ~' : '') : '상담 후 결정') + '</em>' + (/상담 후/.test(p.x) ? '<span class="s6-tag">상담 후 판매</span>' : '') + '</a>';
+    }).join('') + '</div>', '상품');
     return s6Shell(board, '<h2 class="s6-tt">◈ ' + esc(board) + ' ◈</h2><table class="s6-tb"><thead><tr><th>번호</th><th>제목</th><th>날짜</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>' + pager(all.length, page, href('S6', 'b', board), {}));
+  }
+  // 상품 글의 '· 이름 금액원' 줄
+  function prodPrices(x) {
+    return x.split('\n').map(function (l) { var m = l.match(/^·\s*(.*?)\s*([\d,]+원(?:부터)?)\s*$/); return m ? { k: m[1].replace(/[,\s]+$/, ''), v: m[2] } : null; }).filter(Boolean);
+  }
+  function s6Product(p) {
+    var pr = prodPrices(p.x), img = PHOTO[p.id];
+    var desc = p.x.split('\n').filter(function (l) { return !/^·\s*.*[\d,]+원(부터)?\s*$/.test(l.trim()); }).join('\n');
+    var name = p.t.split('·'), notes = desc.split('\n').filter(function (l) { return /^·/.test(l.trim()); }), main = desc.split('\n').filter(function (l) { return !/^·/.test(l.trim()); }).join('\n');
+    return '<div class="s6-prod">' + (img ? '<img class="s6-pimg" src="' + esc(img) + '" alt="">' : '') +
+      '<div class="s6-pinfo"><h1>' + esc(name[0].trim()) + '</h1>' + (name[1] ? '<p class="s6-pcopy">' + esc(name[1].trim()) + '</p>' : '') +
+      '<table class="s6-price">' + (pr.length ? pr.map(function (o) { return '<tr><th>' + esc(o.k || '판매가') + '</th><td>' + esc(o.v) + '</td></tr>'; }).join('') : '<tr><th>판매가</th><td>상담 후 결정</td></tr>') +
+      '<tr><th>적립</th><td class="pt">복방울 정성 점수 +' + (pr.length ? Math.round(parseInt(pr[0].v.replace(/\D/g, ''), 10) / 10000) : 10) + '</td></tr><tr><th>배송</th><td class="pt">신당 직접 수령 · 장례식장 출장 판매</td></tr></table>' +
+      '<div class="s6-btns"><a href="#" data-act="toast" data-msg="상담 후 판매 상품입니다. 회원 메시지함으로 선생님께 여쭈십시오.">바로 구매</a><a href="' + href('S6', 'msg') + '">상담 예약</a></div></div></div>' +
+      '<h3 class="s6-sec">◈ 상품 설명 ◈</h3><article class="post-x s6-x s6-desc">' + rich(main, '') + '</article>' +
+      (notes.length ? '<ul class="s6-notes">' + notes.map(function (l) { return '<li>' + esc(l.replace(/^·\s*/, '')) + '</li>'; }).join('') + '</ul>' : '') +
+      commentsHTML(p, { label: '구매 후기 · 문의' });
   }
   function s6Post(p) {
     var s = postState(p), body;
     if (s.k === 'secret') body = lockBox('S6', '비밀글입니다. 작성자와 선생님만 볼 수 있습니다.');
     else if (s.k === 'del') body = '<div class="blind">관리자에 의해 삭제된 글입니다.</div>';
     else if (s.k === 'blind') body = '<div class="blind">' + BLIND_MSG + '</div>';
+    else if (p.b === '상품') return s6Shell(p.b, s6Product(p), p.t);
     else body = '<article class="post-x s6-x">' + rich(s.body, p.id) + '</article>';
     var h = '<div class="s6-ph"><h1>' + esc(titleOf(p, s)) + '</h1><div>글쓴이 ' + esc(nick(p.a)) + ' | ' + when(p.d) + (s.k === 'show' ? ' | 조회 ' + num(p.v) : '') + '</div></div>' + body + (s.k === 'secret' ? '' : commentsHTML(p, { label: '댓글' }));
     return s6Shell(p.b, h, p.t);
@@ -605,8 +666,8 @@
   }
   function s8Home() {
     var top = adsFor('S8', 'top', NOW, 'home');
-    var hero = top.length ? '<a class="s8-hero" href="' + adLink(top[0].ad) + '"><small>' + esc(top[0].ad.who) + '</small><b>' + esc(top[0].ad.x.split('·')[0]) + '</b><span>' + esc(top[0].ad.x.split('·')[1] || '') + '</span></a>' :
-      '<div class="s8-hero"><small>CHEONMYEONG</small><b>하늘이 맡긴 일을 짓는다</b><span>해원과 함께 38년</span></div>';
+    var hero = top.length ? '<a class="s8-hero" style="background-image:linear-gradient(100deg,rgba(6,30,70,.88),rgba(11,79,168,.45)),url(&quot;img/ad/skyline.jpg&quot;)" href="' + adLink(top[0].ad) + '"><small>' + esc(top[0].ad.who) + '</small><b>' + esc(top[0].ad.x.split('·')[0]) + '</b><span>' + esc(top[0].ad.x.split('·')[1] || '') + '</span></a>' :
+      '<div class="s8-hero" style="background-image:linear-gradient(100deg,rgba(6,30,70,.88),rgba(11,79,168,.45)),url(&quot;img/ad/skyline.jpg&quot;)"><small>CHEONMYEONG</small><b>하늘이 맡긴 일을 짓는다</b><span>해원과 함께 38년</span></div>';
     var cards = D.boards.S8.map(function (b) {
       var latest = sitePosts('S8', b.name).slice(0, 3);
       return '<section class="s8-card"><h2><a href="' + href('S8', 'b', b.name) + '">' + esc(b.name) + ' ›</a></h2><ul>' + latest.map(function (o) {
@@ -1509,13 +1570,33 @@
     D.boards.S17.forEach(function (b) { h += '<a href="' + href('S17', 'b', b.name) + '"' + (active === b.name ? ' class="on"' : '') + '>' + esc(b.name) + '</a>'; });
     return { html: h + '</nav><main class="s17-main">' + body + '</main><footer class="s17-f">도원화학㈜ · 해원시 해원공단로 77<br>© DOWON CHEMICAL. All rights reserved.</footer>', title: title || '도원화학' };
   }
+  var S17_IMG = { '회사소개': 'img/ad/plant.jpg', '제품 안내': 'img/ad/lab.jpg', '소식': 'img/ad/engineer.jpg' };
   function s17List(board) {
     var all = sitePosts('S17', board || '');
-    return s17Shell(board || '', (board ? '' : '<div class="s17-hero"><b>1997년부터 해원과 함께</b><span>공정용 세척액 · 다목적 세정제</span></div>') + '<ul class="s17-list">' + all.map(function (o) {
+    var hero = !board ? '<div class="s17-hero2" style="background-image:url(&quot;img/ad/plant.jpg&quot;)"><div><small>DOWON CHEMICAL · SINCE 1997</small><b>깨끗한 화학,<br>안전한 내일</b><span>해원공단 본공장 · 공정용 세척액 · 다목적 세정제 · 산업 부산물 처리</span></div></div>' +
+      '<div class="s17-stats"><div><b>28</b><span>년</span><small>해원과 함께</small></div><div><b>2,000</b><span>일</span><small>무재해</small></div><div><b>2</b><span>개</span><small>생산 라인</small></div></div>' +
+      '<div class="s17-quick">' + D.boards.S17.map(function (b) { return '<a href="' + href('S17', 'b', b.name) + '" style="background-image:linear-gradient(rgba(16,36,70,.5),rgba(16,36,70,.78)),url(&quot;' + (S17_IMG[b.name] || '') + '&quot;)"><b>' + esc(b.name) + '</b><span>' + ({ '회사소개': '1997년부터 해원공단에서', '제품 안내': '공정용 세척액 · 세정제', '소식': '도원 사람들 · 사회공헌' }[b.name] || '') + '</span></a>'; }).join('') + '</div><h2 class="s17-sec">최근 소식</h2>'
+      : '<div class="s17-band" style="background-image:linear-gradient(rgba(16,36,70,.55),rgba(16,36,70,.8)),url(&quot;' + (S17_IMG[board] || '') + '&quot;)"><b>' + esc(board) + '</b></div>';
+    if (board === '제품 안내') return s17Shell(board, hero + '<div class="s17-prods">' + all.map(function (o) {
+      var code = (o.p.t.match(/^(DW-\d+)/) || [])[1] || '', nm = o.p.t.replace(/^DW-\d+\s*·\s*/, '');
+      return '<a class="s17-pc" href="' + href('S17', 'p', o.p.id) + '"><span class="s17-code">' + esc(code) + '</span><b>' + esc(nm) + '</b><p>' + esc(excerpt(o.p.x, 46)) + '</p><em>제품 상세 ›</em></a>';
+    }).join('') + '</div>');
+    return s17Shell(board || '', hero + '<ul class="s17-list">' + all.map(function (o) {
       return '<li><a href="' + href('S17', 'p', o.p.id) + '"><em>' + esc(o.p.b) + '</em><b>' + esc(o.p.t) + '</b><span>' + ymd(o.p.d) + '</span></a></li>';
     }).join('') + '</ul>');
   }
   function s17Post(p) {
+    if (p.b === '제품 안내') {
+      var code = (p.t.match(/^(DW-\d+)/) || [])[1] || '', nm = p.t.replace(/^DW-\d+\s*·\s*/, '');
+      var lines = p.x.split('\n'), bul = lines.filter(function (l) { return /^·/.test(l.trim()); }).map(function (l) { return l.replace(/^·\s*/, '').trim(); });
+      var warn = bul.filter(function (l) { return /인화|화기|판매하지|취급|확인하십시오|쓰지 마/.test(l); }), spec = bul.filter(function (l) { return warn.indexOf(l) < 0; });
+      var rest = lines.filter(function (l) { return !/^·/.test(l.trim()); }).join('\n');
+      return s17Shell(p.b, '<div class="s17-pd"><span class="s17-code big">' + esc(code) + '</span><h1>' + esc(nm) + '</h1><div class="s17-pdate">제품 정보 갱신 ' + ymd(p.d) + '</div></div>' +
+        '<article class="post-x s17-px">' + rich(rest, p.id) + '</article>' +
+        (spec.length ? '<h2 class="s17-sec">제품 특성</h2><ul class="s17-spec">' + spec.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '') +
+        (warn.length ? '<div class="s17-warn"><b>⚠ 취급 주의</b><ul>' + warn.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>' : '') +
+        '<div class="s17-contact">제품 문의 · 영업팀 055-0880-7000 · 평일 09:00~18:00</div>', p.t);
+    }
     return s17Shell(p.b, '<div class="s17-ph"><em>' + esc(p.b) + '</em><h1>' + esc(p.t) + '</h1><div>' + ymd(p.d) + '</div></div><article class="post-x">' + rich(p.x, p.id) + '</article>', p.t);
   }
   SK.S17 = { list: s17List, post: s17Post, shell: s17Shell };
