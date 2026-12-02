@@ -902,3 +902,15 @@ body.in-web #app { padding-top: 46px; }
 .gm-t td:first-child { width: 34%; word-break: break-all; }
 .gm-t td:first-child b { word-break: break-all; }
 .gm-t td:nth-child(2) { width: 30%; }
+
+/* 사이트 메시지함(금방울당 회원 메시지함 · 남은자리 쪽지함): 메신저 말풍선 */
+.chat-h { display: flex; align-items: baseline; gap: 8px; }
+.chat-h small { color: #999; font-size: 12px; font-weight: 400; }
+.chat.site-chat { min-height: 0; padding: 10px 12px 30px; background: #f4f1ec; }
+.chat.s6chat { background: #f8efe6; }
+.s6chat .msg .bub { background: #fff; border: 1px solid #ead8c6; }
+.s6chat .msg.me .bub { background: #a50f0f; color: #fff; border-color: #a50f0f; }
+.s6chat .msg .who { color: #a50f0f; font-weight: 700; }
+.chat.s1chat { background: #eef1ee; }
+.s1chat .msg.me .bub { background: #56635a; color: #fff; }
+.site-chat .chat-day { color: #8a7f74; }

@@ -1,7 +1,7 @@
 /* 꺼지지 않는 이름 · 오프라인 저장
    페이지·스크립트·데이터는 인터넷 먼저(3초 안에 안 오면 저장본), 사진·로고는 저장본 먼저.
    소리 파일은 건드리지 않는다(재생 구간 요청이 섞여서). 배포를 바꾸면 VERSION만 올린다. */
-var VERSION = 'hw4-202612021100';
+var VERSION = 'hw4-202612021300';
 var CORE = ['./', 'index.html', 'stage.html'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();

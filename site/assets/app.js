@@ -777,11 +777,9 @@
     }
     var t = ts.find(function (x) { return x.who === other; });
     if (!t) return SHELL_OF[site]('<div class="cm-empty">대화가 없습니다.</div>', name);
-    var bubble = site === 'S4';
-    var body = '<div class="pg-h"><a href="' + href(site, 'msg') + '">‹ ' + name + '</a> <b>' + esc(nick(other)) + '</b></div>' +
-      (bubble ? chatHTML(t.list, me, 's4chat') : '<ul class="note-list">' + t.list.map(function (m) {
-        return '<li class="note' + (m.f === me ? ' sent' : '') + '"><div class="note-h"><b>' + (m.f === me ? '보낸 쪽지 → ' + esc(nick(m.to)) : '받은 쪽지 ← ' + esc(nick(m.f))) + '</b><em>' + when(m.d) + '</em></div><div class="note-x">' + esc(m.x).replace(/\n/g, '<br>') + '</div></li>';
-      }).join('') + '</ul>');
+    // 메시지함은 메신저처럼: 상대 말은 왼쪽, 내 말은 오른쪽 말풍선, 날짜가 바뀌면 구분선
+    var body = '<div class="pg-h chat-h"><a href="' + href(site, 'msg') + '">‹ ' + name + '</a> <b>' + esc(nick(other)) + '</b><small>' + t.list.length + '개</small></div>' +
+      chatHTML(t.list, me, site === 'S4' ? 's4chat' : 'site-chat ' + site.toLowerCase() + 'chat', function () { return nick(other); });
     return SHELL_OF[site](body, nick(other));
   }
 
@@ -1488,7 +1486,7 @@
     document.title = out.title ? out.title : (SITE[site] ? SITE[site].name : '홈');
     window.scrollTo(0, 0);
     // 메신저 대화방은 실제 앱처럼 가장 최근 메시지에서 연다
-    if (out.skin === 'dev' && app.querySelector('.chat')) window.scrollTo(0, document.documentElement.scrollHeight);
+    if (app.querySelector('.chat')) window.scrollTo(0, document.documentElement.scrollHeight);
     clearInterval(route.dl);
     if (app.querySelector('[data-late]')) route.dl = setInterval(function () {
       var el = document.querySelector('[data-late]'); if (!el) return clearInterval(route.dl);
