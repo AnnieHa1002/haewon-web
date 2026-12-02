@@ -19,7 +19,7 @@
 | 별꽃의 휴대폰 (번호 5050) — **별꽃 설정지 「지금, 여기」 첫 쪽에 인쇄** | <img src="qr/phone-byeolkkot.svg" width="140" alt="별꽃의 휴대폰 (번호 5050) QR"> | `https://annieha1002.github.io/haewon-web/#/byeolkkot` |
 | 외골수의 휴대폰 (번호 0403) — **외골수 설정지 「지금, 여기」 첫 쪽에 인쇄** | <img src="qr/phone-oegolsu.svg" width="140" alt="외골수의 휴대폰 (번호 0403) QR"> | `https://annieha1002.github.io/haewon-web/#/oegolsu` |
 | 가우디의 휴대폰 (번호 1998) — **가우디 설정지 「지금, 여기」 첫 쪽에 인쇄** | <img src="qr/phone-gaudi.svg" width="140" alt="가우디의 휴대폰 (번호 1998) QR"> | `https://annieha1002.github.io/haewon-web/#/gaudi` |
-| 바름의 휴대폰 (잠금 2008-10-25) — **3막 천 가방 '가방 8 · 바름의 휴대폰' 카드에 인쇄** | <img src="qr/phone-bareum.svg" width="140" alt="바름의 휴대폰 (잠금 2008-10-25) QR"> | `https://annieha1002.github.io/haewon-web/#/bareum` |
+| 바름의 휴대폰 (잠금 2008-10-25) — **3막 천 가방 '가방 8 · 바름의 휴대폰' 카드에 인쇄** | <img src="qr/phone-barum.svg" width="140" alt="바름의 휴대폰 (잠금 2008-10-25) QR"> | `https://annieha1002.github.io/haewon-web/#/barum` |
 | S3 이다음의 휴대폰 — **외골수 카드 1에 인쇄** | <img src="qr/s3.svg" width="140" alt="S3 이다음의 휴대폰 QR"> | `https://annieha1002.github.io/haewon-web/#/S3` |
 | S4 한컷 nare_nowhere | <img src="qr/s4.svg" width="140" alt="S4 한컷 nare_nowhere QR"> | `https://annieha1002.github.io/haewon-web/#/S4` |
 | S5 해원일보 | <img src="qr/s5.svg" width="140" alt="S5 해원일보 QR"> | `https://annieha1002.github.io/haewon-web/#/S5` |
@@ -102,7 +102,7 @@ site/          배포 산출물. stage.html(진행 화면), index.html + assets/
 - **쪽지·DM**은 로그인한 계정이 보내거나 받은 것만 보인다.
 - **휴대폰** 송은혜 폰(`#/S2`, 보관함 꾸러미 '제비의 휴대폰' 카드)과 이다음 폰(`#/S3`, 외골수 소지품 카드 1)은 허브에 없고 카드의 QR로만 들어간다.
 - **휴대폰 일곱 대** (`app.js`의 `DEVS`): 원고 「휴대폰 화면 스펙 · 빌드용」 탭을 따른다. 홈 = 위젯 + 앱 격자 + 아래 고정 줄(전화·도란·인터넷·사진, 없는 앱은 다음 앱으로). 상태 표시줄 '7월 24일 (목)', 시각은 `PHONE_TIME`(작가가 정하면 넣는다).
-  여는 길: QR `#/haneul`(0717) · `#/byeolkkot`(5050) · `#/oegolsu`(0403) · `#/gaudi`(1998) · `#/bareum`(바름, 2008-10-25) · `#/S2`(제비, 잠금 없음) · `#/S3`(이다음, 잠금 없음·보안 폴더 봄바다). 번호는 `data/extra/logins.csv`에만 있고 빌드에서 해시만 남는다.
+  여는 길: QR `#/haneul`(0717) · `#/byeolkkot`(5050) · `#/oegolsu`(0403) · `#/gaudi`(1998) · `#/barum`(바름, 2008-10-25) · `#/S2`(제비, 잠금 없음) · `#/S3`(이다음, 잠금 없음·보안 폴더 봄바다). 번호는 `data/extra/logins.csv`에만 있고 빌드에서 해시만 남는다.
   하늘바라기는 글씨 크게(3칸), 가우디는 작게(5칸). 인터넷 앱 = 즐겨찾기 갤러리 + 주소창(치는 동안 맞는 사이트 목록). ☆로 즐겨찾기 추가, 길게 눌러 삭제, '처음대로'. 즐겨찾기는 그 기기 브라우저에만 저장된다.
   휴대폰 인터넷에서 연 사이트 위에는 브라우저 막대(⌂ · 주소 · ☆ · 새 탭)가 붙는다. 녹음은 소리 없이 자막이 한 줄씩. 외골수·이다음 휴대폰을 둘 다 연 기기에서는 다음이 방에 '나란히 보기'.
   시트에 아직 없는 S13 달력·사진·담당 상담사 메일·금방울당 주문 메일·녹음, S3 '관리실' 부재중은 `data/extra/posts.csv`·`messages.csv`에 임시로 두었다(시트로 옮기면 지운다).

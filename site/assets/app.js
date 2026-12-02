@@ -827,7 +827,7 @@
   // 홈 = 위젯 한 줄 + 앱 격자 + 아래 고정 줄(독). 독은 전화·도란·인터넷·사진, 없는 앱은 다음 앱으로 채운다.
   var PHONE_TIME = '';            // 상태 표시줄 시각 [작가]: 정해지면 '20:50'처럼 넣는다
   var PHONE_DATE = '7월 24일 (목)';
-  var PHONE_SLUG = { haneul: 'S12', byeolkkot: 'S13', oegolsu: 'S14', gaudi: 'S15', bareum: 'S18' };
+  var PHONE_SLUG = { haneul: 'S12', byeolkkot: 'S13', oegolsu: 'S14', gaudi: 'S15', barum: 'S18', bareum: 'S18' };
   var DOCK = ['call', 'doran', 'web', 'photo'];
   var DEVS = {
     S2: { title: '송은혜의 휴대폰', me: 'late_letter', wall: 'w-gosu', tbd: "배경: '고수인쇄' 간판 앞 두 사람(1998.5)", bat: 47,
@@ -1303,7 +1303,7 @@
   }
 
   // ── 진행자 점검 (#/check): QR로 여는 화면이 모두 열리는지, 사진이 모두 뜨는지. 비밀번호는 두지 않는다 ─────
-  var CHECK = [['S1 남은자리', 'S1'], ['S2 제비의 휴대폰', 'S2'], ['바름의 휴대폰', 'bareum'], ['S3 이다음의 휴대폰', 'S3'], ['하늘바라기의 휴대폰', 'haneul'], ['별꽃의 휴대폰', 'byeolkkot'],
+  var CHECK = [['S1 남은자리', 'S1'], ['S2 제비의 휴대폰', 'S2'], ['바름의 휴대폰', 'barum'], ['S3 이다음의 휴대폰', 'S3'], ['하늘바라기의 휴대폰', 'haneul'], ['별꽃의 휴대폰', 'byeolkkot'],
     ['외골수의 휴대폰', 'oegolsu'], ['가우디의 휴대폰', 'gaudi'], ['S4 한컷', 'S4'], ['S5 해원일보', 'S5'], ['S6 금방울당', 'S6'], ['S7 도원화학 사내망', 'S7'], ['S8 천명그룹', 'S8'],
     ['S9 사원증', 'S9'], ['S11 하루글', 'S11'], ['S16 은행동 시장 상인회 (주소창)', 'S16'], ['S17 도원화학 (주소창)', 'S17']];
   function checkPage() {
