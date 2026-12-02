@@ -51,7 +51,7 @@ const stage = 'file://' + path.resolve('site/stage.html');
 await page.goto(stage); await page.click('#go'); await page.waitForTimeout(1500);
 await page.screenshot({ path: `${out}/stage-1.png` });
 await page.click('#hud', { force: true }).catch(() => {});
-const jump = (i, ago) => page.evaluate(([i, ago]) => { const s = JSON.parse(localStorage.getItem('hw4-stage-4')); s.i = i; s.t0 = Date.now() - ago * 60000; s.armed = i === 11 ? 'vote' : null; s.turn = 0; localStorage.setItem('hw4-stage-4', JSON.stringify(s)); }, [i, ago]);
+const jump = (i, ago) => page.evaluate(([i, ago]) => { const s = JSON.parse(localStorage.getItem('hw4-stage-5')); s.i = i; s.t0 = Date.now() - ago * 60000; s.armed = i === 11 ? 'vote' : null; s.turn = 0; localStorage.setItem('hw4-stage-5', JSON.stringify(s)); }, [i, ago]);
 await jump(8, 0.2); await page.goto(stage); await page.click('#resume'); await page.waitForTimeout(800);
 await page.screenshot({ path: `${out}/stage-probe.png` });
 await jump(10, 2.5); await page.goto(stage); await page.click('#resume'); await page.waitForTimeout(800);
