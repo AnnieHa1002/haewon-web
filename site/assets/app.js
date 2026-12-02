@@ -1015,7 +1015,11 @@
       return '<li><a href="' + href(dev, 'memo', p.id) + '"><b>' + esc(p.t || '') + '</b><p>' + esc(excerpt(p.x, 40)) + '</p><em>' + ymd(p.d) + '</em></a></li>';
     }).join('') + extra + '</ul>';
   }
-  function noteView(p) { return '<div class="d-note"><h2>' + esc(p.t) + '</h2><div class="d-meta">' + when(p.d) + '</div>' + rich(p.x, p.id) + '</div>'; }
+  function noteView(p) {
+    // 자장가 메모: 한 줄씩 노래처럼 떠오르고 끝 줄에서 멈춘다 (스펙 5-4 ③)
+    var body = p.id === 'S12-MEMO-001' ? '<div class="lull">' + p.x.split('\n').map(function (l, i) { return '<span style="animation-delay:' + (0.6 + i * 1.4) + 's">' + esc(l) + '</span>'; }).join('') + '</div>' : rich(p.x, p.id);
+    return '<div class="d-note"><h2>' + esc(p.t) + '</h2><div class="d-meta">' + when(p.d) + '</div>' + body + '</div>';
+  }
   function photoApp(dev, id) {
     var b = DEVS[dev].board.photo;
     if (id) return appBar(dev, '사진', href(dev, 'photo')) + '<div class="d-photo">' + rich(POST[id].x, POST[id].id) + '<div class="d-meta">' + esc(POST[id].t) + ' · ' + when(POST[id].d) + '</div></div>';
@@ -1025,22 +1029,84 @@
       return '<a href="' + href(dev, 'photo', p.id) + '" style="background:' + bg + '"><span>' + (p.t ? esc(p.t) : '작가') + '</span></a>';
     }).join('') + '</div>' : '<p class="d-empty">사진이 없습니다.</p>');
   }
-  function calApp(dev, filter) {
-    var list = devPosts(dev, DEVS[dev].board.cal), shared = dev === 'S13';
-    var rep = list.filter(function (p) { return /반복/.test(p.x); }), one = list.filter(function (p) { return !/반복/.test(p.x); });
-    if (filter === 'ours') { rep = rep.filter(isOurs); one = one.filter(isOurs); }
-    if (filter === 'mine') { rep = rep.filter(function (p) { return !isOurs(p); }); one = one.filter(function (p) { return !isOurs(p); }); }
+  // 달력: 월 그리드. 날짜를 누르면 그날 일정, 일정을 누르면 글처럼 상세
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  function calLabel(p) {
+    if (!/^(\d+월|매)/.test(p.t || '')) return p.t || '';
+    var l = (p.x || '').split('\n')[0].replace(/\(반복[^)]*\)/, '');
+    l = l.replace(/^(매일|매주\s*\S+요일|매년\s*\d+월\s*\d+일)?\s*(\d{1,2}:\d\d)?\s*·?\s*/, '');
+    return l.trim() || p.t;
+  }
+  function calRule(p) {
+    var t = (p.t || '') + ' ' + (p.x || '');
+    if (!/반복|^매/.test(t)) return null;
+    if (/매일/.test(t)) return { k: 'd' };
+    var w = t.match(/매주\s*(\S)요일/); if (w) return { k: 'w', w: WD.indexOf(w[1]) };
+    var y = t.match(/매년\s*(\d+)월\s*(\d+)일/); if (y) return { k: 'y', m: +y[1], d: +y[2] };
+    return { k: 'w', w: new Date(p.d.slice(0, 10) + 'T00:00').getDay() };
+  }
+  function calOn(p, ds) { // ds: YYYY-MM-DD
+    var r = calRule(p), start = p.d.slice(0, 10);
+    if (!r) return start === ds;
+    if (ds < start || ds > NOW.slice(0, 10)) return false;
+    var dt = new Date(ds + 'T00:00');
+    if (r.k === 'd') return true;
+    if (r.k === 'w') return dt.getDay() === r.w;
+    return dt.getMonth() + 1 === r.m && dt.getDate() === r.d;
+  }
+  function calApp(dev, a2, a3) {
+    var all = devPosts(dev, DEVS[dev].board.cal), shared = dev === 'S13';
     function isOurs(p) { return shared && p.a === 'nare_nowhere'; }
-    function row(p) {
-      var o = isOurs(p);
-      return '<li class="' + (o ? 'ours' : '') + '"><time>' + (/반복/.test(p.x) ? '' : ymd(p.d) + '<br>') + '<small>' + hm(p.d) + '</small></time><div><b>' + esc(p.t) + '</b>' + (p.x ? '<p>' + esc(p.x).replace(/\n/g, '<br>') + '</p>' : '') + (shared ? '<span class="cal-tag">' + (o ? '우리 집 · 나래' : '내 달력') + '</span>' : '') + '</div></li>';
+    if (a2 === 'e') return calEvent(dev, POST[a3], isOurs);
+    var filter = a2 === 'mine' || a2 === 'ours' ? a2 : '';
+    var list = all.filter(function (p) { return filter === 'ours' ? isOurs(p) : filter === 'mine' ? !isOurs(p) : true; });
+    var today = NOW.slice(0, 10), sel = /^\d{4}-\d\d-\d\d$/.test(a3 || '') ? a3 : '', ym = sel ? sel.slice(0, 7) : /^\d{4}-\d\d$/.test(a3 || '') ? a3 : today.slice(0, 7);
+    var Y = +ym.slice(0, 4), M = +ym.slice(5, 7);
+    function link(x) { return href(dev, 'cal', filter || 'all', x); }
+    function mv(n) { var d = new Date(Y, M - 1 + n, 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+    var first = new Date(Y, M - 1, 1).getDay(), days = new Date(Y, M, 0).getDate(), cells = [];
+    for (var i = 0; i < first; i++) cells.push('<i></i>');
+    for (var dd = 1; dd <= days; dd++) {
+      var ds = ym + '-' + ('0' + dd).slice(-2), wd = (first + dd - 1) % 7;
+      var evs = list.filter(function (p) { return calOn(p, ds); });
+      cells.push('<a href="' + link(ds) + '" class="' + (wd === 0 ? 'sun ' : wd === 6 ? 'sat ' : '') + (ds === today ? 'today ' : '') + (ds === sel ? 'sel ' : '') + (ds > today ? 'fut' : '') + '"><b>' + dd + '</b>' +
+        evs.slice(0, 2).map(function (p) { return '<span class="' + (isOurs(p) ? 'ours' : calRule(p) ? 'rep' : '') + '">' + esc(calLabel(p)) + '</span>'; }).join('') +
+        (evs.length > 2 ? '<em>+' + (evs.length - 2) + '</em>' : '') + '</a>');
     }
-    var years = {};
-    one.sort(byDate(1)).forEach(function (p) { (years[p.d.slice(0, 4)] = years[p.d.slice(0, 4)] || []).push(p); });
-    var tabs = shared ? '<div class="cal-tabs">' + [['', '전체'], ['mine', '내 달력'], ['ours', '우리 집']].map(function (t) { return '<a href="' + href(dev, 'cal', t[0]).replace(/\/$/, '') + '"' + ((filter || '') === t[0] ? ' class="on"' : '') + '>' + t[1] + '</a>'; }).join('') + '</div>' : '';
-    return appBar(dev, '달력') + tabs + '<div class="cal-today"><b>7월 24일 목요일</b>' + (dev === 'S12' ? '<span>음력 6월 30일</span>' : '') + '</div>' +
-      (rep.length ? '<div class="d-sec">반복 일정</div><ul class="cal-list">' + rep.map(row).join('') + '</ul>' : '') +
-      Object.keys(years).sort().reverse().map(function (y) { return '<div class="d-sec">' + y + '</div><ul class="cal-list">' + years[y].map(row).join('') + '</ul>'; }).join('');
+    while (cells.length % 7) cells.push('<i></i>');
+    // 아래 목록: 고른 날 또는 그 달의 일정
+    var shown = [];
+    for (dd = 1; dd <= days; dd++) {
+      var d2 = ym + '-' + ('0' + dd).slice(-2);
+      if (sel && d2 !== sel) continue;
+      list.forEach(function (p) { if (calOn(p, d2) && !(calRule(p) && calRule(p).k === 'd' && !sel)) shown.push({ p: p, d: d2 }); });
+    }
+    shown.sort(function (a, b) { return (a.d + hm(a.p.d)) < (b.d + hm(b.p.d)) ? -1 : 1; });
+    function tm(p) { return hm(p.d) === '00:00' ? '하루 종일' : hm(p.d); }
+    var agenda = shown.length ? '<ul class="cal-agenda">' + shown.map(function (o) {
+      var dt = new Date(o.d + 'T00:00');
+      return '<li><a href="' + href(dev, 'cal', 'e', o.p.id) + '" class="' + (isOurs(o.p) ? 'ours' : '') + '"><time><b>' + dt.getDate() + '</b>' + WD[dt.getDay()] + '</time><div><strong>' + esc(calLabel(o.p)) + '</strong><small>' + (calRule(o.p) ? '반복 · ' : '') + tm(o.p) + (shared ? ' · ' + (isOurs(o.p) ? '우리 집 · 나래' : '내 달력') : '') + '</small></div></a></li>';
+    }).join('') + '</ul>' : '<p class="d-empty">' + (sel ? '이날은 일정이 없습니다.' : '이달에는 일정이 없습니다.') + '</p>';
+    var months = {};
+    list.forEach(function (p) { if (!calRule(p)) months[p.d.slice(0, 7)] = (months[p.d.slice(0, 7)] || 0) + 1; });
+    var chips = '<div class="cal-jump">' + Object.keys(months).sort().reverse().map(function (k) { return '<a href="' + link(k) + '"' + (k === ym ? ' class="on"' : '') + '>' + k.slice(0, 4) + '.' + (+k.slice(5)) + '<small>' + months[k] + '</small></a>'; }).join('') + '</div>';
+    var tabs = shared ? '<div class="cal-tabs">' + [['all', '전체'], ['mine', '내 달력'], ['ours', '우리 집']].map(function (t) { return '<a href="' + href(dev, 'cal', t[0], ym) + '"' + ((filter || 'all') === t[0] ? ' class="on"' : '') + '>' + t[1] + '</a>'; }).join('') + '</div>' : '';
+    return appBar(dev, '달력') + tabs +
+      '<div class="cal-head"><a href="' + link(mv(-1)) + '" aria-label="이전 달">‹</a><h2>' + Y + '년 ' + M + '월</h2><a href="' + link(mv(1)) + '" aria-label="다음 달">›</a>' + (ym !== today.slice(0, 7) ? '<a class="cal-now" href="' + link(today.slice(0, 7)) + '">오늘</a>' : '') + '</div>' + chips +
+      '<div class="cal-grid"><div class="cal-wd">' + WD.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div><div class="cal-days">' + cells.join('') + '</div></div>' +
+      '<div class="d-sec">' + (sel ? (+sel.slice(5, 7)) + '월 ' + (+sel.slice(8)) + '일 ' + WD[new Date(sel + 'T00:00').getDay()] + '요일' : M + '월 일정') + '</div>' + agenda;
+  }
+  function calEvent(dev, p, isOurs) {
+    if (!p) return appBar(dev, '달력', href(dev, 'cal')) + '<p class="d-empty">일정이 없습니다.</p>';
+    var dt = new Date(p.d.slice(0, 10) + 'T00:00'), r = calRule(p), o = isOurs(p);
+    var rep = r ? (r.k === 'd' ? '매일' : r.k === 'w' ? '매주 ' + WD[r.w] + '요일' : '매년 ' + r.m + '월 ' + r.d + '일') + ' 반복 · ' + dt.getFullYear() + '년 ' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일부터' : '';
+    var body = (p.x || '').replace(/\(반복[^)]*\)/, '').replace(/^반복:[^\n]*\n?/, '').trim();
+    return appBar(dev, '일정', href(dev, 'cal', 'all', p.d.slice(0, 7))) +
+      '<article class="cal-ev' + (o ? ' ours' : '') + '"><div class="cal-ev-bar"></div><h1>' + esc(calLabel(p)) + '</h1>' +
+      '<dl><dt>날짜</dt><dd>' + dt.getFullYear() + '년 ' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 (' + WD[dt.getDay()] + ')' + (hm(p.d) !== '00:00' ? ' · ' + hm(p.d) : ' · 하루 종일') + '</dd>' +
+      (rep ? '<dt>반복</dt><dd>' + esc(rep) + '</dd>' : '') +
+      (dev === 'S13' ? '<dt>달력</dt><dd>' + (o ? '우리 집 (나래와 공유)' : '내 달력') + '</dd>' : '') + '</dl>' +
+      (body ? '<div class="cal-ev-x">' + rich(body, p.id) + '</div>' : '') + '</article>';
   }
 
   // ── 전화 ─────
@@ -1252,7 +1318,7 @@
     else if (app === 'mail') h = mailApp(dev, a2, a3);
     else if (app === 'memo') h = memoApp(dev, a2);
     else if (app === 'photo') h = photoApp(dev, a2);
-    else if (app === 'cal') h = calApp(dev, a2);
+    else if (app === 'cal') h = calApp(dev, a2, a3);
     else if (app === 'call') h = callApp(dev, a2);
     else if (app === 'rec') h = recApp(dev, a2);
     else if (app === 'vrec') h = recApp(dev, a2, true);
@@ -1487,6 +1553,7 @@
     window.scrollTo(0, 0);
     // 메신저 대화방은 실제 앱처럼 가장 최근 메시지에서 연다
     if (app.querySelector('.chat')) window.scrollTo(0, document.documentElement.scrollHeight);
+    var cj = app.querySelector('.cal-jump .on'); if (cj) cj.parentNode.scrollLeft = cj.offsetLeft - cj.parentNode.offsetWidth / 2 + cj.offsetWidth / 2;
     clearInterval(route.dl);
     if (app.querySelector('[data-late]')) route.dl = setInterval(function () {
       var el = document.querySelector('[data-late]'); if (!el) return clearInterval(route.dl);
