@@ -1110,6 +1110,20 @@
   }
 
   // ── 전화 ─────
+  // 휴대폰 연락처 (가상 번호: 010-0xxx는 실제로 쓰지 않는 대역). 금방울당 번호는 S12·S13·S15에서 같다
+  var BANG = '055-0388-9494';
+  var BOOK = {
+    S3: [['소진 ♥', '010-0417-2291', ''], ['제비', '010-0624-1180', '모임 · 도란'], ['사장님', '010-0001-1004', '천명건설 강우레 대표'], ['사모님', '010-0415-0789', '사장님 댁'],
+      ['관리실', '055-0230-1997', '천명타워 관리실'], ['배차실', '055-0230-1100', '천명건설 본사 차량'], ['엄마', '010-0352-6611', ''], ['단골 정비소', '055-0277-3030', '해원 산단 입구']],
+    S12: [['방 선생님', BANG, '단축번호 1'], ['그이', '010-0001-1004', ''], ['김 기사', '010-0521-7733', ''], ['천명건설 비서실', '055-0230-1001', ''],
+      ['다독임 심리상담센터', '055-0610-2580', '7월 24일 모임'], ['해원의료원', '055-0119-7000', '']],
+    S13: [['나래', '010-0592-1717', ''], ['원장님', '010-0308-1955', '해바라기의 집'], ['해바라기의 집', '055-0221-0404', ''], ['금방울당', BANG, ''],
+      ['다독임 심리상담센터', '055-0610-2580', '사무실'], ['위기상담 당직실', '055-0610-2599', ''], ['솔바람 추모공원', '055-0340-2116', '봉안당 · 나래']],
+    S14: [['다음이 ♥', '010-0830-5520', ''], ['할머니', '010-0291-3355', ''], ['김 반장 (생산2팀)', '010-0663-4012', '도원화학'], ['오 대리님', '010-0663-7781', '도원화학 생산2팀'],
+      ['도원화학 안전환경팀', '055-0880-7119', ''], ['해원의료원 호흡기내과', '055-0119-7300', '정기 검진']],
+    S15: [['애 엄마', '010-0596-2214', ''], ['바름이', '010-0910-4488', ''], ['금방울당', BANG, ''], ['설비 업체 사장', '010-0377-5050', ''],
+      ['해원정신건강의학과', '055-0662-1200', ''], ['해원경찰서 형사과', '055-0112-3300', ''], ['정해솔 기자', '010-0743-9021', '해원일보'], ['도한결 의원실', '055-0300-2200', '']]
+  };
   function callApp(dev, tab) {
     var d = DEVS[dev], rows = [];
     if (d.board && d.board.call) rows = devPosts(dev, d.board.call).map(function (p) { return { who: p.t, line: p.x, d: p.d }; });
@@ -1119,12 +1133,17 @@
     });
     rows.sort(byDate(1));
     var recent = rows.length ? '<ul class="d-calls">' + rows.map(function (r) { return '<li><b>' + esc(r.who) + '</b><p>' + esc(r.line).replace(/\n/g, '<br>') + '</p><em>' + ymd(r.d) + '</em></li>'; }).join('') + '</ul>' : '<p class="d-empty">최근 기록이 없습니다.</p>';
-    if (!d.speed) return appBar(dev, '전화') + recent;
-    var t = tab || 'speed';
-    var tabs = '<div class="cal-tabs">' + [['speed', '단축번호'], ['recent', '최근 기록'], ['people', '연락처']].map(function (x) { return '<a href="' + href(dev, 'call', x[0]) + '"' + (t === x[0] ? ' class="on"' : '') + '>' + x[1] + '</a>'; }).join('') + '</div>';
-    var speed = '<div class="speed"><a href="#" data-act="toast" data-msg="통화할 수 없습니다."><span class="sp-n">1</span><b>' + esc(d.speed) + '</b><i>📞</i></a></div>';
-    var names = {}; rows.forEach(function (r) { names[r.who] = 1; }); names[d.speed] = 1;
-    var people = '<ul class="d-calls">' + Object.keys(names).sort().map(function (n) { return '<li><b>' + esc(n) + '</b></li>'; }).join('') + '</ul>';
+    var t = tab || (d.speed ? 'speed' : 'recent');
+    var tabs = '<div class="cal-tabs">' + (d.speed ? [['speed', '단축번호']] : []).concat([['recent', '최근 기록'], ['people', '연락처']]).map(function (x) { return '<a href="' + href(dev, 'call', x[0]) + '"' + (t === x[0] ? ' class="on"' : '') + '>' + x[1] + '</a>'; }).join('') + '</div>';
+    var speed = d.speed ? '<div class="speed"><a href="#" data-act="toast" data-msg="통화할 수 없습니다."><span class="sp-n">1</span><b>' + esc(d.speed) + '</b><i>📞</i></a></div>' : '';
+    var book = (BOOK[dev] || []).slice(), known = {};
+    book.forEach(function (c) { known[c[0]] = 1; });
+    rows.forEach(function (r) { if (!known[r.who]) { known[r.who] = 1; book.push([r.who, '', '']); } });
+    book.sort(function (a, b) { return a[0].replace(/[^가-힣a-z0-9]/gi, '') < b[0].replace(/[^가-힣a-z0-9]/gi, '') ? -1 : 1; });
+    var people = '<ul class="d-book">' + book.map(function (c) {
+      return '<li><a href="#" data-act="toast" data-msg="통화할 수 없습니다."><i style="background:' + tint(c[0], 40, 62) + '">' + esc(c[0].replace(/[^가-힣A-Za-z]/g, '').charAt(0)) + '</i><div><b>' + esc(c[0]) + '</b>' +
+        (c[1] || c[2] ? '<small>' + esc([c[1], c[2]].filter(Boolean).join(' · ')) + '</small>' : '') + '</div><span>📞</span></a></li>';
+    }).join('') + '</ul>';
     return appBar(dev, '전화') + tabs + (t === 'speed' ? speed : t === 'recent' ? recent : people);
   }
 

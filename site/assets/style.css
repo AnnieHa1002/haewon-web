@@ -961,3 +961,12 @@ body.in-web #app { padding-top: 46px; }
 .cal-ev dt { color: #888; }
 .cal-ev dd { margin: 0; }
 .cal-ev-x { border-top: 1px solid #eef0f3; padding-top: 14px; font-size: 15px; line-height: 1.7; }
+/* 연락처 */
+.d-book { list-style: none; margin: 0; padding: 4px 0 20px; }
+.d-book a { display: flex; align-items: center; gap: 12px; padding: 10px 16px; color: #222; text-decoration: none; border-bottom: 1px solid #f2f3f6; }
+.d-book i { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-style: normal; font-weight: 700; font-size: 16px; flex: none; }
+.d-book div { flex: 1; min-width: 0; }
+.d-book b { display: block; font-size: 15px; }
+.d-book small { color: #888; font-size: 12.5px; }
+.d-book span { opacity: .5; }
+.sz-big .d-book b { font-size: 19px; } .sz-big .d-book small { font-size: 15px; } .sz-big .d-book i { width: 50px; height: 50px; font-size: 20px; }
