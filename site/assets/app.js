@@ -61,7 +61,9 @@
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* 메모리만 */ } }
   var st = load();
-  function sess(site) { return st.sess[site] || null; }
+  // 로그인은 휴대폰마다 따로 (같은 기기에서 다른 휴대폰을 열어도 섞이지 않게). 휴대폰 밖은 공통
+  function skey(site, dev) { dev = dev === undefined ? curPhone : dev; return dev ? dev + '|' + site : site; }
+  function sess(site) { return st.sess[skey(site)] || null; }
   function isOpen(dev) { return !!st.open[dev]; }
 
   // ── 유틸 ────────────────────────────────────────────────
@@ -345,7 +347,7 @@
     var acct = D.auth.accounts[id] || D.auth.accounts[Object.keys(D.auth.accounts).find(function (k) { return k.toLowerCase() === id.toLowerCase(); })];
     if (acct) id = Object.keys(D.auth.accounts).find(function (k) { return D.auth.accounts[k] === acct; });
     if (!acct || acct.s !== site || [].concat(acct.h).indexOf(check(id, pw)) < 0) return false;
-    st.sess[site] = id; save();
+    st.sess[skey(site)] = id; save();
     return true;
   }
 
@@ -945,7 +947,7 @@
       apps: ['doran', 'sms', 'memo', 'photo', 'web', 'alarm'], fav: ['S1', 'S5'], alarms: [['04:30', '고수 씨 깨우기', 0]],
       board: { memo: '메모', photo: '사진첩' } },
     S3: { title: '이다음의 휴대폰', me: 'next_stop', wall: 'w-sea', bat: 100, crack: 1,
-      apps: ['doran', 'memo', 'rec', 'photo', 'vault', 'call'], board: { memo: '메모', photo: '수첩 사진', rec: '녹음 목록', call: '통화 기록' } },
+      apps: ['doran', 'memo', 'rec', 'photo', 'vault', 'call', 'web'], fav: ['S1'], board: { memo: '메모', photo: '수첩 사진', rec: '녹음 목록', call: '통화 기록' } },
     S12: { title: '하늘바라기의 휴대폰', lock: 4, wall: 'w-bujeok', tbd: '배경: 노란 부적 사진(붉은 글씨, 금방울당 도장)', bat: 82, size: 'big', widget: 'clock',
       apps: ['call', 'doran', 'web', 'photo', 'cal', 'memo', 's6'], fav: ['S6', 'S5'], badge: { s6: 1 }, speed: '방 선생님',
       board: { photo: '사진첩', cal: '달력', memo: '메모', call: '통화 기록' } },
@@ -1037,7 +1039,7 @@
       '<div class="dock">' + dock.map(function (a) { return appIcon(dev, a); }).join('') + '</div><a class="homebar" href="' + href(dev) + '" aria-label="홈"></a></div>' + folder;
   }
   function appBar(dev, title, back, right) {
-    return '<div class="d-bar"><a href="' + (back || href(dev)) + '" aria-label="뒤로">‹</a><b>' + esc(title) + '</b><span>' + (right || '') + '</span></div>';
+    return '<div class="d-bar"><a href="' + (back || href(dev)) + '" aria-label="뒤로">‹</a><b>' + esc(title) + '</b><span>' + (right || '') + (back ? '<a class="d-home" href="' + href(dev) + '" aria-label="휴대폰 홈">⌂</a>' : '') + '</span></div>';
   }
   function inApp(dev, h) { return phone(dev, sbar(dev) + '<div class="d-app">' + h + '</div><a class="homebar in" href="' + href(dev) + '" aria-label="홈"></a>', true); }
 
@@ -1064,6 +1066,11 @@
       var by = {};
       D.messages.filter(function (m) { return m.s === dev && (dev === 'S3' || /-DORAN-/.test(m.id)); }).forEach(function (m) { var o = m.f === me ? m.to : m.f; (by[o] = by[o] || []).push(m); });
       rooms = Object.keys(by).map(function (k) { return { id: k, list: by[k] }; });
+    } else if (dev === 'S12' || dev === 'S15') {
+      me = dev === 'S12' ? 'mideum_doran' : 'seo_jeongui_doran';
+      var by2 = {};
+      D.messages.filter(function (m) { return m.s === dev && /-DORAN-/.test(m.id); }).forEach(function (m) { var o = /^grp_/.test(m.to) ? m.to : m.f === me ? m.to : m.f; (by2[o] = by2[o] || []).push(m); });
+      rooms = Object.keys(by2).map(function (k) { return { id: k, list: by2[k] }; });
     } else if (dev === 'S13') { me = 'wiro_c'; rooms = [{ id: 'nare_nowhere', list: D.messages.filter(function (m) { return /^S4-DM-WIRO/.test(m.id); }) }]; }
     else if (dev === 'S14') { me = 'sojin_doran'; rooms = [{ id: 'next_stop', pin: 1, list: D.messages.filter(function (m) { return m.s === 'S3' && (m.f === 'sojin_doran' || m.to === 'sojin_doran'); }) }]; }
     rooms.forEach(function (r) { r.list.sort(byDate()); r.last = r.list[r.list.length - 1]; r.me = me; });
@@ -1410,7 +1417,12 @@
   function favLoad() { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '{}'); } catch (e) { return {}; } }
   function favOf(dev) { var f = favLoad()[dev]; return f || (DEVS[dev].fav || []).slice(); }
   function favSet(dev, list) { var all = favLoad(); if (list) all[dev] = list; else delete all[dev]; try { localStorage.setItem(FAV_KEY, JSON.stringify(all)); } catch (e) { } }
+  // 공용 휴대폰(제비·이다음)은 즐겨찾기 사이트만 연다
+  var PUBLIC_WEB = { S2: ['S1', 'S5'], S3: ['S1'] };
   function webApp(dev, q) {
+    if (PUBLIC_WEB[dev]) return appBar(dev, '인터넷') + '<div class="web"><div class="d-sec">즐겨찾기</div><div class="tiles c3">' + PUBLIC_WEB[dev].map(function (s) {
+      var t = TILE[s]; return '<div class="tile"><a href="#" data-act="auto" data-dev="' + dev + '" data-site="' + s + '"><i style="background:' + t[2] + '">' + t[1] + '</i><span>' + esc(t[0]) + '</span></a></div>';
+    }).join('') + '</div><p class="web-note">이 휴대폰에서는 즐겨찾기한 사이트만 열 수 있습니다.</p></div>';
     var tiles = favOf(dev).filter(function (s) { return TILE[s]; }).map(function (s) {
       var t = TILE[s];
       return '<div class="tile" data-site="' + s + '"><a href="#" data-act="auto" data-dev="' + dev + '" data-site="' + s + '"><i style="background:' + t[2] + '">' + t[1] + '</i><span>' + esc(t[0]) + '</span></a><button class="tile-x" data-act="fav-del" data-dev="' + dev + '" data-site="' + s + '">삭제</button></div>';
@@ -1762,10 +1774,11 @@
     // 휴대폰에서 연 사이트는 그 휴대폰 주인 계정으로 자동 로그인 (즐겨찾기·주소창 모두)
     if (curPhone && site !== curPhone) {
       var ap = (D.auth.auto[curPhone] || []).find(function (x) { return x[0] === site; });
-      if (ap && st.sess[site] !== ap[1]) { st.sess[site] = ap[1]; save(); }
+      if (ap && st.sess[skey(site)] !== ap[1]) { st.sess[skey(site)] = ap[1]; save(); }
     }
     if (!site) out = hub();
     else if (DEVS[site]) out = devPage(site, parts);
+    else if (PUBLIC_WEB[curPhone] && PUBLIC_WEB[curPhone].indexOf(site) < 0 && site !== 'S20') out = { html: '<div class="m-empty"><i>🚫</i><b>이 휴대폰에서는 열 수 없는 페이지입니다</b><p>즐겨찾기한 사이트만 열 수 있습니다.</p></div>', title: '인터넷' };
     else if (site === 'S6' && parts[1] === 'buy') out = s6Buy();
     else if (site === 'find') out = findPage(q);
     else if (site === 'S20') out = wikiPage(parts, q);
@@ -1863,7 +1876,7 @@
     if (!a) return;
     if (a.dataset.ext) { e.preventDefault(); toast('외부 페이지로 연결할 수 없습니다.'); return; }
     var act = a.dataset.act;
-    if (act === 'logout') { e.preventDefault(); delete st.sess[a.dataset.site]; save(); location.hash = '#/' + a.dataset.site; route(); }
+    if (act === 'logout') { e.preventDefault(); delete st.sess[skey(a.dataset.site)]; save(); location.hash = '#/' + a.dataset.site; route(); }
     else if (act === 'reset') {
       if (confirm('이 기기의 로그인과 잠금 해제 기록을 모두 지울까요? (다음 게임 전에 누르세요)')) wipe();
 
@@ -1873,7 +1886,7 @@
       e.preventDefault();
       // 휴대폰 즐겨찾기: 그 휴대폰 주인 계정으로 자동 로그인하고 연다
       var pair = (D.auth.auto[a.dataset.dev] || []).find(function (x) { return x[0] === a.dataset.site; });
-      if (pair) { st.sess[pair[0]] = pair[1]; save(); }
+      if (pair) { st.sess[skey(pair[0], a.dataset.dev)] = pair[1]; save(); }
       location.hash = pair && a.dataset.dev === 'S3' ? href(pair[0], 'me') : a.dataset.to ? href(a.dataset.site, a.dataset.to) : '#/' + a.dataset.site;
     } else if (act === 'retry') { e.preventDefault(); a.disabled = true; a.textContent = '연결 중…'; setTimeout(function () { a.disabled = false; a.textContent = '다시 시도'; toast('연결할 수 없습니다.'); }, 1400);
     } else if (act === 'loadmore') { e.preventDefault(); a.disabled = true; a.classList.add('loading'); a.innerHTML = '<i class="spin"></i>불러오는 중…';
@@ -1967,6 +1980,12 @@
   function wipe() { st = mem = { sess: {}, open: {}, fail: {}, like: {} }; save(); try { localStorage.removeItem(FAV_KEY); } catch (e) { } curPhone = ''; route(); toast('기록을 지웠습니다.'); }
 
   window.addEventListener('hashchange', route);
+  // 휴대폰 홈에서 뒤로 가기를 눌러도 사이트를 빠져나가지 않게: 홈에 한 칸을 더 쌓아 둔다
+  function atPhoneHome() { var p = parse().parts; return !!(DEVS[p[0]] && !p[1]); }
+  function guardHome() { try { if (atPhoneHome() && !(history.state && history.state.hw)) history.pushState({ hw: 1 }, '', location.href); } catch (e) { } }
+  window.addEventListener('popstate', function () { if (atPhoneHome()) setTimeout(guardHome, 0); });
+  window.addEventListener('hashchange', guardHome);
+  setTimeout(guardHome, 0);
   route();
 
   // 오프라인: 한 번 연 화면과 사진은 기기에 저장해 두고, 인터넷이 끊겨도 연다 (https에서만)

@@ -1199,3 +1199,5 @@ body.in-web #app { padding-top: 46px; }
 .dc-list { list-style: none; padding: 0; margin: 0; }
 .dc-list a { display: block; padding: 9px 0; border-bottom: 1px solid #eaecf0; color: #202122; text-decoration: none; }
 .dc-list b { color: #1a3d7c; } .dc-list small { color: #666; } .dc-list span { display: block; font-size: 13px; color: #54595d; }
+.d-bar .d-home { margin-left: 8px; font-size: 18px; color: inherit; text-decoration: none; opacity: .75; }
+.web-note { font-size: 12.5px; color: #888; padding: 6px 16px; }
