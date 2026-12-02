@@ -1,6 +1,6 @@
 """One-off: convert Sheets MCP dumps to per-tab CSV in data/."""
 import csv, json, sys
-names = {"사이트":"sites","게시판":"boards","사용자":"users","게시글":"posts","댓글":"comments","메시지":"messages","로그인":"logins","광고":"ads"}
+names = {"사전":"wiki","사이트":"sites","게시판":"boards","사용자":"users","게시글":"posts","댓글":"comments","메시지":"messages","로그인":"logins","광고":"ads"}
 def write(tab, rows):
     w = max(len(r) for r in rows)
     rows = [r + [""]*(w-len(r)) for r in rows]

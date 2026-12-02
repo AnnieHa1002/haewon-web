@@ -214,7 +214,7 @@ def build():
         if m:
             accounts[m.group(1)] = {"s": site, "h": hashes(m.group(1), m.group(2))}
             continue
-        m = re.match(r"^(S1[2-58]A?) PIN (\d{4}|\d{8})$", acct)  # 4의 인물별 휴대폰 잠금 (data/extra/logins.csv)
+        m = re.match(r"^(S1[2-58]A?) PIN (\d{4}|\d{8})$", acct)  # 4의 인물별 휴대폰 잠금 (시트 로그인 탭)
         if m:
             devices[m.group(1)] = {"k": "pin", "h": secret(m.group(1), m.group(2))}
             continue
@@ -258,7 +258,7 @@ def build():
     bundle = {
         "now": NOW, "sites": sites, "boards": boards, "users": users, "posts": posts,
         "comments": comments, "messages": messages, "ads": ads,
-        # S20 물음표 사전(가칭): 설정서에 나오는 낱말 사전 (국어사전 형식) (data/extra/wiki.csv, 저장소에만)
+        # S20 물음표 사전(가칭): 설정서에 나오는 낱말 사전 (국어사전 형식, 시트 '사전' 탭)
         "wiki": [{"t": r["표제어"], "o": r["원어"], "p": r["품사"], "f": r["분야"], "m": [x for x in r["뜻풀이"].split("\n") if x.strip()], "see": [x.strip() for x in r["참고 어휘"].split(",") if x.strip()], "n": r["차수"]} for r in rows("wiki")],
         "auth": {"salt": SALT, "accounts": accounts, "devices": devices, "auto": autologin}, "gm": gm,
     }
