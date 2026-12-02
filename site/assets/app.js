@@ -1400,12 +1400,12 @@
   // ── 인터넷: 새 탭 = 즐겨찾기 갤러리 + 주소창. 즐겨찾기는 이 기기 브라우저에만 저장 ─────
   var FAV_KEY = 'hw4-fav';
   var SITE_URL = { S1: 'namunjari.kr', S4: 'hancut.me', S5: 'haewonilbo.co.kr', S6: 'geumbangul.kr', S7: 'eoffice.dowonchem.co.kr', S8: 'cheonmyeong.co.kr',
-    S9: 'saweonjeung.com', S11: 'haru.gl', S16: 'cafe.eunhaeng-market.kr', S17: 'dowonchem.co.kr', S19: 'viewtube.co.kr', S20: 'mureum.wiki', find: '검색' };
+    S9: 'saweonjeung.com', S11: 'haru.gl', S16: 'cafe.eunhaeng-market.kr', S17: 'dowonchem.co.kr', S19: 'viewtube.co.kr', S20: 'mureumpyo-dic.kr', find: '검색' };
   var TILE = {
     S1: ['남은자리', '<img src="img/brand/namunjari_white.png" alt="">', '#56635a'], S4: ['한컷', '<img src="img/brand/hancut_mark.png" alt="">', '#fff'], S5: ['해원일보', '報', '#163a6b'],
     S6: ['금방울당', '<img src="img/brand/geumbangul_color.png" alt="">', '#a50f0f'], S7: ['도원 사내망', '<img src="img/brand/dowon_color.png" alt="">', '#fff'],
     S8: ['천명그룹', '<img src="img/brand/cheonmyeong_mark.png" alt="">', '#fff'], S9: ['사원증', '社', '#2b2b2b'], S11: ['하루글', '<img src="img/brand/harugl_color.png" alt="">', '#fff'],
-    S16: ['은행동 시장', '市', '#2f7d32'], S17: ['도원화학', '<img src="img/brand/dowon_color.png" alt="">', '#fff'], S19: ['뷰튜브', '▶', '#ff5a36'], S20: ['물음표 백과', '?', '#3b5b8c']
+    S16: ['은행동 시장', '市', '#2f7d32'], S17: ['도원화학', '<img src="img/brand/dowon_color.png" alt="">', '#fff'], S19: ['뷰튜브', '▶', '#ff5a36'], S20: ['물음표 사전', '?', '#3b5b8c']
   };
   function favLoad() { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '{}'); } catch (e) { return {}; } }
   function favOf(dev) { var f = favLoad()[dev]; return f || (DEVS[dev].fav || []).slice(); }
@@ -1705,55 +1705,45 @@
   }
   SK.S19 = { list: s19List, post: s19Post, shell: s19Shell };
 
-  // ── S20 물음표 백과 (가칭) · 설정서에 나오는 개념 사전 ─────
+  // ── S20 물음표 사전 (가칭) · 국어사전 형식의 낱말 사전 ─────
   var WIKI = {}; (D.wiki || []).forEach(function (w) { WIKI[w.t] = w; });
-  function wikiLink(t, label) { return WIKI[t] ? '<a class="wk-l" href="' + href('S20', 'w', t) + '">' + esc(label || t) + '</a>' : '<span class="wk-red">' + esc(label || t) + '</span>'; }
-  function wikiText(x) {
-    var out = [], ul = [];
-    function flush() { if (ul.length) { out.push('<ul>' + ul.join('') + '</ul>'); ul = []; } }
-    x.split('\n').forEach(function (l) {
-      var h = esc(l).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (_, t, lab) { return wikiLink(t, lab); });
-      if (/^-\s/.test(l)) ul.push('<li>' + h.replace(/^-\s*/, '') + '</li>'); else { flush(); if (l.trim()) out.push('<p>' + h + '</p>'); }
-    });
-    flush(); return out.join('');
+  function wikiLink(t) { return WIKI[t] ? '<a class="wk-l" href="' + href('S20', 'w', t) + '">' + esc(t) + '</a>' : esc(t); }
+  function wikiSense(m) { return esc(m).replace(/『([^』]+)』/g, '<span class="dc-f">『$1』</span>').replace(/≒(\S+?)\./g, '<span class="dc-syn">≒$1</span>.'); }
+  function wikiEntry(w, full) {
+    var head = '<div class="dc-head"><b class="dc-w">' + esc(w.t) + '</b>' + (w.o ? '<span class="dc-o">(' + esc(w.o) + ')</span>' : '') + '</div>';
+    var pos = '<div class="dc-pos">「' + esc(w.p) + '」' + (w.f ? ' <span class="dc-f">『' + esc(w.f) + '』</span>' : '') + '</div>';
+    var senses = w.m.length > 1 ? '<ol class="dc-m">' + w.m.map(function (m, i) { return '<li><span>「' + (i + 1) + '」</span>' + wikiSense(m) + '</li>'; }).join('') + '</ol>' : '<p class="dc-m1">' + wikiSense(w.m[0] || '') + '</p>';
+    return head + pos + senses + (full && w.see.length ? '<div class="dc-see"><b>참고 어휘</b> ' + w.see.map(wikiLink).join(', ') + '</div>' : '');
   }
   function wikiShell(body, title, q) {
-    return { html: '<header class="wk-h"><a class="wk-logo" href="#/S20"><b>?</b><span>물음표 백과<small>모두가 함께 쓰는 사전</small></span></a></header>' +
-      '<form class="wk-q" onsubmit="location.hash=\'#/S20?q=\'+encodeURIComponent(this.q.value);return false"><input name="q" type="search" value="' + esc(q || '') + '" placeholder="물음표 백과 검색" autocomplete="off"><button>검색</button></form>' +
-      '<main class="wk-main">' + body + '</main><footer class="wk-f">물음표 백과(가칭) · 모든 문서는 누구나 고칠 수 있습니다 · 의학·법률 문서는 참고용입니다</footer>', title: title || '물음표 백과' };
+    return { html: '<header class="wk-h"><a class="wk-logo" href="#/S20"><b>?</b><span>물음표 사전<small>우리말 낱말 사전</small></span></a></header>' +
+      '<form class="wk-q" onsubmit="location.hash=\'#/S20?q=\'+encodeURIComponent(this.q.value);return false"><input name="q" type="search" value="' + esc(q || '') + '" placeholder="낱말 검색" autocomplete="off"><button>검색</button></form>' +
+      '<main class="wk-main">' + body + '</main><footer class="wk-f">물음표 사전(가칭)</footer>', title: title || '물음표 사전' };
   }
-  function wikiCats() { var c = {}; (D.wiki || []).forEach(function (w) { (c[w.c] = c[w.c] || []).push(w); }); return c; }
   function wikiPage(parts, q) {
-    var what = parts[1], arg = parts[2] ? decodeURIComponent(parts[2]) : '';
+    var what = parts[1], arg = parts[2] ? decodeURIComponent(parts[2]) : '', all = (D.wiki || []).slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; });
     if (what === 'w') {
       var w = WIKI[arg];
-      if (!w) return wikiShell('<div class="wk-doc"><h1>' + esc(arg) + '</h1><p class="wk-none">아직 이 문서가 없습니다.</p></div>', arg);
-      var same = (D.wiki || []).filter(function (o) { return o.c === w.c && o.t !== w.t; }).slice(0, 8);
-      return wikiShell('<article class="wk-doc"><div class="wk-crumb"><a href="#/S20">대문</a> › <a href="' + href('S20', 'c', w.c) + '">' + esc(w.c) + '</a></div><h1>' + esc(w.t) + '</h1><p class="wk-from">물음표 백과, 모두가 함께 쓰는 사전</p>' + wikiText(w.x) +
-        (w.see.length ? '<h2>같이 보기</h2><ul class="wk-see">' + w.see.map(function (t) { return '<li>' + wikiLink(t) + '</li>'; }).join('') + '</ul>' : '') +
-        '<div class="wk-cat">분류: <a href="' + href('S20', 'c', w.c) + '">' + esc(w.c) + '</a></div>' +
-        (same.length ? '<div class="wk-more"><b>' + esc(w.c) + '의 다른 문서</b>' + same.map(function (o) { return wikiLink(o.t); }).join(' · ') + '</div>' : '') + '</article>', w.t);
-    }
-    if (what === 'c') {
-      var list = (D.wiki || []).filter(function (o) { return o.c === arg; }).sort(function (a, b) { return a.t < b.t ? -1 : 1; });
-      return wikiShell('<div class="wk-doc"><div class="wk-crumb"><a href="#/S20">대문</a></div><h1>분류: ' + esc(arg) + '</h1><p class="wk-from">문서 ' + list.length + '개</p><ul class="wk-idx">' + list.map(function (o) { return '<li>' + wikiLink(o.t) + '</li>'; }).join('') + '</ul></div>', arg);
+      return wikiShell('<article class="wk-doc dc">' + (w ? wikiEntry(w, true) : '<h1>' + esc(arg) + '</h1><p class="wk-none">사전에 없는 낱말입니다.</p>') + '</article>', arg);
     }
     var t = ((q && q.q) || '').trim();
     if (t) {
       if (WIKI[t]) { location.replace('#/S20/w/' + encodeURIComponent(t)); return wikiShell('', t); }
-      var hits = (D.wiki || []).filter(function (o) { return o.t.indexOf(t) >= 0 || o.x.indexOf(t) >= 0; });
-      return wikiShell('<div class="wk-doc"><h1>‘' + esc(t) + '’ 검색 결과</h1>' + (hits.length ? '<ul class="wk-hits">' + hits.map(function (o) {
-        var i = o.x.indexOf(t), snip = o.x.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (_, a, b) { return b || a; }).replace(/\n/g, ' ');
-        i = snip.indexOf(t); snip = i > 30 ? '…' + snip.slice(i - 30, i + 70) : snip.slice(0, 100);
-        return '<li>' + wikiLink(o.t) + '<p>' + esc(snip) + '…</p></li>';
-      }).join('') + '</ul>' : '<p class="wk-none">찾는 문서가 없습니다.</p>') + '</div>', '검색', t);
+      var hits = all.filter(function (o) { return o.t.indexOf(t) >= 0; }).concat(all.filter(function (o) { return o.t.indexOf(t) < 0 && o.m.join(' ').indexOf(t) >= 0; }));
+      return wikiShell('<div class="wk-doc"><p class="wk-from">‘' + esc(t) + '’ 검색 결과 ' + hits.length + '건</p>' + (hits.length ? '<ul class="dc-list">' + hits.map(function (o) {
+        return '<li><a href="' + href('S20', 'w', o.t) + '"><b>' + esc(o.t) + '</b>' + (o.o ? ' <small>(' + esc(o.o) + ')</small>' : '') + '<span>' + esc(excerpt(o.m[0].replace(/『[^』]+』\s*/g, ''), 48)) + '</span></a></li>';
+      }).join('') + '</ul>' : '<p class="wk-none">찾는 낱말이 없습니다.</p>') + '</div>', '검색', t);
     }
-    var cats = wikiCats(), keys = Object.keys(cats).sort();
-    var pick = (D.wiki || [])[+hash(NOW.slice(0, 10) + 'wk') % ((D.wiki || []).length || 1)];
-    return wikiShell('<div class="wk-doc"><h1>물음표 백과에 오신 것을 환영합니다</h1><p class="wk-from">지금 문서 ' + (D.wiki || []).length + '개</p>' +
-      (pick ? '<section class="wk-today"><b>오늘의 문서 · ' + wikiLink(pick.t) + '</b><p>' + esc(pick.x.split('\n')[0].replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (_, a, b) { return b || a; })) + '</p></section>' : '') +
-      keys.map(function (k) { return '<section class="wk-box"><h2><a href="' + href('S20', 'c', k) + '">' + esc(k) + '</a> <small>' + cats[k].length + '</small></h2><p>' + cats[k].slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }).map(function (o) { return wikiLink(o.t); }).join(' · ') + '</p></section>'; }).join('') + '</div>', '물음표 백과');
+    // 첫 화면: 가나다순 색인
+    var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', MAP = { 'ㄲ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ' }, groups = {};
+    all.forEach(function (o) { var c = o.t.charCodeAt(0) - 0xAC00, k = c >= 0 && c < 11172 ? CHO.charAt(Math.floor(c / 588)) : '#'; k = MAP[k] || k; (groups[k] = groups[k] || []).push(o); });
+    var pick = all[+hash(NOW.slice(0, 10) + 'dc') % (all.length || 1)];
+    return wikiShell('<div class="wk-doc">' + (pick ? '<section class="dc-today"><small>오늘의 낱말</small>' + wikiEntry(pick, false) + '</section>' : '') +
+      '<p class="wk-from">표제어 ' + all.length + '개 · 가나다순</p>' + Object.keys(groups).sort().map(function (k) {
+        return '<section class="dc-idx"><h2>' + k + '</h2><p>' + groups[k].map(function (o) { return wikiLink(o.t); }).join(' · ') + '</p></section>';
+      }).join('') + '</div>', '물음표 사전');
   }
+
 
   // ── 라우터 ─────────────────────────────────────────────
   function parse() {

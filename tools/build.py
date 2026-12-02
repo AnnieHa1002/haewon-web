@@ -258,8 +258,8 @@ def build():
     bundle = {
         "now": NOW, "sites": sites, "boards": boards, "users": users, "posts": posts,
         "comments": comments, "messages": messages, "ads": ads,
-        # S20 물음표 백과(가칭): 설정서에 나오는 개념 사전 (data/extra/wiki.csv, 저장소에만)
-        "wiki": [{"t": r["항목"], "c": r["분류"], "x": r["본문"], "see": [x.strip() for x in r["같이 보기"].split(",") if x.strip()], "n": r["차수"]} for r in rows("wiki")],
+        # S20 물음표 사전(가칭): 설정서에 나오는 낱말 사전 (국어사전 형식) (data/extra/wiki.csv, 저장소에만)
+        "wiki": [{"t": r["표제어"], "o": r["원어"], "p": r["품사"], "f": r["분야"], "m": [x for x in r["뜻풀이"].split("\n") if x.strip()], "see": [x.strip() for x in r["참고 어휘"].split(",") if x.strip()], "n": r["차수"]} for r in rows("wiki")],
         "auth": {"salt": SALT, "accounts": accounts, "devices": devices, "auto": autologin}, "gm": gm,
     }
     raw = json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode("utf-8")

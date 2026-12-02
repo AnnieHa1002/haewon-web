@@ -1179,3 +1179,23 @@ body.in-web #app { padding-top: 46px; }
 .wk-idx, .wk-hits { padding-left: 20px; } .wk-hits li { margin-bottom: 8px; } .wk-hits p { margin: 2px 0 0; font-size: 13px; color: #54595d; }
 .wk-none { color: #72777d; }
 .wk-f { text-align: center; font-size: 11px; color: #72777d; padding: 16px 12px; }
+/* 물음표 사전: 국어사전 형식 */
+.dc-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.dc-w { font-size: 24px; color: #1a3d7c; }
+.dc-o { font-size: 15px; color: #555; }
+.dc-pos { margin: 6px 0 8px; font-size: 14px; color: #333; }
+.dc-f { color: #2a7a4a; font-size: 13.5px; }
+.dc-syn { color: #1a3d7c; }
+.dc-m { list-style: none; padding: 0; margin: 0; }
+.dc-m li { margin: 6px 0; line-height: 1.7; }
+.dc-m li > span { color: #1a3d7c; margin-right: 4px; }
+.dc-m1 { margin: 6px 0; line-height: 1.7; }
+.dc-see { margin-top: 14px; padding-top: 10px; border-top: 1px dashed #c8ccd1; font-size: 14px; }
+.dc-see b { color: #54595d; margin-right: 6px; font-weight: 600; }
+.dc-today { border: 1px solid #c8d6ee; background: #f5f8fe; padding: 12px 14px; margin-bottom: 14px; }
+.dc-today small { display: block; font-size: 11.5px; color: #54595d; margin-bottom: 4px; }
+.dc-idx h2 { font-family: var(--sans); font-size: 16px; color: #1a3d7c; border-bottom: 1px solid #eaecf0; margin: 14px 0 4px; }
+.dc-idx p { font-size: 14px; line-height: 2; margin: 0; }
+.dc-list { list-style: none; padding: 0; margin: 0; }
+.dc-list a { display: block; padding: 9px 0; border-bottom: 1px solid #eaecf0; color: #202122; text-decoration: none; }
+.dc-list b { color: #1a3d7c; } .dc-list small { color: #666; } .dc-list span { display: block; font-size: 13px; color: #54595d; }
