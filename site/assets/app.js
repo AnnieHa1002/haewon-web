@@ -1400,12 +1400,12 @@
   // ── 인터넷: 새 탭 = 즐겨찾기 갤러리 + 주소창. 즐겨찾기는 이 기기 브라우저에만 저장 ─────
   var FAV_KEY = 'hw4-fav';
   var SITE_URL = { S1: 'namunjari.kr', S4: 'hancut.me', S5: 'haewonilbo.co.kr', S6: 'geumbangul.kr', S7: 'eoffice.dowonchem.co.kr', S8: 'cheonmyeong.co.kr',
-    S9: 'saweonjeung.com', S11: 'haru.gl', S16: 'cafe.eunhaeng-market.kr', S17: 'dowonchem.co.kr', S19: 'viewtube.co.kr', find: '검색' };
+    S9: 'saweonjeung.com', S11: 'haru.gl', S16: 'cafe.eunhaeng-market.kr', S17: 'dowonchem.co.kr', S19: 'viewtube.co.kr', S20: 'mureum.wiki', find: '검색' };
   var TILE = {
     S1: ['남은자리', '<img src="img/brand/namunjari_white.png" alt="">', '#56635a'], S4: ['한컷', '<img src="img/brand/hancut_mark.png" alt="">', '#fff'], S5: ['해원일보', '報', '#163a6b'],
     S6: ['금방울당', '<img src="img/brand/geumbangul_color.png" alt="">', '#a50f0f'], S7: ['도원 사내망', '<img src="img/brand/dowon_color.png" alt="">', '#fff'],
     S8: ['천명그룹', '<img src="img/brand/cheonmyeong_mark.png" alt="">', '#fff'], S9: ['사원증', '社', '#2b2b2b'], S11: ['하루글', '<img src="img/brand/harugl_color.png" alt="">', '#fff'],
-    S16: ['은행동 시장', '市', '#2f7d32'], S17: ['도원화학', '<img src="img/brand/dowon_color.png" alt="">', '#fff'], S19: ['뷰튜브', '▶', '#ff5a36']
+    S16: ['은행동 시장', '市', '#2f7d32'], S17: ['도원화학', '<img src="img/brand/dowon_color.png" alt="">', '#fff'], S19: ['뷰튜브', '▶', '#ff5a36'], S20: ['물음표 백과', '?', '#3b5b8c']
   };
   function favLoad() { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '{}'); } catch (e) { return {}; } }
   function favOf(dev) { var f = favLoad()[dev]; return f || (DEVS[dev].fav || []).slice(); }
@@ -1481,6 +1481,7 @@
     [/금방울당\s*신도|신도\s*사랑방/, '#/S6/b/' + encodeURIComponent('신도 사랑방')],
     [/은행동\s*시장|상인회|한일\s*상회/, '#/S16'],
     [/남은\s*자리|namunjari/, '#/S1'], [/해원\s*일보|뉴스|신문/, '#/S5'], [/금방울/, '#/S6'], [/사내망|e-?office/, '#/S7'], [/도원\s*화학|dowon|dw\s*-?\s*[37]|세척액|세정제/, '#/S17'],
+    [/백과|위키|사전/, '#/S20'],
     [/구름재/, '#/S19?q=' + encodeURIComponent('구름재')], [/뷰\s*튜브|viewtube|사건\s*파일|진실의\s*방|오늘의\s*미스터리/, '#/S19'],
     [/천명\s*그룹|천명건설|천명개발/, '#/S8'], [/사원증/, '#/S9'], [/하루글|늦은\s*편지/, '#/S11'], [/nare_nowhere/, '#/S4/u/nare_nowhere'], [/한컷|hancut/, '#/S4']
   ];
@@ -1490,6 +1491,7 @@
   }
   function addrGo(text) {
     var t = text.trim(); if (!t) return;
+    if (WIKI[t]) { location.hash = href('S20', 'w', t); return; }
     var hit = ADDR.find(function (a) { return a[0].test(t.toLowerCase()); });
     location.hash = hit ? hit[1] : '#/find' + qs({ q: t });
   }
@@ -1703,6 +1705,56 @@
   }
   SK.S19 = { list: s19List, post: s19Post, shell: s19Shell };
 
+  // ── S20 물음표 백과 (가칭) · 설정서에 나오는 개념 사전 ─────
+  var WIKI = {}; (D.wiki || []).forEach(function (w) { WIKI[w.t] = w; });
+  function wikiLink(t, label) { return WIKI[t] ? '<a class="wk-l" href="' + href('S20', 'w', t) + '">' + esc(label || t) + '</a>' : '<span class="wk-red">' + esc(label || t) + '</span>'; }
+  function wikiText(x) {
+    var out = [], ul = [];
+    function flush() { if (ul.length) { out.push('<ul>' + ul.join('') + '</ul>'); ul = []; } }
+    x.split('\n').forEach(function (l) {
+      var h = esc(l).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (_, t, lab) { return wikiLink(t, lab); });
+      if (/^-\s/.test(l)) ul.push('<li>' + h.replace(/^-\s*/, '') + '</li>'); else { flush(); if (l.trim()) out.push('<p>' + h + '</p>'); }
+    });
+    flush(); return out.join('');
+  }
+  function wikiShell(body, title, q) {
+    return { html: '<header class="wk-h"><a class="wk-logo" href="#/S20"><b>?</b><span>물음표 백과<small>모두가 함께 쓰는 사전</small></span></a></header>' +
+      '<form class="wk-q" onsubmit="location.hash=\'#/S20?q=\'+encodeURIComponent(this.q.value);return false"><input name="q" type="search" value="' + esc(q || '') + '" placeholder="물음표 백과 검색" autocomplete="off"><button>검색</button></form>' +
+      '<main class="wk-main">' + body + '</main><footer class="wk-f">물음표 백과(가칭) · 모든 문서는 누구나 고칠 수 있습니다 · 의학·법률 문서는 참고용입니다</footer>', title: title || '물음표 백과' };
+  }
+  function wikiCats() { var c = {}; (D.wiki || []).forEach(function (w) { (c[w.c] = c[w.c] || []).push(w); }); return c; }
+  function wikiPage(parts, q) {
+    var what = parts[1], arg = parts[2] ? decodeURIComponent(parts[2]) : '';
+    if (what === 'w') {
+      var w = WIKI[arg];
+      if (!w) return wikiShell('<div class="wk-doc"><h1>' + esc(arg) + '</h1><p class="wk-none">아직 이 문서가 없습니다.</p></div>', arg);
+      var same = (D.wiki || []).filter(function (o) { return o.c === w.c && o.t !== w.t; }).slice(0, 8);
+      return wikiShell('<article class="wk-doc"><div class="wk-crumb"><a href="#/S20">대문</a> › <a href="' + href('S20', 'c', w.c) + '">' + esc(w.c) + '</a></div><h1>' + esc(w.t) + '</h1><p class="wk-from">물음표 백과, 모두가 함께 쓰는 사전</p>' + wikiText(w.x) +
+        (w.see.length ? '<h2>같이 보기</h2><ul class="wk-see">' + w.see.map(function (t) { return '<li>' + wikiLink(t) + '</li>'; }).join('') + '</ul>' : '') +
+        '<div class="wk-cat">분류: <a href="' + href('S20', 'c', w.c) + '">' + esc(w.c) + '</a></div>' +
+        (same.length ? '<div class="wk-more"><b>' + esc(w.c) + '의 다른 문서</b>' + same.map(function (o) { return wikiLink(o.t); }).join(' · ') + '</div>' : '') + '</article>', w.t);
+    }
+    if (what === 'c') {
+      var list = (D.wiki || []).filter(function (o) { return o.c === arg; }).sort(function (a, b) { return a.t < b.t ? -1 : 1; });
+      return wikiShell('<div class="wk-doc"><div class="wk-crumb"><a href="#/S20">대문</a></div><h1>분류: ' + esc(arg) + '</h1><p class="wk-from">문서 ' + list.length + '개</p><ul class="wk-idx">' + list.map(function (o) { return '<li>' + wikiLink(o.t) + '</li>'; }).join('') + '</ul></div>', arg);
+    }
+    var t = ((q && q.q) || '').trim();
+    if (t) {
+      if (WIKI[t]) { location.replace('#/S20/w/' + encodeURIComponent(t)); return wikiShell('', t); }
+      var hits = (D.wiki || []).filter(function (o) { return o.t.indexOf(t) >= 0 || o.x.indexOf(t) >= 0; });
+      return wikiShell('<div class="wk-doc"><h1>‘' + esc(t) + '’ 검색 결과</h1>' + (hits.length ? '<ul class="wk-hits">' + hits.map(function (o) {
+        var i = o.x.indexOf(t), snip = o.x.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (_, a, b) { return b || a; }).replace(/\n/g, ' ');
+        i = snip.indexOf(t); snip = i > 30 ? '…' + snip.slice(i - 30, i + 70) : snip.slice(0, 100);
+        return '<li>' + wikiLink(o.t) + '<p>' + esc(snip) + '…</p></li>';
+      }).join('') + '</ul>' : '<p class="wk-none">찾는 문서가 없습니다.</p>') + '</div>', '검색', t);
+    }
+    var cats = wikiCats(), keys = Object.keys(cats).sort();
+    var pick = (D.wiki || [])[+hash(NOW.slice(0, 10) + 'wk') % ((D.wiki || []).length || 1)];
+    return wikiShell('<div class="wk-doc"><h1>물음표 백과에 오신 것을 환영합니다</h1><p class="wk-from">지금 문서 ' + (D.wiki || []).length + '개</p>' +
+      (pick ? '<section class="wk-today"><b>오늘의 문서 · ' + wikiLink(pick.t) + '</b><p>' + esc(pick.x.split('\n')[0].replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (_, a, b) { return b || a; })) + '</p></section>' : '') +
+      keys.map(function (k) { return '<section class="wk-box"><h2><a href="' + href('S20', 'c', k) + '">' + esc(k) + '</a> <small>' + cats[k].length + '</small></h2><p>' + cats[k].slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }).map(function (o) { return wikiLink(o.t); }).join(' · ') + '</p></section>'; }).join('') + '</div>', '물음표 백과');
+  }
+
   // ── 라우터 ─────────────────────────────────────────────
   function parse() {
     var raw = location.hash.replace(/^#\/?/, ''), qi = raw.indexOf('?'), q = {};
@@ -1726,6 +1778,7 @@
     else if (DEVS[site]) out = devPage(site, parts);
     else if (site === 'S6' && parts[1] === 'buy') out = s6Buy();
     else if (site === 'find') out = findPage(q);
+    else if (site === 'S20') out = wikiPage(parts, q);
     else if (site === 'check') out = checkPage();
     else if (site === 'gm') out = gmPage();
     else if (site === 'reset') out = resetPage();
