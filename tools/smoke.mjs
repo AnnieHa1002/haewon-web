@@ -24,7 +24,7 @@ const routes = [
   ['#/S7', 's7-gate'], ['#/S4', 's4'], ['#/S4/p/S4-FEED-001', 's4-post'], ['#/S4/msg', 's4-dm'], ['#/S2', 's2-home'], ['#/S3', 's3-home'], ['#/S3/vault', 's3-vault'],
   ['#/S12', 's12'], ['#/S12/cal', 's12-cal'], ['#/S12/call', 's12-call'], ['#/S12/s6', 's12-s6'], ['#/S13', 's13'], ['#/S13/mail', 's13-mail'], ['#/S13/doran/nare_nowhere', 's13-doran'],
   ['#/S14', 's14'], ['#/S14/doran/next_stop', 's14-chat'], ['#/S14/sms', 's14-sms'], ['#/S14/pair', 's14-pair'], ['#/S13/cal', 's13-cal'], ['#/S13/rec/S13-REC-007', 's13-rec'], ['#/S13/work', 's13-work'], ['#/S15/calc', 's15-calc'], ['#/S15/rec', 's15-rec'], ['#/S15/call', 's15-call'], ['#/S12/web', 's12-web'], ['#/S6/buy', 's6-buy'], ['#/barum', 's18-lock'], ['#/S15/mail/trash', 's15-trash'], ['#/S15/er', 's15-er'], ['#/S15/mail/archive', 's15-archive'], ['#/S15/mail/sent', 's15-sent'],
-  ['#/S16', 's16'], ['#/S14/photo', 's14-album'], ['#/S15/photo', 's15-album'], ['#/S3/call', 's3-call'], ['#/S2/alarm', 's2-alarm'], ['#/S2/sms/nare_sms', 's2-fail'], ['#/check', 'check'], ['#/reset', 'reset'], ['#/S17', 's17'], ['#/S17/p/S17-PROD-001', 's17-post'], ['#/find?q=DW-7', 'find-dw'], ['#/find?q=망향', 'find'],
+  ['#/S16', 's16'], ['#/S14/photo', 's14-album'], ['#/S15/photo', 's15-album'], ['#/S3/call', 's3-call'], ['#/S2/alarm', 's2-alarm'], ['#/S2/sms/nare_sms', 's2-fail'], ['#/check', 'check'], ['#/gm', 'gm'], ['#/reset', 'reset'], ['#/S17', 's17'], ['#/S17/p/S17-PROD-001', 's17-post'], ['#/find?q=DW-7', 'find-dw'], ['#/find?q=망향', 'find'],
 ];
 await go('#/haneul', 's12-lock');
 for (const [slug, pin] of [['haneul', '0717'], ['byeolkkot', '5050'], ['oegolsu', '0403'], ['gaudi', '1998']]) {

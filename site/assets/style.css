@@ -880,3 +880,25 @@ body.in-web #app { padding-top: 46px; }
 .dv .wall-tbd { top: 48px; }
 .dv .p-lock .wall-tbd, .dv .home.p-lock .wall-tbd { top: auto; bottom: 18px; }
 .m-drawer nav a { text-align: left; }
+
+/* 진행자 페이지 */
+.gm-in { display: flex; gap: 8px; margin-top: 12px; }
+.gm-in input { flex: 1; padding: 10px 12px; border: 1px solid #ccd; border-radius: 6px; font-size: 16px; }
+.gm-in .login-err { flex-basis: 100%; }
+.gm-in { flex-wrap: wrap; }
+.gm h2 { font-size: 17px; margin: 26px 0 10px; }
+.gm-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.gm-btns .btn small { opacity: .75; font-weight: 400; }
+.btn.ghost { background: #fff; color: #333; border: 1px solid #ccd; }
+.gm-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.gm-g { background: #fff; border: 1px solid #e6e8ec; border-radius: 10px; padding: 10px 12px; }
+.gm-g h3 { font-size: 13px; margin: 0 0 6px; color: #555; }
+.gm-g a { display: block; padding: 4px 0; font-size: 14px; color: #1a56c4; }
+.gm-t { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+.gm-t th, .gm-t td { border: 1px solid #e6e8ec; padding: 8px; text-align: left; vertical-align: top; }
+.gm-t th { background: #f3f5f8; font-size: 12px; }
+.gm-t small { display: block; color: #888; font-size: 11.5px; }
+.gm-pw { font-family: ui-monospace, Menlo, monospace; font-weight: 700; word-break: break-all; }
+.gm-t td:first-child { width: 34%; word-break: break-all; }
+.gm-t td:first-child b { word-break: break-all; }
+.gm-t td:nth-child(2) { width: 30%; }

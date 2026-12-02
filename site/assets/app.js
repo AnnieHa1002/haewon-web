@@ -1302,6 +1302,60 @@
     return { html: h, title: '검색', skin: 'find' };
   }
 
+
+  // ── 진행자 페이지 (#/gm): GM 코드를 넣으면 번호표·모두 열기·바로가기. 번호표는 GM 코드로만 풀린다 ─────
+  var GM_KEY = 'hw4-gm';
+  function gmRows() { try { return JSON.parse(sessionStorage.getItem(GM_KEY) || 'null'); } catch (e) { return null; } }
+  function b64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function gmOpen(code) {
+    var g = D.gm, sub = window.crypto && crypto.subtle;
+    if (!g || !sub) return Promise.resolve(false);
+    var enc = new TextEncoder();
+    return sub.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']).then(function (k) {
+      return sub.deriveBits({ name: 'PBKDF2', salt: b64(g.salt), iterations: g.it, hash: 'SHA-256' }, k, 256);
+    }).then(function (bits) {
+      var key = new Uint8Array(bits);
+      function cat(a, b) { var o = new Uint8Array(a.length + b.length); o.set(a); o.set(b, a.length); return o; }
+      return sub.digest('SHA-256', cat(key, enc.encode('chk'))).then(function (c) {
+        if (hex(c) !== g.chk) return false;
+        var ct = b64(g.ct), n = Math.ceil(ct.length / 32) + 1, jobs = [];
+        for (var i = 0; i < n; i++) jobs.push(sub.digest('SHA-256', cat(key, new Uint8Array([i >>> 24, (i >>> 16) & 255, (i >>> 8) & 255, i & 255]))));
+        return Promise.all(jobs).then(function (blocks) {
+          var ks = new Uint8Array(n * 32); blocks.forEach(function (b, j) { ks.set(new Uint8Array(b), j * 32); });
+          var out = ct.map(function (x, j) { return x ^ ks[j]; });
+          sessionStorage.setItem(GM_KEY, new TextDecoder().decode(out));
+          return true;
+        });
+      });
+    }).catch(function () { return false; });
+  }
+  var GM_LINKS = [
+    ['하늘바라기', [['휴대폰 홈', '#/S12'], ['88년 여름 사진', '#/S12/photo/S12-PHOTO-001'], ['달력', '#/S12/cal'], ['전화', '#/S12/call/recent'], ['금방울당 바로가기', '#/S12/s6']]],
+    ['별꽃', [['휴대폰 홈', '#/S13'], ['나래 메일', '#/S13/mail/m/S13-MAIL-001'], ['달력 · 우리 집', '#/S13/cal/ours'], ['메모', '#/S13/memo'], ['녹음 · 자장가', '#/S13/rec/S13-REC-007'], ['잠긴 폴더', '#/S13/locked']]],
+    ['외골수', [['휴대폰 홈', '#/S14'], ['다음이 ♥ 방', '#/S14/doran/next_stop'], ['나란히 보기', '#/S14/pair'], ['문자', '#/S14/sms'], ['사진', '#/S14/photo']]],
+    ['가우디', [['휴대폰 홈', '#/S15'], ['휴지통', '#/S15/mail/trash'], ['보관함', '#/S15/mail/archive'], ['보낸 메일함', '#/S15/mail/sent'], ['녹음', '#/S15/rec'], ['다리 사진(08 10 25)', '#/S15/photo/S15-PHOTO-001']]],
+    ['제비', [['휴대폰 홈', '#/S2'], ['진술서 초안', '#/S2/memo/S2-MEMO-021'], ['나래 씨 문자', '#/S2/sms/nare_sms'], ['사진', '#/S2/photo']]],
+    ['이다음', [['휴대폰 홈', '#/S3'], ['보안 폴더', '#/S3/vault'], ['소진 방', '#/S3/doran/sojin_doran'], ['전화', '#/S3/call']]],
+    ['바름', [['잠금 화면', '#/barum']]],
+    ['사이트', [['남은자리', '#/S1'], ['해원일보', '#/S5'], ['금방울당 신도 사랑방', '#/S6/b/' + encodeURIComponent('신도 사랑방')], ['도원 사내망', '#/S7'], ['도원화학 DW-7', '#/S17/p/S17-PROD-001'], ['은행동 상인회', '#/S16'], ['하루글', '#/S11']]]
+  ];
+  function gmPage() {
+    var rows = gmRows();
+    if (!rows) return { html: '<div class="chk"><h1>진행자 페이지</h1><p>GM 코드를 넣으세요.</p><form class="gm-in" data-gm="1"><input name="code" type="password" autocomplete="off" placeholder="GM 코드"><button class="btn">열기</button><p class="login-err" hidden></p></form></div>', title: '진행자', skin: 'chk' };
+    var open = ['S12', 'S13', 'S14', 'S15', 'S18', 'S3F'].filter(isOpen).length;
+    var att = lateAtt('S13-MAIL-001', 4);
+    var table = '<table class="gm-t"><tr><th>무엇</th><th>번호 · 비밀번호</th><th>누가 · 어디서 아나</th></tr>' + rows.rows.map(function (r) {
+      return '<tr><td><b>' + esc(r[2]) + '</b><small>' + esc(r[1]) + '</small></td><td class="gm-pw">' + esc(r[3]) + '</td><td><small>' + esc(r[4]) + '</small></td></tr>';
+    }).join('') + '</table>';
+    var links = GM_LINKS.map(function (g) { return '<div class="gm-g"><h3>' + esc(g[0]) + '</h3>' + g[1].map(function (l) { return '<a href="' + l[1] + '">' + esc(l[0]) + '</a>'; }).join('') + '</div>'; }).join('');
+    return { html: '<div class="chk gm"><h1>진행자 페이지</h1><p>이 화면은 진행자만 봅니다. 플레이어 기기에서 열었다면 끝나고 \'GM 나가기\'를 누르세요.</p>' +
+      '<div class="gm-btns"><button class="btn" data-act="gm-all">휴대폰 모두 열기 <small>(' + open + '/6 열림)</small></button>' +
+      '<button class="btn" data-act="gm-att">별꽃 메일 첨부 4 바로 받기 <small>(' + (att && att.ready ? '받음' : att ? att.pct + '%' : '-') + ')</small></button>' +
+      '<button class="btn warn" data-act="reset-go">이 기기 기록 지우기</button><a class="btn ghost" href="#/check">사이트 점검</a><button class="btn ghost" data-act="gm-out">GM 나가기</button></div>' +
+      '<h2>바로가기</h2><div class="gm-links">' + links + '</div><h2>번호표</h2>' + table + '</div>', title: '진행자', skin: 'chk' };
+  }
+
   // ── 진행자 점검 (#/check): QR로 여는 화면이 모두 열리는지, 사진이 모두 뜨는지. 비밀번호는 두지 않는다 ─────
   var CHECK = [['S1 남은자리', 'S1'], ['S2 제비의 휴대폰', 'S2'], ['바름의 휴대폰', 'barum'], ['S3 이다음의 휴대폰', 'S3'], ['하늘바라기의 휴대폰', 'haneul'], ['별꽃의 휴대폰', 'byeolkkot'],
     ['외골수의 휴대폰', 'oegolsu'], ['가우디의 휴대폰', 'gaudi'], ['S4 한컷', 'S4'], ['S5 해원일보', 'S5'], ['S6 금방울당', 'S6'], ['S7 도원화학 사내망', 'S7'], ['S8 천명그룹', 'S8'],
@@ -1407,6 +1461,7 @@
     else if (site === 'S6' && parts[1] === 'buy') out = s6Buy();
     else if (site === 'find') out = findPage(q);
     else if (site === 'check') out = checkPage();
+    else if (site === 'gm') out = gmPage();
     else if (site === 'reset') out = resetPage();
     else if (SK[site]) {
       var sk = SK[site], what = parts[1];
@@ -1461,6 +1516,12 @@
       var before = location.hash;
       location.hash = f.dataset.next || '#/' + site + '/me';
       if (location.hash === before) route();
+      return;
+    }
+    if (f.dataset.gm) {
+      e.preventDefault();
+      var gerr = f.querySelector('.login-err'), gbtn = f.querySelector('.btn'); gbtn.disabled = true;
+      gmOpen(f.code.value.trim()).then(function (ok) { gbtn.disabled = false; if (ok) route(); else { gerr.hidden = false; gerr.textContent = 'GM 코드가 맞지 않습니다.'; } });
       return;
     }
     if (f.dataset.s11go) {
@@ -1521,6 +1582,11 @@
     } else if (act === 'share-app') { e.preventDefault(); closeSheet(); toast('이 기기에서는 앱을 열 수 없습니다.');
     } else if (act === 'share-close') { e.preventDefault(); closeSheet();
     } else if (act === 'play') { e.preventDefault(); toast('파일을 재생할 수 없습니다. (손상된 파일)');
+    } else if (act === 'gm-all') {
+      e.preventDefault(); ['S12', 'S13', 'S14', 'S15', 'S18', 'S3F'].forEach(function (d) { st.open[d] = true; }); save(); toast('휴대폰과 보안 폴더를 모두 열었습니다.'); route();
+    } else if (act === 'gm-att') {
+      e.preventDefault(); st.first = st.first || {}; st.first.S13 = Date.now() - 16 * 60 * 1000; save(); toast('첨부 4를 받았습니다.'); route();
+    } else if (act === 'gm-out') { e.preventDefault(); try { sessionStorage.removeItem(GM_KEY); } catch (x) { } route();
     } else if (act === 'toast') { e.preventDefault(); toast(a.dataset.msg || '');
     } else if (act === 'fav') {
       e.preventDefault();

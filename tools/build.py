@@ -29,6 +29,22 @@ def rows(name):
     return out
 
 
+def gm_box(obj):
+    """진행자 번호표 암호화: PBKDF2-SHA256(GM 코드) → SHA-256 카운터 키스트림 XOR. app.js의 gmOpen()이 푼다."""
+    import hashlib, secrets
+    path = os.path.join(DATA, "extra", "gm_code.txt")
+    code = open(path, encoding="utf-8").read().strip() if os.path.exists(path) else ""
+    if not code:
+        return None
+    salt = secrets.token_bytes(16)
+    key = hashlib.pbkdf2_hmac("sha256", code.encode(), salt, 120000, 32)
+    plain = json.dumps(obj, ensure_ascii=False).encode()
+    ks = b"".join(hashlib.sha256(key + i.to_bytes(4, "big")).digest() for i in range(len(plain) // 32 + 1))
+    ct = bytes(a ^ b for a, b in zip(plain, ks))
+    return {"salt": base64.b64encode(salt).decode(), "it": 120000, "ct": base64.b64encode(ct).decode(),
+            "chk": hashlib.sha256(key + b"chk").hexdigest()}
+
+
 def fix_date(v):
     """시트가 날짜를 숫자(엑셀 일련값)로 내보낸 행과 '2025-04-20 1:10'처럼 한 자리 시를 바로잡는다."""
     if re.fullmatch(r"\d{5}(\.\d+)?", v):
@@ -218,10 +234,27 @@ def build():
         for site, acct in re.findall(r"\((S\d+),\s*([\w-]+) 자동 로그인\)", r["주요 화면"] + " " + r["여는 조건"]):
             autologin.setdefault(r["사이트ID"], []).append([site, acct])
 
+    # 진행자 페이지(#/gm)의 번호표: GM 코드로만 풀리게 암호화한다(평문 번호는 배포 파일에 두지 않는다)
+    gm_rows = []
+    for r in rows("logins"):
+        acct = r["계정"]
+        m = re.match(r"^(S1[2-58]) PIN (\d+)$", acct)
+        if m:
+            gm_rows.append(["휴대폰", r["누가 열 수 있나"], m.group(1), m.group(2), r["비밀번호를 아는 경로"]])
+        elif acct.startswith("S3 보안 폴더"):
+            w = re.search(r"입력값\s*(\S+)", r["비밀번호를 아는 경로"])
+            gm_rows.append(["휴대폰", "외골수 (내놓으면 모두)", "S3 보안 폴더", w.group(1) if w else "", "수첩 마지막 장 '봄. 바다.'"])
+        else:
+            m = re.match(r"^([\w-]+)\s*/\s*(\S+)$", acct)
+            if m:
+                gm_rows.append(["계정", r["누가 열 수 있나"], f'{r["사이트"]} {m.group(1)}', m.group(2).replace("|", " 또는 "), r["비밀번호를 아는 경로"][:80]])
+    gm_rows.sort(key=lambda r: r[0] != "휴대폰")
+    gm = gm_box({"rows": gm_rows})
+
     bundle = {
         "now": NOW, "sites": sites, "boards": boards, "users": users, "posts": posts,
         "comments": comments, "messages": messages, "ads": ads,
-        "auth": {"salt": SALT, "accounts": accounts, "devices": devices, "auto": autologin},
+        "auth": {"salt": SALT, "accounts": accounts, "devices": devices, "auto": autologin}, "gm": gm,
     }
     raw = json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
