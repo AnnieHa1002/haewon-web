@@ -784,10 +784,24 @@ body.b-S11 { background: #ece6da; }
   background: radial-gradient(circle at 100% 100%, rgba(25, 12, 4, .96) 0 var(--b0), rgba(95, 45, 10, .8) calc(var(--b0) + 4%), rgba(160, 95, 25, .4) calc(var(--b0) + 9%), transparent calc(var(--b0) + 15%)); }
 .home.w-bujeok.burn-1 { --b0: 6%; } .home.w-bujeok.burn-2 { --b0: 15%; } .home.w-bujeok.burn-3 { --b0: 26%; }
 .home.w-bujeok.burn-1::before, .home.w-bujeok.burn-2::before, .home.w-bujeok.burn-3::before { opacity: 1; }
-.home.w-bujeok { background: radial-gradient(circle at 50% 46%, rgba(180, 20, 20, .0) 0 30%, transparent 31%), repeating-linear-gradient(90deg, transparent 0 46%, rgba(170, 20, 20, .55) 46% 47%, transparent 47% 53%, rgba(170, 20, 20, .4) 53% 54%, transparent 54%), linear-gradient(175deg, #f1cf55, #e0b237); }
+/* 캐릭터 배경 사진은 잠금 화면 중앙에서 밝게, 홈에서는 아이콘 뒤를 어둡게. */
+.home.w-bujeok { --wall-photo: url(../img/S12-WALL.webp); background-color: #6c461c; }
+.home.w-couple { --wall-photo: url(../img/S14-WALL.webp); background-color: #302d34; }
+.home.w-bridge { --wall-photo: url(../img/S15-WALL.webp); background-color: #0c1629; }
+.home:is(.w-bujeok, .w-couple, .w-bridge) {
+  background-image: linear-gradient(180deg, #0008, #0007 54%, #0009), var(--wall-photo);
+  background-position: center;
+  background-size: cover;
+}
+.home.p-lock:is(.w-bujeok, .w-couple, .w-bridge) {
+  background-image: linear-gradient(180deg, #0009, transparent 39%, transparent 62%, #000b), var(--wall-photo);
+}
+.home:is(.w-bujeok, .w-couple, .w-bridge) .dock { background: #18181c9c; }
+.home:is(.w-bujeok, .w-couple, .w-bridge) .wg { background: #19191c80; }
+.home:is(.w-bujeok, .w-couple, .w-bridge) :is(.home-grid, .dock, .pl-clock, .pl-date) { text-shadow: 0 1px 4px #000, 0 0 6px #0008; }
+.wall-credit { align-self: center; margin-top: auto; color: #fff; background: #111b; padding: 2px 9px; border-radius: 12px; font-size: 11px; }
+.p-lock .wall-credit { margin-top: 0; }
 .home.w-navy { background: #1b2540; }
-.home.w-couple { background: linear-gradient(165deg, #f6b6a5, #d595b4 50%, #7b6fae); }
-.home.w-bridge { background: repeating-linear-gradient(104deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 10px), radial-gradient(ellipse at 50% 72%, rgba(255, 196, 120, .35), transparent 45%), linear-gradient(180deg, #0c1629, #1c2a46 60%, #2e3446); }
 .home.w-gosu { background: linear-gradient(160deg, #cdb08a, #8a6b4b 70%, #5d4630); }
 .home.w-sea { background: linear-gradient(rgba(0, 0, 0, .2), rgba(0, 0, 0, .05) 40%, rgba(0, 0, 0, .4)), url(../img/S2-WALL.jpg) center / cover; }
 .home.w-lego { background: #f2c418; color: #3b2b00; }
@@ -887,7 +901,7 @@ body.in-web #app { padding-top: 49px; }
 .m-drawer nav small { color: #888; margin-left: 4px; }
 .s6-buy { padding: 4px 16px 14px; border-bottom: 1px solid #eee; }
 .dv:not(.in) .sbar { position: absolute; top: 0; left: 0; right: 0; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
-.dv.p-S12:not(.in) .sbar, .dv.p-S18 .sbar { color: #3b2b00; text-shadow: none; }
+.dv.p-S18 .sbar { color: #3b2b00; text-shadow: none; }
 .dv .wall-tbd { top: 30px; bottom: auto; }
 .dv .home .case { margin-bottom: 0; }
 .dv .d-threads em { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
@@ -1106,8 +1120,7 @@ body.in-web #app { padding-top: 49px; }
 .chat-mark { text-align: center; margin: 12px 0; font-size: 11.5px; color: #fff; background: rgba(60, 80, 100, .35); border-radius: 12px; padding: 3px 0; }
 .chat.kakao .chat-day { display: table; margin: 14px auto 8px; padding: 3px 12px; border-radius: 12px; background: rgba(0, 0, 0, .14); color: #fff; }
 .chat.kakao .chat-day::before, .chat.kakao .chat-day::after { content: none; }
-.d-av.couple { background: linear-gradient(150deg, #f6b6a5, #d595b4 55%, #7b6fae); }
-.d-av.couple::after { content: "♥"; color: #fff; font-size: 17px; }
+.d-av.couple { background: #302d34 url(../img/S14-WALL.webp) center 51% / cover; }
 /* S19 뷰튜브 */
 .skin-S19, .skin-S19 body { background: #0f0f0f; }
 .vt-h { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #0f0f0f; color: #fff; position: sticky; top: 0; z-index: 5; }

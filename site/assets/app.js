@@ -955,16 +955,16 @@
       board: { memo: '메모', photo: '사진첩' } },
     S3: { title: '이다음의 휴대폰', me: 'next_stop', wall: 'w-sea', bat: 100, crack: 1,
       apps: ['doran', 'memo', 'rec', 'photo', 'vault', 'call', 'web'], fav: ['S1'], board: { memo: '메모', photo: '수첩 사진', rec: '녹음 목록', call: '통화 기록' } },
-    S12: { title: '하늘바라기의 휴대폰', lock: 4, wall: 'w-bujeok', tbd: '배경: 노란 부적 사진(붉은 글씨, 금방울당 도장)', bat: 82, size: 'big', widget: 'clock',
+    S12: { title: '하늘바라기의 휴대폰', lock: 4, wall: 'w-bujeok', bat: 82, size: 'big', widget: 'clock',
       apps: ['call', 'doran', 'web', 'photo', 'cal', 'memo', 's6'], fav: ['S6', 'S5'], badge: { s6: 1 }, speed: '방 선생님',
       board: { photo: '사진첩', cal: '달력', memo: '메모', call: '통화 기록' } },
     S13: { title: '별꽃의 휴대폰', lock: 4, wall: 'w-navy', bat: 34, widget: 'memo', widgetMemo: 'S13-MEMO-009',
       apps: ['memo', 'work', 'call', 'doran', 'web', 'photo', 'rec', 'set', 'locked'], folders: { work: ['업무', ['mail', 'cal']] }, fav: ['S1', 'S5'],
       board: { memo: '메모장', photo: '사진첩', cal: '달력', call: '통화 기록' } },
-    S14: { title: '외골수의 휴대폰', lock: 4, wall: 'w-couple', tbd: '배경: 다음이와 둘이 찍은 사진(퇴근길 공장 앞, 트럭 조수석 셀카)', bat: 12, widget: 'dday', me: '한소진',
+    S14: { title: '외골수의 휴대폰', lock: 4, wall: 'w-couple', bat: 12, widget: 'dday', me: '한소진',
       apps: ['doran', 'sms', 'memo', 'call', 'web', 'photo', 'alarm'], fav: ['S7', 'S1'], alarms: [['06:00', '다음이 모닝콜', 1]],
       board: { memo: '메모', photo: '사진첩' } },
-    S15: { title: '가우디의 휴대폰', lock: 4, wall: 'w-bridge', tbd: '배경: 비 오는 밤의 해원대교 사진 · 찍은 사람: 바름', bat: 91, size: 'small', me: 'seo_jeongui',
+    S15: { title: '가우디의 휴대폰', lock: 4, wall: 'w-bridge', wallCredit: '찍은 사람: 바름', bat: 91, size: 'small', me: 'seo_jeongui',
       apps: ['mail', 'er', 'doran', 'sms', 'call', 'rec', 'web', 'photo', 'calc'], fav: ['S1', 'S5'], board: { photo: '사진첩' } },
     S18: { title: '바름의 휴대폰', lock: 8, wall: 'w-lego', me: 'bareum_bridge',
       apps: ['memo', 'photo'], board: { memo: '메모', photo: '사진첩' } }
@@ -1010,6 +1010,7 @@
       wallpaperCaption(d) + '</div>';
   }
   function wallpaperCaption(dev) {
+    if (dev.wallCredit) return '<span class="wall-credit">' + esc(dev.wallCredit) + '</span>';
     return dev.tbd ? '<span class="wall-tbd">' + esc(dev.tbd) + '</span>' : '';
   }
   function appIcon(dev, a) {
@@ -2094,7 +2095,8 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !/chk=/.test(location.search)) {
     navigator.serviceWorker.register('sw.js').then(function () {
       // 사진은 화면이 한가할 때 한 장씩 미리 받아 둔다
-      var list = Object.keys(PHOTO).map(function (k) { return PHOTO[k]; }).concat(['img/S2-WALL.jpg']);
+      var list = ['img/S2-WALL.jpg', 'img/S12-WALL.webp', 'img/S14-WALL.webp', 'img/S15-WALL.webp']
+        .concat(Object.keys(PHOTO).map(function (k) { return PHOTO[k]; }));
       var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 400); };
       (function warm() { var u = list.shift(); if (!u) return; fetch(u).catch(function () {}).then(function () { idle(warm); }); })();
     }).catch(function () {});

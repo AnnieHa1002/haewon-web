@@ -4,6 +4,10 @@
 
 `img/S2-PHOTO-001~016.jpg`, `S12-PHOTO-001·002`, `S17-NEWS-001`, `S2-DORAN-014`, `S3-MEMO-015`, `S6-ROOM-002`, `S11-DAY-001`, `S6-SHOP-001·003~016·018·020`(상품 사진에 배경을 합성), `S5-SOC-006`, `S1-NOTICE-010`(다정한 이별 포스터), `S5-OPN-021`(차위로 인터뷰 사진, S1-FREE-034에도 씀), `S3-NOTE-001~011`, `S4-FEED-003~016`, `img/brand/*` (로고), `img/avatar/*` (프로필), `img/icon/*` (휴대폰 아이콘)은 직접 만든 에셋이다.
 
+## 생성 이미지
+
+`S12-WALL.webp` (하늘바라기 부적), `S14-WALL.webp` (외골수 휴대폰 배경과 도란 프로필), `S15-WALL.webp` (가우디 해원대교 배경)은 그림 의뢰서를 바탕으로 생성한 이미지다.
+
 ## Unsplash
 
 Unsplash 라이선스(https://unsplash.com/license)로 받은 사진. 상업적 이용 가능, 출처 표기 의무 없음.
