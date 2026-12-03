@@ -1416,7 +1416,10 @@
     var a = D.messages.find(function (m) { return m.id === mailId + '-A' + n; });
     if (!a) return null;
     var t0 = st.first && st.first[mailId.slice(0, 3)], left = t0 ? LATE_ATT_MS - (Date.now() - t0) : LATE_ATT_MS;
-    return { ready: left <= 0, pct: Math.max(1, Math.min(99, Math.round(100 - left / LATE_ATT_MS * 100))), x: a.x.replace(/^\([^)]*\)\s*/, '') };
+    return { ready: left <= 0, left: left, pct: Math.max(1, Math.min(99, Math.round(100 - left / LATE_ATT_MS * 100))), x: a.x.replace(/^\([^)]*\)\s*/, '') };
+  }
+  function remainingDownload(left) {
+    return left < 60000 ? '1분 이내에 열립니다' : '약 ' + Math.ceil(left / 60000) + '분 뒤 열립니다';
   }
   function mailBody(x, mailId) {
     var att = [], paras = [];
@@ -1427,7 +1430,7 @@
       if (late && late.ready) t = late.x;
       var k = t.indexOf(':'), head = k > 0 ? t.slice(0, k) : t.replace(/\s*\(.*$/, ''), rest = k > 0 ? t.slice(k + 1).trim() : '';
       var ic = /사진/.test(head) ? '🖼' : /메모/.test(head) ? '✍' : '📄';
-      if (late && !late.ready) return '<div class="m-file dl" data-late="' + mailId + '"><i>⏳</i><div><b>' + esc(head) + '</b><p>용량이 커서 내려받는 중… <span class="m-pct">' + late.pct + '%</span></p><div class="m-prog"><span style="width:' + late.pct + '%"></span></div></div></div>';
+      if (late && !late.ready) return '<div class="m-file dl" data-late="' + esc(mailId) + '" data-late-index="' + m[1] + '"><i>⏳</i><div><b>' + esc(head) + '</b><p>용량이 커서 내려받는 중… <span class="m-pct">' + late.pct + '%</span></p><p class="m-eta">' + remainingDownload(late.left) + '</p><div class="m-prog"><span style="width:' + late.pct + '%"></span></div></div></div>';
       return '<div class="m-file"><i>' + ic + '</i><div><b>' + esc(head) + '</b><p>' + esc(rest).replace(/\n/g, '<br>') + '</p></div></div>';
     }).join('') + '</div>' : '';
     return body + cards;
@@ -1498,7 +1501,9 @@
   // 휴대폰에서 연 사이트 위에 붙는 브라우저 막대: 홈 · 주소 · ☆ · 새 탭
   function webBar(dev, site) {
     var on = favOf(dev).indexOf(site) >= 0, url = SITE_URL[site] || site;
-    return '<div class="wb"><a class="wb-home" href="' + href(dev) + '" aria-label="휴대폰 홈">⌂</a><a class="wb-url" href="' + href(dev, 'web') + '">🔒 ' + esc(url) + '</a>' +
+    var owner = dev === 'S2' ? '제비의 휴대폰' : DEVS[dev].title;
+    return '<div class="wb"><a class="wb-home" href="' + href(dev) + '" aria-label="휴대폰 홈">⌂</a><a class="wb-url" href="' + href(dev, 'web') + '">' +
+      '<span class="wb-owner">' + esc(owner) + (PUBLIC_WEB[dev] ? ' · 공용' : '') + '</span><span class="wb-address">🔒 ' + esc(url) + '</span></a>' +
       (TILE[site] ? '<button class="wb-star' + (on ? ' on' : '') + '" data-act="fav" data-dev="' + dev + '" data-site="' + site + '" aria-label="즐겨찾기">' + (on ? '★' : '☆') + '</button>' : '<span></span>') +
       '<a class="wb-tab" href="' + href(dev, 'web') + '" aria-label="새 탭">⧉</a></div>';
   }
@@ -1897,12 +1902,17 @@
     window.scrollTo(0, y === undefined && app.querySelector('.chat') ? document.documentElement.scrollHeight : (y || 0));
     var cj = app.querySelector('.cal-jump .on'); if (cj) cj.parentNode.scrollLeft = cj.offsetLeft - cj.parentNode.offsetWidth / 2 + cj.offsetWidth / 2;
     clearInterval(route.dl);
-    if (app.querySelector('[data-late]')) route.dl = setInterval(function () {
-      var el = document.querySelector('[data-late]'); if (!el) return clearInterval(route.dl);
-      var l = lateAtt(el.dataset.late, 4) || { ready: true };
-      if (l.ready) { clearInterval(route.dl); var y = window.scrollY; route(); window.scrollTo(0, y); }
-      else { el.querySelector('.m-pct').textContent = l.pct + '%'; el.querySelector('.m-prog span').style.width = l.pct + '%'; }
-    }, 5000);
+    var downloads = app.querySelectorAll('[data-late]');
+    if (downloads.length) route.dl = setInterval(function () {
+      for (var i = 0; i < downloads.length; i++) {
+        var el = downloads[i], l = lateAtt(el.dataset.late, el.dataset.lateIndex);
+        if (!l) continue;
+        if (l.ready) { route(); return; }
+        el.querySelector('.m-pct').textContent = l.pct + '%';
+        el.querySelector('.m-eta').textContent = remainingDownload(l.left);
+        el.querySelector('.m-prog span').style.width = l.pct + '%';
+      }
+    }, 1000);
   }
   function searchPage(site, q) {
     var hits = searchHits(site, q.q || '');

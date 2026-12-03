@@ -56,10 +56,10 @@ await jump(8, 0.2); await page.goto(stage); await page.click('#resume'); await p
 await page.screenshot({ path: `${out}/stage-probe.png` });
 await jump(10, 2.5); await page.goto(stage); await page.click('#resume'); await page.waitForTimeout(800);
 await page.screenshot({ path: `${out}/stage-final.png` });
-// 투표: 두 번 누르면 하나, 둘, 셋 → 카드와 지목을 동시에
+// 투표: 시작 버튼으로 하나, 둘, 셋을 셀 때 동시에 지목
 await jump(11, 0.2); await page.goto(stage); await page.click('#resume'); await page.waitForTimeout(800);
 await page.screenshot({ path: `${out}/stage-4.png` });
-await page.mouse.dblclick(200, 200); await page.waitForTimeout(4500);
+await page.getByRole('button', { name: '하나, 둘, 셋 시작' }).click(); await page.waitForTimeout(4500);
 await page.screenshot({ path: `${out}/stage-vote.png` });
 await page.waitForTimeout(500);
 await page.keyboard.press('Escape'); await page.waitForTimeout(200);

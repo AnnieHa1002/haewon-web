@@ -708,6 +708,7 @@ body.b-S11 { background: #ece6da; }
 .b-failnote { font-size: 11px; color: #e0453a; text-align: right; margin-top: 3px; }
 .m-file.dl { background: #f7f8fa; }
 .m-file.dl b { color: #555; }
+.m-file .m-eta { color: #435a79; font-weight: 700; }
 .m-prog { height: 4px; border-radius: 2px; background: #e3e7ee; margin-top: 6px; overflow: hidden; }
 .m-prog span { display: block; height: 100%; background: #3d7be0; transition: width .6s; }
 
@@ -797,10 +798,13 @@ body.b-S11 { background: #ece6da; }
 .plan-tbd { margin: 40px 18px; text-align: center; color: #666; line-height: 1.7; }
 .plan-tbd.light { color: #3b2b00; background: rgba(255, 255, 255, .5); border-radius: 18px; padding: 18px; }
 /* 인터넷 */
-body.in-web #app { padding-top: 46px; }
-.wb { position: fixed; top: 0; left: 0; right: 0; z-index: 60; display: grid; grid-template-columns: 40px 1fr 36px 40px; align-items: center; gap: 4px; padding: 6px 8px; background: #f1f2f4; border-bottom: 1px solid #dcdfe4; }
+body.in-web #app { padding-top: 49px; }
+.wb { position: fixed; top: 0; left: 0; right: 0; z-index: 60; display: grid; grid-template-columns: 40px minmax(0, 1fr) 36px 40px; align-items: center; gap: 4px; padding: 6px 8px; background: #f1f2f4; border-bottom: 1px solid #dcdfe4; }
 .wb a, .wb button { font-size: 20px; color: #444; text-align: center; background: none; border: 0; }
-.wb .wb-url { font-size: 13px; background: #fff; border-radius: 18px; padding: 7px 12px; text-align: left; color: #333; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wb .wb-url { display: block; padding: 3px 10px; border-radius: 12px; background: #fff; color: #30333a; text-align: left; }
+.wb-owner, .wb-address { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 15px; }
+.wb-owner { font-size: 12px; font-weight: 700; }
+.wb-address { font-size: 11px; color: #565c67; }
 .wb .wb-star.on { color: #f5a623; }
 .web { padding: 14px 16px 60px; }
 .web .addr { margin: 0 0 8px; }

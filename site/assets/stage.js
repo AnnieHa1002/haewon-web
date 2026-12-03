@@ -4,7 +4,7 @@
 
   // ── 진행표 (원고 「구성품」 탭 진행표·진행 카드 A~F · 약 3시간 20분) ──
   // smoke: 연기 진하기 0~1. snd: rain 빗소리, thunder 천둥 잦기, drone 울림 크기, root 울림 음높이(Hz)
-  // card: 이 구간을 여는 진행 카드. hold: 안내를 누를 때까지 띄워 둔다. arm: 화면을 두 번 누르면 하나, 둘, 셋.
+  // card: 이 구간을 여는 진행 카드. hold: 안내를 누를 때까지 띄워 둔다. arm: 투표 안내에서 하나, 둘, 셋을 시작할 수 있다.
   // turns: 이 구간을 n분씩 나눠 차례를 센다. pulse: 심장 박동
   var PHASES = [
     { bgm: 'open', act: '준비', what: '설정지를 고르고 인물 카드를 세웁니다', min: 5, smoke: 1,
@@ -35,16 +35,16 @@
       snd: { rain: .4, thunder: .15, drone: .22, root: 46.25 },
       notice: ['진행 카드 D · 가우디', '“신고했습니다. 경찰 도착까지 30분입니다. 눈으로 먼저.”', '「지금, 여기」를 읽고 소지품 카드 3장을 꺼내세요.\n3장 가운데 한 장을 골라 원탁에 내놓으세요. 남은 두 장은 내 앞에 엎어 두세요.\nD 아래의 ‘제비의 휴대폰’을 원탁에 공개하세요. 천 가방도 다시 살펴볼 수 있습니다.\n막히면 확인할 질문 하나를 고르세요.\n25분이 되면 주머니를 확인합니다.'],
       warn: ['1분 남았습니다', '곧 주머니를 확인합니다', '내 앞에 엎어 둔 두 장을 그대로 두세요.'],
-      gate: ['주머니 확인', '왼쪽 사람이 뽑습니다', '왼쪽 사람이 내 앞에 엎어 둔 두 장 가운데 한 장을 보지 않고 뽑아 원탁에 뒤집어 놓으세요.\n마지막 한 장은 공개해도, 숨겨도 됩니다.\n각자 토론에 쓸 기록 하나를 고르고, 다 되면 화면을 눌러 E를 여세요.'] },
+      gate: ['주머니 확인', '왼쪽 사람이 뽑습니다', '왼쪽 사람이 내 앞에 엎어 둔 두 장 가운데 한 장을 보지 않고 뽑아 원탁에 뒤집어 놓으세요.\n마지막 한 장은 공개해도, 숨겨도 됩니다.\n각자 토론에 쓸 기록 하나를 고르고, 다 되면 ‘마지막 토론 시작’을 누르세요.'] },
     { bgm: 'deep', act: '마지막 토론', what: '한 사람씩 1분, 그다음 묻고 답하기', min: 17, smoke: .2, card: 'E',
       snd: { rain: .5, thunder: .25, drone: .26, root: 46.25 },
       notice: ['진행 카드 E · 외골수', '“경찰 오기 전에 끝내요. 누가 했는지.”', '한 사람씩 1분 동안 의심하는 사람과 근거 기록 하나를 말하세요.\n남은 시간에 한 사람에게 한 가지씩 물으세요. 이미 답한 질문은 건너뛰세요.\n15분이 되면 설정지 마지막 장을 읽고 A·B를 정한 뒤 F를 여세요.'] },
     { bgm: 'final', act: '최종 추리', what: '한 사람씩 1분', min: 4, smoke: .14, card: 'F', turns: 1,
       snd: { rain: .3, thunder: .1, drone: .26, root: 46.25 },
       notice: ['진행 카드 F · 하늘바라기', '“하늘이 다 보고 계세요.\n이제 마음 가는 대로 해요.”', '한 사람씩 1분간 최종 추리를 말하세요. 1분마다 방울이 울립니다.'] },
-    { bgm: 'final', act: '투표', what: '하나, 둘, 셋', sub: '화면을 두 번 누르면 하나, 둘, 셋', min: 1, smoke: .1, pulse: true, arm: 'vote', hold: true,
+    { bgm: 'final', act: '투표', what: '하나, 둘, 셋', min: 1, smoke: .1, pulse: true, arm: 'vote', hold: true,
       snd: { rain: .25, thunder: .05, drone: .3, root: 46.25 },
-      notice: ['투표', '하나, 둘, 셋에 동시에', '용의자는 손가락으로 가리킵니다. 자기 자신은 가리킬 수 없습니다.\n제비 스스로 한 일이라고 생각하면 하늘을 가리킵니다. 기권은 주먹을 쥡니다.\n준비되면 화면을 두 번 누르세요.'] },
+      notice: ['투표', '하나, 둘, 셋에 동시에', '용의자는 손가락으로 가리킵니다. 자기 자신은 가리킬 수 없습니다.\n제비 스스로 한 일이라고 생각하면 하늘을 가리킵니다. 기권은 주먹을 쥡니다.\n준비되면 ‘하나, 둘, 셋 시작’을 누르세요.'] },
     { bgm: 'end', act: '엔딩북', what: '엔딩북을 읽습니다', min: 35, smoke: 0,
       snd: { rain: .16, thunder: 0, drone: .18, root: 65.4, major: true },
       notice: ['엔딩북', '결과가 나면 엔딩북을 여세요', '재투표도 동률이거나 모두 기권했다면 ‘그 밖의 경우’를 읽으세요.'] }
@@ -228,39 +228,60 @@
     } catch (e) { }
   }
   var noticeT;
-  function notice(k, t, s, ms) {
+  function notice(k, t, s, ms, action) {
     if (S.started) speak((t || '') + '. ' + (s || ''));
     var n = $('notice');
     n.querySelector('.n-k').textContent = k || ''; n.querySelector('.n-t').textContent = t || ''; n.querySelector('.n-s').textContent = s || '';
-    n.hidden = false; clearTimeout(noticeT);
+    var b = $('notice-action');
+    b.hidden = !action; b.textContent = action || '';
+    n.hidden = false; n.scrollTop = 0; clearTimeout(noticeT);
     if (ms !== 0) noticeT = setTimeout(function () { n.hidden = true; }, ms || NOTICE_MS);
   }
   function hideNotice() { $('notice').hidden = true; clearTimeout(noticeT); }
 
-  // 하나, 둘, 셋 — 카드 움직이기와 지목을 동시에 (진행 카드 E)
-  var AFTER = {
-    vote: '손가락을 그대로 두세요.\n\n가장 많은 손가락이 모인 곳이 둘 이상이면\n네 사람 모두 그 가운데서만 한 번 더 지목합니다(하늘도 후보).\n화면을 다시 두 번 누르세요.\n그래도 같거나 모두 기권했다면\n엔딩북의 ‘그 밖의 경우’를 읽습니다.'
-  };
+  var countTimer;
+  function clearCountdown() {
+    clearTimeout(countTimer); countTimer = null; $('count').hidden = true;
+  }
   function countdown(kind) {
-    hideNotice(); if (kind !== 'vote') S.armed = null; save(); // 투표는 동표 재투표를 위해 다시 셀 수 있게 둔다
+    if (countTimer || S.gated || S.done) return;
+    hideNotice();
     var c = $('count'), steps = ['하나', '둘', '셋'], k = 0;
-    c.className = ''; c.hidden = false;
+    c.hidden = false;
     (function step() {
-      if (k < steps.length) { c.textContent = steps[k]; speak(steps[k]); bell(k < 2 ? 520 : 780, k < 2 ? .3 : .45); k++; setTimeout(step, 1300); return; }
-      if (!AFTER[kind]) { setTimeout(function () { c.hidden = true; }, 1500); return; }
-      c.className = 'small'; c.textContent = AFTER[kind];
-      setTimeout(function () { c.hidden = true; }, 15000);
+      if (k < steps.length) {
+        c.textContent = steps[k]; speak(steps[k]); bell(k < 2 ? 520 : 780, k < 2 ? .3 : .45);
+        k++; countTimer = setTimeout(step, 1300); return;
+      }
+      clearCountdown();
+      if (kind === 'vote') notice('투표', '손가락을 그대로 두세요',
+        '가장 많은 손가락이 모인 곳이 둘 이상이면 그 가운데서만 다시 지목합니다(하늘도 후보).\n그래도 같거나 모두 기권했다면 엔딩북의 ‘그 밖의 경우’를 읽습니다.',
+        0, '재투표 시작');
     })();
   }
 
+  function showGate(p) {
+    notice(p.gate[0], p.gate[1], p.gate[2], 0, '마지막 토론 시작');
+  }
+  function showPhaseNotice(p) {
+    notice(p.notice[0], p.notice[1], p.notice[2], p.hold ? 0 : NOTICE_MS, p.arm === 'vote' ? '하나, 둘, 셋 시작' : '');
+  }
+  $('notice-action').addEventListener('click', function () {
+    if (S.done) return;
+    if (S.gated) enter(S.i + 1);
+    else if (S.armed === 'vote') countdown(S.armed);
+  });
+
   function enter(i, quiet) {
     var p = PHASES[i];
+    clearCountdown(); hideNotice();
     S.i = i; S.t0 = now(); S.pausedAt = null; S.armed = p.arm || null; S.turn = 0; S.done = false; S.extra = 0; S.gated = false; S.warned = false; save();
     applySound(p);
-    if (!quiet) { bell(p.card ? 587 : 660); notice(p.notice[0], p.notice[1], p.notice[2], p.hold ? 0 : NOTICE_MS); }
+    if (!quiet) { bell(p.card ? 587 : 660); showPhaseNotice(p); }
     renderList();
   }
   function finish() {
+    clearCountdown();
     S.done = true; S.pausedAt = now(); save();
     if (A) { A.thunderRate = 0; A.pulse = false; A.drone.gain.setTargetAtTime(0, A.ctx.currentTime, 6); A.rain.gain.setTargetAtTime(.08, A.ctx.currentTime, 8); }
     bell(440, .3);
@@ -272,13 +293,13 @@
     var p = phase(), rem = remaining();
     if (!S.done && !S.pausedAt && rem <= 0) {
       // 진행 카드 D ⑤⑥: 시간이 다 되면 '주머니 확인'에서 멈추고, 누르면 다음 카드
-      if (p.gate && !S.gated) { S.gated = true; S.pausedAt = now(); save(); bell(587, .4); notice(p.gate[0], p.gate[1], p.gate[2], 0); return; }
+      if (p.gate && !S.gated) { S.gated = true; S.pausedAt = now(); save(); bell(587, .4); showGate(p); return; }
       if (S.i < PHASES.length - 1) enter(S.i + 1); else finish();
       return;
     }
     if (p.warn && !S.warned && !S.pausedAt && rem <= 60 && rem > 0) { S.warned = true; save(); bell(700, .2); notice(p.warn[0], p.warn[1], p.warn[2]); }
     // 규칙서: "잠시 쉬어요"라고 하면 모두 잠시 멈춘다
-    var sub = S.gated ? '주머니 확인 · 다 되면 화면을 누르세요' : S.pausedAt && !S.done ? '잠시 쉬어요. 모두 잠시 멈춥니다.' : p.sub || '';
+    var sub = S.gated ? '주머니 확인' : S.pausedAt && !S.done ? '잠시 쉬어요. 모두 잠시 멈춥니다.' : p.sub || '';
     // 한 사람씩 n분: 차례가 바뀌면 방울
     if (p.turns && !S.done) {
       var turn = Math.min(Math.floor(elapsed() / 60 / p.turns), Math.round(dur() / 60 / p.turns) - 1);
@@ -436,25 +457,21 @@
   var tipText = '', tipUntil = 0;
   function toast(t) { tipText = t; tipUntil = now() + 1500; tick(); }
 
-  // 길게 누르면 메뉴, 두 번 누르면(지목·카드 시간) 하나 둘 셋
-  var pressT, lastTap = 0;
+  // 길게 누르면 메뉴
+  var pressT;
   document.addEventListener('pointerdown', function (e) {
-    if (!S.started || e.target.closest('#panel') || e.target.closest('#bar')) return;
+    if (!S.started || e.target.closest('#panel, #bar, button')) return;
     pressT = setTimeout(openPanel, 650);
   });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { document.addEventListener(ev, function () { clearTimeout(pressT); }); });
   document.addEventListener('click', function (e) {
-    if (!S.started || e.target.closest('#panel') || e.target.closest('#start') || e.target.closest('#bar')) return;
+    if (!S.started || e.target.closest('#panel') || e.target.closest('#start') || e.target.closest('#bar, #notice-action')) return;
     wakeBar();
-    var t = now();
-    if (S.armed && t - lastTap < 400) { countdown(S.armed); lastTap = 0; return; }
-    lastTap = t;
-    if (S.gated && !S.done) { hideNotice(); if (S.i < PHASES.length - 1) enter(S.i + 1); else finish(); return; }
-    if (!$('notice').hidden && !S.done && !S.armed) hideNotice();
+    if (!$('notice').hidden && !S.done && !S.gated && !S.armed) hideNotice();
   });
   document.addEventListener('keydown', function (e) {
     if (!S.started) return;
-    if (e.key === ' ') { e.preventDefault(); togglePause(); }
+    if (e.key === ' ' && !e.target.closest('button, a, input, select')) { e.preventDefault(); togglePause(); }
     else if (e.key === 'Escape' || e.key === 'm') $('panel').hidden ? openPanel() : closePanel();
     else if (e.key === 'ArrowRight') shift(60);
     else if (e.key === 'ArrowLeft') shift(-60);
@@ -476,8 +493,8 @@
     else {
       applySound(phase(), true); save(); renderList();
       if (S.done) notice('', '향이 다 탔습니다', '경찰이 도착합니다.', 0);
-      else if (S.gated) notice(phase().gate[0], phase().gate[1], phase().gate[2], 0);
-      else if (S.armed) notice(phase().notice[0], phase().notice[1], phase().notice[2], 0);
+      else if (S.gated) showGate(phase());
+      else if (S.armed) showPhaseNotice(phase());
     }
     syncMix();
   }
