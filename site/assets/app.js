@@ -1322,7 +1322,7 @@
       '<div class="d-sec">메모</div><ul class="d-notes">' + memos.map(function (p) { return '<li><a href="' + href(dev, 'vault', p.id) + '"><b>' + esc(p.t) + '</b><p>' + esc(excerpt(p.x, 40)) + '</p><em>' + ymd(p.d) + '</em></a></li>'; }).join('') + '</ul>';
   }
   // 별꽃 잠긴 폴더 「다 정리한 것」 [임시 12-03]: 번호(S13F) → 경고창 네 번 → 연기처럼 걷히며 열린다. 안의 글은 시트 '잠긴 폴더' 게시판 [작가]
-  var LK_WARN = ['이 폴더는 열지 않기로 정한 곳입니다.<br>정말 여시겠어요?', '열면 다시 생각나게 됩니다.<br>그래도 괜찮으세요?', '잊고 싶어 했잖아.<br>왜 다시 찾는 거야.', '여러분,<br>진짜 열어 볼 거예요?'];
+  var LK_WARN = ['지금 열어 봐도 괜찮겠어?', '왜 잠갔는지 기억 안 나?<br>잊고 싶어 했잖아.', '다시 보면,<br>또 보고 싶어질 텐데.', '위로야, 여기까지만 하자.<br>진짜 열어 볼 거야?'];
   var LK_TBD = ['나래 사진', '추억', '나래에게 있었던 일', '일기', '마지막 편지', '나래 녹음 (1)', '나래 녹음 (2)'];
   function lockedApp(dev, id) {
     var bar = appBar(dev, '다 정리한 것', id ? href(dev, 'locked') : '');
