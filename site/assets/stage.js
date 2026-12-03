@@ -111,23 +111,30 @@
     return A;
   }
   function setVolume() { if (A) A.master.gain.setTargetAtTime(S.muted ? 0 : S.vol, A.ctx.currentTime, .4); }
-  // ── 배경 음악 (무료 음원, site/audio/). 구간마다 p.bgm 곡으로 천천히 바뀐다 ──
+  // ── 배경 음악 (무료 음원, site/audio/). 구간마다 p.bgm 목록의 곡을 차례로 돌려 튼다 ──
   var BGM = {
-    open: 'audio/isolated.mp3',     // 준비·공통 대본 ①
-    read: 'audio/sopor.mp3',        // 설정지 읽기
-    talk: 'audio/cylinder-five.mp3', // 회상의 시간 토론
-    deep: 'audio/hide-secrets.mp3', // 떠오르는 기억·마지막 토론
-    probe: 'audio/gagool.mp3',      // 조사
-    final: 'audio/devastation.mp3', // 최종 추리·투표
-    end: 'audio/denouement.mp3'     // 엔딩
+    open: ['audio/pure-stillness.mp3', 'audio/sound-medicine.mp3', 'audio/isolated.mp3'],          // 준비·공통 대본 ① (상담 모임)
+    read: ['audio/himalayan-echoes.mp3', 'audio/vibrational-bath.mp3', 'audio/sopor.mp3'],         // 설정지 읽기
+    talk: ['audio/duduk-introspective.mp3', 'audio/cylinder-five.mp3'],                             // 회상의 시간 토론
+    deep: ['audio/duduk-emotional.mp3', 'audio/hide-secrets.mp3'],                                  // 떠오르는 기억·마지막 토론
+    probe: ['audio/gagool.mp3'],                                                                     // 조사
+    final: ['audio/devastation.mp3'],                                                                // 최종 추리·투표
+    end: ['audio/harp-serenity.mp3', 'audio/denouement.mp3']                                         // 엔딩
   };
-  var bgmEls = {}, bgmCur = null;
+  var bgmEls = {}, bgmIdx = {}, bgmCur = null;
   function bgmEl(k) {
-    if (!k || !BGM[k]) return null;
+    if (!k || !BGM[k] || !BGM[k].length) return null;
     if (!bgmEls[k]) {
-      var a = new Audio(BGM[k]); a.loop = true; a.preload = 'auto'; a.volume = 0; bgmEls[k] = a;
-      // 파일이 없으면 첫 곡으로 대신한다
-      a.addEventListener('error', function () { if (k === 'open') return; delete bgmEls[k]; BGM[k] = BGM.open; if (bgmCur === k) bgmSet(k); });
+      var list = BGM[k]; bgmIdx[k] = 0;
+      var a = new Audio(list[0]); a.loop = list.length === 1; a.preload = 'auto'; a.volume = 0; bgmEls[k] = a;
+      var next = function () { bgmIdx[k] = (bgmIdx[k] + 1) % list.length; a.src = list[bgmIdx[k]]; if (bgmCur === k) a.play().catch(function () { }); };
+      a.addEventListener('ended', next);
+      // 파일이 없으면 목록에서 빼고 다음 곡으로, 다 없으면 첫 구간 곡으로 대신한다
+      a.addEventListener('error', function () {
+        list.splice(bgmIdx[k], 1);
+        if (!list.length) { delete bgmEls[k]; if (k !== 'open') { BGM[k] = BGM.open.slice(); if (bgmCur === k) bgmSet(k); } return; }
+        bgmIdx[k] = (bgmIdx[k] - 1 + list.length) % list.length; a.loop = list.length === 1; next();
+      });
     }
     return bgmEls[k];
   }
@@ -137,7 +144,7 @@
     try { if (window.speechSynthesis && speechSynthesis.speaking) v *= .35; } catch (e) { } // 안내 음성이 나오면 줄인다
     return Math.max(0, Math.min(1, v));
   }
-  function bgmSet(k) { bgmCur = BGM[k] ? k : null; var a = bgmEl(bgmCur); if (a && a.paused) a.play().catch(function () { }); }
+  function bgmSet(k) { bgmCur = BGM[k] && BGM[k].length ? k : null; var a = bgmEl(bgmCur); if (a && a.paused) a.play().catch(function () { }); }
   setInterval(function () {
     for (var k in bgmEls) {
       var a = bgmEls[k], tg = bgmTarget(k), v = a.volume;

@@ -67,6 +67,13 @@ Wikimedia Commons에 올라온 Free Music Archive 음원. 모노 mp3로 다시 �
 | audio/gagool.mp3 | Gagool | Kevin MacLeod | [File:Kevin MacLeod - Gagool.ogg](https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Gagool.ogg) | CC BY 3.0 |
 | audio/devastation.mp3 | Devastation and Revenge | Kevin MacLeod | [File:Kevin MacLeod - Devastation and Revenge.ogg](https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Devastation_and_Revenge.ogg) | CC BY 3.0 |
 | audio/denouement.mp3 | Denouement | Kai Engel | [File:Kai Engel - 09 - Denouement.ogg](https://commons.wikimedia.org/wiki/File:Kai_Engel_-_09_-_Denouement.ogg) | CC BY 4.0 |
+| audio/pure-stillness.mp3 | Pure Stillness | eco-art | Pixabay #574811 (작가가 받아 둔 파일) | Pixabay Content License |
+| audio/sound-medicine.mp3 | Sound Medicine for Soul Restoration | meditativetiger | Pixabay #466376 (작가가 받아 둔 파일) | Pixabay Content License |
+| audio/himalayan-echoes.mp3 | Himalayan Echoes for Deep Sleep | meditativetiger | Pixabay #489175 (작가가 받아 둔 파일) | Pixabay Content License |
+| audio/vibrational-bath.mp3 | Vibrational Bath for Deep Sleep | meditativetiger | Pixabay #466380 (작가가 받아 둔 파일) | Pixabay Content License |
+| audio/duduk-introspective.mp3 | Duduk Introspective Deep Reflection | psyai | Pixabay #460052 (작가가 받아 둔 파일) | Pixabay Content License |
+| audio/duduk-emotional.mp3 | Duduk Emotional Deep Background | psyai | Pixabay #460040 (작가가 받아 둔 파일) | Pixabay Content License |
+| audio/harp-serenity.mp3 | Harp Serenity 2 | hirohasaimoto | Pixabay #339280 (작가가 받아 둔 파일) | Pixabay Content License |
 
 ### 광고·회사 소개용 (Unsplash, `img/ad/`)
 
