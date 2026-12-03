@@ -245,6 +245,7 @@ body.b-S6 { background: #3b1012; }
 .s6-tt { margin: 4px 8px 9px; padding: 6px; border-block: 3px double #c69442; color: #721b23; font-size: 19px; text-align: center; }
 .s6-tb { width: calc(100% - 16px); margin: 0 8px; border-collapse: collapse; font-size: 13.5px; background: #fff; }
 .s6-tb th { background: #8b0000; color: #ffd700; padding: 4px; border: 1px solid #b8860b; font-weight: 400; }
+.s6-tb th:first-child, .s6-tb th:last-child { white-space: nowrap; width: 3em; }
 .s6-tb td { border: 1px solid #deb887; padding: 6px; vertical-align: top; }
 .s6-tb td:first-child, .s6-tb td:last-child { text-align: center; font-size: 11.5px; white-space: nowrap; color: #996; }
 .s6-tb a { color: #00c; text-decoration: underline; }

@@ -114,7 +114,7 @@
           used = true;
           out.push('<figure class="ph-img"><img src="' + esc(PHOTO[id]) + '" alt="' + esc(m[2]) + '" loading="lazy"></figure>');
           if (withPhotoDescription && m[2]) {
-            out.push('<details class="photo-description"><summary>사진 설명</summary><p>' + esc(m[2]) + '</p></details>');
+            out.push('<details class="photo-description" open><summary>사진 설명</summary><p>' + esc(m[2]) + '</p></details>');
           }
         }
         else out.push('<figure class="ph"><span class="ph-k">' + m[1] + '</span>' + esc(m[2]) + '</figure>');
@@ -963,7 +963,7 @@
   var PHONE_SLUG = { haneul: 'S12', byeolkkot: 'S13', oegolsu: 'S14', gaudi: 'S15', barum: 'S18', bareum: 'S18' };
   var DOCK = ['call', 'doran', 'web', 'photo'];
   var DEVS = {
-    S2: { title: '송은혜의 휴대폰', me: 'late_letter', wall: 'w-gosu', wallCredit: '1998. 5.', bat: 47,
+    S2: { title: '송은혜의 휴대폰', me: 'late_letter', wall: 'w-gosu', wallCredit: '배경 사진: 고수인쇄 앞 · 1998. 5.', bat: 47,
       apps: ['doran', 'sms', 'memo', 'photo', 'web', 'alarm'], fav: ['S1', 'S5'], alarms: [['04:30', '고수 씨 깨우기', 0]],
       board: { memo: '메모', photo: '사진첩' } },
     S3: { title: '이다음의 휴대폰', me: 'next_stop', wall: 'w-sea', bat: 100, crack: 1,
@@ -1023,7 +1023,7 @@
     var d = DEVS[dev], wait = lockedFor(dev), n = d.lock;
     var hint = dev === 'S18' ? '<p class="pl-hint" id="bareum-pin-hint">잠금 힌트: 내 꿈이 생긴 날</p>' : '';
     return sbar(dev) + '<div class="home ' + d.wall + ' p-lock"><div class="pl-clock">' + ptime(dev) + '</div><div class="pl-date">7월 24일 목요일</div>' +
-      '<form class="vault pl-form" data-vault="' + dev + '">' + hint + '<p>잠금 해제 번호 ' + (n === 8 ? '' : '네 자리') + '</p>' +
+      '<form class="vault pl-form" data-vault="' + dev + '">' + hint + '<p>잠금 해제 번호 ' + (n === 8 ? '(숫자 여덟 자리)' : '네 자리') + '</p>' +
       '<input name="pw" type="password" inputmode="numeric" maxlength="' + (n === 8 ? 10 : 4) + '" autocomplete="off" ' +
       (hint ? 'aria-describedby="bareum-pin-hint" ' : '') +
       (wait ? 'disabled placeholder="' + wait + '초 후에 다시"' : 'placeholder="' + (n === 8 ? '••••-••-••' : '••••') + '"') + '><button class="btn"' + (wait ? ' disabled' : '') + '>열기</button><p class="login-err" hidden></p></form>' +
@@ -1369,7 +1369,7 @@
   function vaultLock() {
     var wait = lockedFor('S3F');
     return '<form class="vault" data-vault="S3F"><div class="vault-ic">🔒</div><p>보안 폴더 비밀번호를 입력하세요.</p><p class="pl-hint">힌트: 봄, 바다</p>' +
-      '<input name="pw" type="password" autocomplete="off" ' + (wait ? 'disabled placeholder="' + wait + '초 후에 다시 시도하세요"' : 'placeholder="비밀번호"') + '><button class="btn"' + (wait ? ' disabled' : '') + '>확인</button><p class="login-err" hidden></p></form>';
+      '<input name="pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" ' + (wait ? 'disabled placeholder="' + wait + '초 후에 다시 시도하세요"' : 'placeholder="글자로 입력 (숫자 아님)"') + '><button class="btn"' + (wait ? ' disabled' : '') + '>확인</button><p class="login-err" hidden></p></form>';
   }
   function vaultApp(dev, id) {
     if (!isOpen('S3F')) return appBar(dev, '보안 폴더') + vaultLock();
