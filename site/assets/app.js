@@ -950,7 +950,7 @@
   var PHONE_SLUG = { haneul: 'S12', byeolkkot: 'S13', oegolsu: 'S14', gaudi: 'S15', barum: 'S18', bareum: 'S18' };
   var DOCK = ['call', 'doran', 'web', 'photo'];
   var DEVS = {
-    S2: { title: '송은혜의 휴대폰', me: 'late_letter', wall: 'w-gosu', tbd: "배경: '고수인쇄' 간판 앞 두 사람(1998.5)", bat: 47,
+    S2: { title: '송은혜의 휴대폰', me: 'late_letter', wall: 'w-gosu', wallCredit: '1998. 5.', bat: 47,
       apps: ['doran', 'sms', 'memo', 'photo', 'web', 'alarm'], fav: ['S1', 'S5'], alarms: [['04:30', '고수 씨 깨우기', 0]],
       board: { memo: '메모', photo: '사진첩' } },
     S3: { title: '이다음의 휴대폰', me: 'next_stop', wall: 'w-sea', bat: 100, crack: 1,
@@ -1010,8 +1010,7 @@
       wallpaperCaption(d) + '</div>';
   }
   function wallpaperCaption(dev) {
-    if (dev.wallCredit) return '<span class="wall-credit">' + esc(dev.wallCredit) + '</span>';
-    return dev.tbd ? '<span class="wall-tbd">' + esc(dev.tbd) + '</span>' : '';
+    return dev.wallCredit ? '<span class="wall-credit">' + esc(dev.wallCredit) + '</span>' : '';
   }
   function appIcon(dev, a) {
     var d = DEVS[dev], m = APP[a] || ['', '', '?'], label = m[0], to = href(dev, a), b = badge(dev, a), ic;
@@ -1038,7 +1037,8 @@
     if (w === 'dday') return '<div class="wg wg-dday"><span>다음이 ♥</span><b>D+2305</b></div>';
     if (w === 'memo') {
       var m = POST[DEVS[dev].widgetMemo] || devPosts(dev, DEVS[dev].board.memo).sort(byDate(1))[0];
-      return m ? '<a class="wg wg-memo" href="' + href(dev, 'memo', m.id) + '"><span>메모 · ' + ymd(m.d) + '</span><p>' + esc(excerpt(m.x, 80)) + '</p></a>' : '';
+      return m ? '<a class="wg wg-memo" href="' + href(dev, 'memo', m.id) + '"><span class="wg-memo-head"><b>메모</b><time datetime="' +
+        m.d.slice(0, 10) + '">' + ymd(m.d) + '</time></span><p>' + esc(excerpt(m.x, 80)) + '</p></a>' : '';
     }
     return '';
   }
@@ -2095,7 +2095,7 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !/chk=/.test(location.search)) {
     navigator.serviceWorker.register('sw.js').then(function () {
       // 사진은 화면이 한가할 때 한 장씩 미리 받아 둔다
-      var list = ['img/S2-WALL.jpg', 'img/S12-WALL.webp', 'img/S14-WALL.webp', 'img/S15-WALL.webp']
+      var list = ['img/S2-WALL.jpg', 'img/S12-WALL.webp', 'img/S14-WALL.webp', 'img/S15-WALL.webp', 'img/S2-WALL-GOSU.webp', 'img/S18-WALL.webp']
         .concat(Object.keys(PHOTO).map(function (k) { return PHOTO[k]; }));
       var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 400); };
       (function warm() { var u = list.shift(); if (!u) return; fetch(u).catch(function () {}).then(function () { idle(warm); }); })();

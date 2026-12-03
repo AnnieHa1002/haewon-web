@@ -776,8 +776,6 @@ body.b-S11 { background: #ece6da; }
 .wg-memo { background: #fff4b8; color: #4a3b00; text-shadow: none; }
 .wg-memo span { font-size: 11px; opacity: .7; }
 .wg-memo p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; }
-.wall-tbd { position: absolute; left: 14px; right: 14px; bottom: 138px; font-size: 10px; color: rgba(255, 255, 255, .7); text-align: center; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); pointer-events: none; }
-.p-lock .wall-tbd { bottom: 18px; }
 .tbd { display: inline-block; background: #eceef2; color: #868c96; border: 1px dashed #c3c7cf; border-radius: 4px; padding: 1px 8px; font-size: .88em; font-style: normal; text-shadow: none; }
 .home.w-bujeok { position: relative; isolation: isolate; --b0: 0%; }
 .home.w-bujeok::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s;
@@ -802,13 +800,33 @@ body.b-S11 { background: #ece6da; }
 .wall-credit { align-self: center; margin-top: auto; color: #fff; background: #111b; padding: 2px 9px; border-radius: 12px; font-size: 11px; }
 .p-lock .wall-credit { margin-top: 0; }
 .home.w-navy { background: #1b2540; }
-.home.w-gosu { background: linear-gradient(160deg, #cdb08a, #8a6b4b 70%, #5d4630); }
+.w-navy .wg-memo { padding: 14px 16px 16px; border-left: 4px solid #e3ba60; border-radius: 12px; background: #ffefc1; color: #342800; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.w-navy .wg-memo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: #665022; opacity: 1; }
+.w-navy .wg-memo-head b { font-size: 13px; }
+.w-navy .wg-memo p { margin-top: 8px; overflow-wrap: anywhere; }
+.w-navy .ic.folder { border: 1px solid #a7b3d66b; background: #455576; padding: 6px; align-content: center; }
+.w-navy .ic.folder > span { min-height: 19px; }
+.w-navy .ic.folder > span:first-child { background: #3d7be0; color: #fff; font-style: normal; font-size: 14px; }
+.w-navy .ic.folder .cal-ic { color: #172139; font-style: normal; }
+.w-navy .dock { background: #101827b8; }
+.home.w-gosu {
+  background: #634839 linear-gradient(180deg, #20100ab5, transparent 33%, transparent 61%, #1b110be0) center / cover;
+  background-image: linear-gradient(180deg, #20100ab5, transparent 33%, transparent 61%, #1b110be0), url(../img/S2-WALL-GOSU.webp);
+}
+.w-gosu .dock { background: #23180ebf; }
+.w-gosu .case { background: #23180edb; margin-top: auto; }
+.w-gosu .wall-credit { margin-top: 8px; }
 .home.w-sea { background: linear-gradient(rgba(0, 0, 0, .2), rgba(0, 0, 0, .05) 40%, rgba(0, 0, 0, .4)), url(../img/S2-WALL.jpg) center / cover; }
-.home.w-lego { background: #f2c418; color: #3b2b00; }
-.lego-case { text-align: center; margin: 18px 0 0; color: #3b2b00; }
+.home.w-lego {
+  background: #343b43 center / cover;
+  background-image: linear-gradient(180deg, #152030b8, transparent 38%, #19202766 66%, #14191bd9), url(../img/S18-WALL.webp);
+}
+.w-lego .dock { background: #222728b8; }
+.lego-case { align-self: center; text-align: center; margin: 18px 0 0; color: #322400; padding: 4px 12px; border-radius: 12px; background: #f2c418; text-shadow: none; }
+.lego-case p { margin: 0 0 2px; font-size: 12px; }
 .lego-case .lego { font-size: 54px; display: block; }
 .pl-hint { text-align: center; font-size: 14px; color: #3b2b00; }
-.p-S18 .pl-clock, .p-S18 .pl-date { color: #3b2b00; text-shadow: none; }
+.w-lego .pl-hint { margin: 8px 0; padding: 4px 10px; border-radius: 8px; background: #17191dd9; color: #fff; }
 .plan-tbd { margin: 40px 18px; text-align: center; color: #666; line-height: 1.7; }
 .plan-tbd.light { color: #3b2b00; background: rgba(255, 255, 255, .5); border-radius: 18px; padding: 18px; }
 /* 인터넷 */
@@ -901,13 +919,9 @@ body.in-web #app { padding-top: 49px; }
 .m-drawer nav small { color: #888; margin-left: 4px; }
 .s6-buy { padding: 4px 16px 14px; border-bottom: 1px solid #eee; }
 .dv:not(.in) .sbar { position: absolute; top: 0; left: 0; right: 0; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
-.dv.p-S18 .sbar { color: #3b2b00; text-shadow: none; }
-.dv .wall-tbd { top: 30px; bottom: auto; }
 .dv .home .case { margin-bottom: 0; }
 .dv .d-threads em { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .dv .home { margin-top: 0; min-height: 100vh; padding-top: 72px; }
-.dv .wall-tbd { top: 48px; }
-.dv .p-lock .wall-tbd, .dv .home.p-lock .wall-tbd { top: auto; bottom: 18px; }
 .m-drawer nav a { text-align: left; }
 
 /* 진행자 페이지 */
@@ -1272,4 +1286,11 @@ body.in-web #app { padding-top: 49px; }
 
 @media (prefers-reduced-motion: reduce) {
   .skin-S6 .ad-cta, .s6-best { animation: none; }
+}
+
+@media (max-height: 650px) {
+  .dv .w-lego.p-lock { padding-top: 48px; padding-bottom: 24px; }
+  .w-lego .lego-case { margin-top: 10px; }
+  .w-lego .lego { font-size: 34px; }
+  .w-lego .pl-form { padding: 10px 0 16px; }
 }
