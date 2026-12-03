@@ -100,7 +100,7 @@
   }
 
   // 본문: 빈 줄로 문단, [사진: …]·[캡처: …] 줄은 사진 자리로, ----- 줄은 구분선으로
-  function rich(x, id) {
+  function rich(x, id, withPhotoDescription) {
     var used = false;
     var out = [], para = [];
     function flush() { if (para.length) { out.push('<p>' + para.join('<br>') + '</p>'); para = []; } }
@@ -110,7 +110,13 @@
       if (t === '⟦작가⟧') { flush(); out.push('<p><span class="tbd">작가 글 들어갈 자리</span></p>'); return; }
       if (m) {
         flush();
-        if (id && PHOTO[id] && !used) { used = true; out.push('<figure class="ph-img"><img src="' + esc(PHOTO[id]) + '" alt="' + esc(m[2]) + '" loading="lazy"></figure>'); }
+        if (id && PHOTO[id] && !used) {
+          used = true;
+          out.push('<figure class="ph-img"><img src="' + esc(PHOTO[id]) + '" alt="' + esc(m[2]) + '" loading="lazy"></figure>');
+          if (withPhotoDescription && m[2]) {
+            out.push('<details class="photo-description"><summary>사진 설명</summary><p>' + esc(m[2]) + '</p></details>');
+          }
+        }
         else out.push('<figure class="ph"><span class="ph-k">' + m[1] + '</span>' + esc(m[2]) + '</figure>');
         return;
       }
@@ -476,6 +482,7 @@
     var p = o.p, s = o.s, t = titleOf(p, s);
     if (s.k !== 'show') return '<li class="s5-it dim"><a href="' + href('S5', 'p', p.id) + '"><h3>' + esc(t) + '</h3><div class="s5-m">' + ymd(p.d) + '</div></a></li>';
     return '<li class="s5-it' + (lead ? ' lead' : '') + '"><a href="' + href('S5', 'p', p.id) + '"><h3>' + esc(t) + '</h3>' +
+      (lead && PHOTO[p.id] ? '<img class="s5-lead-photo" src="' + esc(PHOTO[p.id]) + '" alt="">' : '') +
       (lead || summary ? '<p>' + esc(excerpt(s.body, 90)) + '</p>' : '') + '<div class="s5-m">' + esc(p.b) + ' · ' + ymd(p.d) + (commentCount(p, s) ? ' · 댓글 ' + commentCount(p, s) : '') + '</div></a></li>';
   }
   function s5List(board, q) {
@@ -503,7 +510,10 @@
     var s = postState(p);
     var body;
     if (s.k === 'blind' || s.k === 'del') body = '<div class="blind">' + BLIND_MSG + '<small>독자 기고 게시 원칙에 따라 노출이 중단되었습니다.</small></div>';
-    else body = '<article class="post-x s5-x">' + rich(s.body, p.id) + '</article>';
+    else {
+      var caption = p.id === 'S5-SOC-013' ? '[사진: 사고 현장 가림막 앞에 놓인 국화와 손편지.]\n\n' : '';
+      body = '<article class="post-x s5-x">' + rich(caption + s.body, p.id) + '</article>';
+    }
     var mid = adsFor('S5', 'mid', p.d, p.id);
     var h = '<div class="s5-ah"><div class="crumb"><a href="' + href('S5', 'b', p.b) + '">' + esc(p.b) + '</a></div><h1>' + esc(titleOf(p, s)) + '</h1><div class="s5-by">' + esc(nick(p.a)) + ' · 입력 ' + when(p.d) + '</div></div>' + body +
       (mid.length ? adHTML(mid[+hash(p.id) % mid.length].ad, 'ad-mid') : '') +
@@ -657,7 +667,10 @@
     else if (s.k === 'del') body = '<div class="blind">관리자에 의해 삭제된 글입니다.</div>';
     else if (s.k === 'blind') body = '<div class="blind">' + BLIND_MSG + '</div>';
     else if (p.b === '상품') return s6Shell(p.b, s6Product(p), p.t);
-    else body = '<article class="post-x s6-x">' + rich(s.body, p.id) + '</article>';
+    else {
+      var original = p.id === 'S6-ROOM-011' && PHOTO[p.id] ? '<a class="s6-photo-original" href="' + esc(PHOTO[p.id]) + '" target="_blank" rel="noopener">원본 사진 열기 (새 탭)</a>' : '';
+      body = '<article class="post-x s6-x">' + rich(s.body, p.id) + original + '</article>';
+    }
     var h = '<div class="s6-ph"><h1>' + esc(titleOf(p, s)) + '</h1><div>글쓴이 ' + esc(nick(p.a)) + ' | ' + when(p.d) + (s.k === 'show' ? ' | 조회 ' + num(p.v) : '') + '</div></div>' + body + (s.k === 'secret' ? '' : commentsHTML(p, { label: '댓글' }));
     return s6Shell(p.b, h, p.t);
   }
@@ -1178,7 +1191,7 @@
     var p = list.find(function (photo) { return photo.id === id; });
     if (p) {
       var src = PHOTO[id];
-      return appBar(dev, '사진', href(dev, 'photo'), '', 'album-back') + '<div class="d-photo">' + rich(p.x, p.id) +
+      return appBar(dev, '사진', href(dev, 'photo'), '', 'album-back') + '<div class="d-photo">' + rich(p.x, p.id, true) +
         (src ? '<a class="photo-original" href="' + esc(src) + '" target="_blank" rel="noopener">원본 사진 열기 (새 탭)</a>' : '') +
         '<div class="d-meta">' + esc(p.t) + ' · ' + when(p.d) + '</div></div>';
     }

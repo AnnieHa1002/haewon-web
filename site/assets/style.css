@@ -155,6 +155,7 @@ body.b-S5 { background: #e9e4da; }
 .s5-it h3 { font: 700 18px/1.45 var(--serif); }
 .s5-it.lead a { padding: 15px 0 17px; border-bottom: 4px double #292622; }
 .s5-it.lead h3 { font-size: clamp(24px, 6.5vw, 32px); line-height: 1.3; }
+.s5-lead-photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-top: 10px; }
 .s5-it p { margin: 7px 0 0; color: #514942; font: 15px/1.65 var(--serif); }
 .s5-m { margin-top: 7px; color: #6a5e53; font-size: 12px; }
 .s5-ah { margin: 18px 16px 0; padding: 8px 0 13px; border-top: 1px solid #292622; border-bottom: 1px solid #c6beb0; }
@@ -252,6 +253,7 @@ body.b-S6 { background: #3b1012; }
 .s6-ph { margin: 10px 8px 0; padding: 10px; background: #8b0000; color: #ffe9a0; font-size: 12px; }
 .s6-ph h1 { font-size: 18px; color: #ffd700; margin-bottom: 4px; }
 .s6-x { margin: 0 8px; background: #fff; border: 2px solid #8b0000; border-top: 0; font-size: 15px; }
+.s6-photo-original { display: inline-flex; align-items: center; min-height: 44px; color: #731821; text-decoration: underline; }
 .skin-S6 .cms { border: 0; background: #fff3c4; margin: 10px 8px; }
 @keyframes blink { 50% { border-color: #ffd700; } }
 .skin-S6 .pager a { color: #00c; text-decoration: underline; }
@@ -401,6 +403,9 @@ body.b-dev { background: #2a2c31; }
 .d-photo .ph { background: #2a2a2a; color: #e6e6e6; min-height: 280px; display: flex; align-items: center; font-size: 15px; padding: 30px 22px; }
 .d-photo .ph-k { color: #777; }
 .d-photo p { color: #ccc; }
+.photo-description { margin: 10px 0; padding: 0 12px; border: 1px solid #454b53; border-radius: 8px; background: #202329; }
+.photo-description summary { padding: 9px 0; color: #ebedf0; cursor: pointer; }
+.photo-description p { margin: 0 0 12px; line-height: 1.65; }
 .photo-original { display: inline-flex; align-items: center; min-height: 44px; color: #b9d9ff; text-decoration: underline; }
 .d-rec li { border-bottom: 1px solid #f2f2f2; }
 .d-rec summary { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; padding: 10px 14px; list-style: none; cursor: pointer; }
