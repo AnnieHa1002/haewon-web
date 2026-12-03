@@ -959,7 +959,8 @@
       board: { memo: '메모', photo: '사진첩' } },
     S15: { title: '가우디의 휴대폰', lock: 4, wall: 'w-bridge', tbd: '배경: 비 오는 밤의 해원대교 사진 · 찍은 사람: 바름', bat: 91, size: 'small', me: 'seo_jeongui',
       apps: ['mail', 'er', 'doran', 'sms', 'call', 'rec', 'web', 'photo', 'calc'], fav: ['S1', 'S5'], board: { photo: '사진첩' } },
-    S18: { title: '바름의 휴대폰', lock: 8, wall: 'w-lego', apps: [] }
+    S18: { title: '바름의 휴대폰', lock: 8, wall: 'w-lego', me: 'bareum_bridge',
+      apps: ['memo', 'photo'], board: { memo: '메모', photo: '사진첩' } }
   };
   var APP = {
     call: ['전화', 'img/icon/phone.png'], doran: ['도란', 'img/icon/doran.png'], web: ['인터넷', '', '◎'], photo: ['사진', 'img/icon/photo.png'],
@@ -1453,17 +1454,11 @@
       '<a href="#/find' + qs({ q: q.trim() }) + '">⌕ ‘' + esc(q.trim()) + '’ 검색</a>';
   }
 
-  // ── 바름의 휴대폰(S18) 안: [작가] ─────
-  function s18Home(dev) {
-    return sbar(dev) + '<div class="home ' + DEVS[dev].wall + '"><div class="plan-tbd light"><p>바름 휴대폰 안의 내용</p>' + tbd() + '<p><small>후보: 2021.10.13 밤 지하 창고의 드럼통 사진, 추석 다툼 뒤의 메모, 아버지의 서명을 증명하려던 기록</small></p></div></div>';
-  }
-
   // ── 휴대폰 라우팅 ─────
   function devPage(dev, parts) {
     var d = DEVS[dev], app = parts[1], a2 = parts[2], a3 = parts[3];
     if (d.lock && !isOpen(dev)) return phone(dev, lockScreen(dev));
     if (!st.first || !st.first[dev]) { st.first = st.first || {}; st.first[dev] = Date.now(); save(); }
-    if (dev === 'S18') return phone(dev, s18Home(dev));
     if (!app || (d.folders && d.folders[app])) return phone(dev, devHome(dev, app));
     var h;
     if (app === 'doran') h = doranApp(dev, a2);

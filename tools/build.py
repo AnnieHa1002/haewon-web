@@ -111,7 +111,7 @@ def cond(raw):
         return {"t": "vault", "d": "S3F"}
     if re.search(r"메일 보관함\(잠김", c):  # 가우디 휴대폰 메일 보관함: 따로 잠김 (12-02 작가)
         return {"t": "pub", "box": "S15A"}
-    if re.match(r"^(S2 휴대폰 카드|외골수 소지품 카드|S1[2-7]\b)", c):
+    if re.match(r"^(S2 휴대폰 카드|외골수 소지품 카드|S1[2-8]\b)", c):
         return {"t": "pub"}
     m = re.match(r"로그인 필요:\s*([\w-]+)", c)
     if m:
