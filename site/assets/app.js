@@ -938,7 +938,9 @@
   // ── 휴대폰 일곱 대 ──────────────────────────────────────
   // 기준: 원고 「휴대폰 화면 스펙 · 빌드용」 탭(12-02 새 판). 글은 시트, 화면 모양·여는 조건은 스펙.
   // 홈 = 위젯 한 줄 + 앱 격자 + 아래 고정 줄(독). 독은 전화·도란·인터넷·사진, 없는 앱은 다음 앱으로 채운다.
-  var PHONE_TIME = '';            // 상태 표시줄 시각 [작가]: 정해지면 '20:50'처럼 넣는다
+  // 상태 표시줄 시각 [임시 12-03]: 4막 마지막 기록(S6-MSG-045, 20:47) 뒤인 20:58에서 시작해, 그 휴대폰을 처음 연 뒤 흐른 만큼 간다
+  var PHONE_T0 = 20 * 60 + 58;
+  function ptime(dev) { var t0 = st.first && st.first[dev], m = (PHONE_T0 + (t0 ? Math.floor((Date.now() - t0) / 60000) : 0)) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); }
   var PHONE_DATE = '7월 24일 (목)';
   var PHONE_SLUG = { haneul: 'S12', byeolkkot: 'S13', oegolsu: 'S14', gaudi: 'S15', barum: 'S18', bareum: 'S18' };
   var DOCK = ['call', 'doran', 'web', 'photo'];
@@ -952,7 +954,7 @@
       apps: ['call', 'doran', 'web', 'photo', 'cal', 'memo', 's6'], fav: ['S6', 'S5'], badge: { s6: 1 }, speed: '방 선생님',
       board: { photo: '사진첩', cal: '달력', memo: '메모', call: '통화 기록' } },
     S13: { title: '별꽃의 휴대폰', lock: 4, wall: 'w-navy', bat: 34, widget: 'memo', widgetMemo: 'S13-MEMO-009',
-      apps: ['memo', 'work', 'call', 'doran', 'web', 'photo', 'rec', 'locked'], folders: { work: ['업무', ['mail', 'cal']] }, fav: ['S1', 'S5'],
+      apps: ['memo', 'work', 'call', 'doran', 'web', 'photo', 'rec', 'set', 'locked'], folders: { work: ['업무', ['mail', 'cal']] }, fav: ['S1', 'S5'],
       board: { memo: '메모장', photo: '사진첩', cal: '달력', call: '통화 기록' } },
     S14: { title: '외골수의 휴대폰', lock: 4, wall: 'w-couple', tbd: '배경: 다음이와 둘이 찍은 사진(퇴근길 공장 앞, 트럭 조수석 셀카)', bat: 12, widget: 'dday', me: '한소진',
       apps: ['doran', 'sms', 'memo', 'call', 'web', 'photo', 'alarm'], fav: ['S7', 'S1'], alarms: [['06:00', '다음이 모닝콜', 1]],
@@ -966,7 +968,7 @@
     call: ['전화', 'img/icon/phone.png'], doran: ['도란', 'img/icon/doran.png'], web: ['인터넷', '', '◎'], photo: ['사진', 'img/icon/photo.png'],
     sms: ['문자', 'img/icon/chat.png'], mail: ['메일', '', '✉'], memo: ['메모', 'img/icon/memo.png'], cal: ['달력', '', ''], rec: ['녹음', 'img/icon/rec.png'],
     alarm: ['알람', '', '⏰'], calc: ['계산기', '', '±'], vault: ['보안 폴더', '', '🔒'], er: ['해원의료원 상담', 'img/brand/hospital_color.png'],
-    s6: ['금방울당', 'img/brand/geumbangul_color.png'], locked: ['', '', '🔒']
+    s6: ['금방울당', 'img/brand/geumbangul_color.png'], locked: ['', '', '🔒'], set: ['설정', '', '⚙']
   };
   var CONTACT = {
     S2: { late_letter: '나', next_stop: '기사님' },
@@ -987,7 +989,7 @@
   // ── 상태 표시줄 · 잠금 화면 · 홈 ─────
   function sbar(dev) {
     var d = DEVS[dev];
-    return '<div class="sbar"><span>' + (PHONE_TIME || '<i class="tbd-t" title="시각은 작가가 정한다">--:--</i>') + ' <small>' + PHONE_DATE + '</small></span><span>▂▄▆ ' + (d.bat != null ? d.bat + '%' : '') + ' <i class="bat"><b style="width:' + (d.bat || 50) + '%"></b></i></span></div>';
+    return '<div class="sbar"><span>' + ptime(dev) + ' <small>' + PHONE_DATE + '</small></span><span>▂▄▆ ' + (d.bat != null ? d.bat + '%' : '') + ' <i class="bat"><b style="width:' + (d.bat || 50) + '%"></b></i></span></div>';
   }
   function phone(dev, inner, inApp) {
     var d = DEVS[dev];
@@ -996,8 +998,8 @@
   function crackSVG() { return '<svg class="crack" viewBox="0 0 100 200" preserveAspectRatio="none"><path d="M78 0 L70 38 L84 61 L66 90 L72 120 M70 38 L52 44 L40 70 M84 61 L100 66 M66 90 L45 104 L30 140 L34 200 M72 120 L95 150" /></svg>'; }
   function lockScreen(dev) {
     var d = DEVS[dev], wait = lockedFor(dev), n = d.lock;
-    var extra = dev === 'S18' ? '<div class="lego-case"><span class="lego">🧱</span><p>노란 케이스 · 레고 다리 스티커</p></div><p class="pl-hint">잠금 힌트: ' + tbd() + '</p>' : '';
-    return sbar(dev) + '<div class="home ' + d.wall + ' p-lock"><div class="pl-clock">' + (PHONE_TIME || '--:--') + '</div><div class="pl-date">7월 24일 목요일</div>' + extra +
+    var extra = dev === 'S18' ? '<div class="lego-case"><span class="lego">🧱</span><p>노란 케이스 · 레고 다리 스티커</p></div><p class="pl-hint">잠금 힌트: 내 꿈이 생긴 날</p>' : '';
+    return sbar(dev) + '<div class="home ' + d.wall + ' p-lock"><div class="pl-clock">' + ptime(dev) + '</div><div class="pl-date">7월 24일 목요일</div>' + extra +
       '<form class="vault pl-form" data-vault="' + dev + '"><p>잠금 해제 번호 ' + (n === 8 ? '' : '네 자리') + '</p><input name="pw" type="password" inputmode="numeric" maxlength="' + (n === 8 ? 10 : 4) + '" autocomplete="off" ' +
       (wait ? 'disabled placeholder="' + wait + '초 후에 다시"' : 'placeholder="' + (n === 8 ? '••••-••-••' : '••••') + '"') + '><button class="btn"' + (wait ? ' disabled' : '') + '>열기</button><p class="login-err" hidden></p></form>' +
       (d.tbd ? '<span class="wall-tbd">' + esc(d.tbd) + ' — 그림 자리</span>' : '') + '</div>';
@@ -1008,7 +1010,7 @@
       label = d.folders[a][0];
       ic = '<i class="ic folder">' + d.folders[a][1].map(function (x) { return '<span>' + iconInner(x) + '</span>'; }).join('') + '</i>';
     } else ic = '<i class="ic a-' + a + '">' + iconInner(a) + '</i>';
-    if (a === 'locked') label = '잠긴 폴더';
+    if (a === 'locked') label = '다 정리한 것';
     return '<a href="' + to + '">' + ic + (b ? '<em class="badge">' + b + '</em>' : '') + '<span>' + esc(label) + '</span></a>';
   }
   function iconInner(a) {
@@ -1023,7 +1025,7 @@
   }
   function widget(dev) {
     var w = DEVS[dev].widget;
-    if (w === 'clock') return '<div class="wg wg-clock"><b>' + (PHONE_TIME || '--:--') + '</b><span>7월 24일 (목) · 음력 6월 30일</span><em>오늘 · 19:00 다독임 4층</em></div>';
+    if (w === 'clock') return '<div class="wg wg-clock"><b>' + ptime(dev) + '</b><span>7월 24일 (목) · 음력 6월 30일</span><em>오늘 · 19:00 다독임 4층</em></div>';
     if (w === 'dday') return '<div class="wg wg-dday"><span>다음이 ♥</span><b>D+2305</b></div>';
     if (w === 'memo') {
       var m = POST[DEVS[dev].widgetMemo] || devPosts(dev, DEVS[dev].board.memo).sort(byDate(1))[0];
@@ -1131,6 +1133,7 @@
   // ── 메모 · 사진 · 달력 ─────
   function memoApp(dev, id) {
     var b = DEVS[dev].board.memo;
+    if (id === HID_MEMO) return hidFlood(dev);
     if (id) return appBar(dev, '메모', href(dev, 'memo')) + noteView(POST[id]);
     var list = devPosts(dev, b).sort(byDate(1));
     var extra = dev === 'S14' ? ['S1-FREE-038', 'S1-FREE-039'].filter(function (x) { return POST[x]; }).map(function (x) {
@@ -1318,8 +1321,47 @@
     return appBar(dev, '보안 폴더') + '<div class="d-sec">녹음</div>' + recApp(dev, null, true).replace(/^<div class="d-bar">[\s\S]*?<\/div>/, '') +
       '<div class="d-sec">메모</div><ul class="d-notes">' + memos.map(function (p) { return '<li><a href="' + href(dev, 'vault', p.id) + '"><b>' + esc(p.t) + '</b><p>' + esc(excerpt(p.x, 40)) + '</p><em>' + ymd(p.d) + '</em></a></li>'; }).join('') + '</ul>';
   }
-  function lockedApp(dev) {
-    return appBar(dev, '잠긴 폴더') + '<div class="plan-tbd"><div class="vault-ic">🔒</div><p>폴더 이름·잠금 힌트·경고창 문구와 여는 연출은 작가가 고른 뒤 연결합니다.</p><p class="tbd">스펙 5-1 · 기획안 단계</p></div>';
+  // 별꽃 잠긴 폴더 「다 정리한 것」 [임시 12-03]: 번호(S13F) → 경고창 네 번 → 연기처럼 걷히며 열린다. 안의 글은 시트 '잠긴 폴더' 게시판 [작가]
+  var LK_WARN = ['이 폴더는 열지 않기로 정한 곳입니다.<br>정말 여시겠어요?', '열면 다시 생각나게 됩니다.<br>그래도 괜찮으세요?', '잊고 싶어 했잖아.<br>왜 다시 찾는 거야.', '여러분,<br>진짜 열어 볼 거예요?'];
+  var LK_TBD = ['나래 사진', '추억', '나래에게 있었던 일', '일기', '마지막 편지', '나래 녹음 (1)', '나래 녹음 (2)'];
+  function lockedApp(dev, id) {
+    var bar = appBar(dev, '다 정리한 것', id ? href(dev, 'locked') : '');
+    if (!isOpen('S13F')) {
+      var wait = lockedFor('S13F');
+      return bar + '<form class="vault" data-vault="S13F"><div class="vault-ic">🔒</div><p>잠긴 폴더입니다.<br>번호 네 자리를 입력하세요.</p><p class="pl-hint">힌트: 우리 집에서 처음 촛불 켠 날</p>' +
+        '<input name="pw" type="password" inputmode="numeric" maxlength="4" autocomplete="off" ' + (wait ? 'disabled placeholder="' + wait + '초 후에 다시"' : 'placeholder="••••"') + '><button class="btn"' + (wait ? ' disabled' : '') + '>확인</button><p class="login-err" hidden></p></form>';
+    }
+    var w = st.lkwarn || 0;
+    if (w < 4) {
+      if (w === 3) return bar + '<div class="lk-full"><p>' + LK_WARN[3] + '</p><div><button class="btn ghost" data-act="lk-no" data-dev="' + dev + '">아니요</button><button class="btn" data-act="lk-yes">열기</button></div></div>';
+      return bar + '<div class="lk-dim"><div class="lk-alert"><p>' + LK_WARN[w] + '</p><div><button data-act="lk-no" data-dev="' + dev + '">취소</button><button data-act="lk-yes">열기</button></div></div></div>';
+    }
+    if (id && POST[id]) return bar + noteView(POST[id]);
+    var list = devPosts(dev, '잠긴 폴더').sort(byDate(1));
+    return bar + '<div class="lk-open"><ul class="d-notes">' + (list.length ? list.map(function (p) {
+      return '<li><a href="' + href(dev, 'locked', p.id) + '"><b>' + esc(p.t || '') + '</b><p>' + esc(excerpt(p.x, 40)) + '</p><em>' + ymd(p.d) + '</em></a></li>';
+    }).join('') : LK_TBD.map(function (t) { return '<li><a><b>' + esc(t) + '</b><p>' + tbd() + '</p></a></li>'; }).join('')) + '</ul></div>';
+  }
+  // 별꽃 설정 앱 [임시 12-03]: 배경화면을 2023년 2월(나래가 떠난 달)에 사진에서 단색으로 바꿨다
+  function setApp(dev) {
+    return appBar(dev, '설정') + '<ul class="set-l"><li><b>배경화면</b><span>단색 · 짙은 남색</span></li><li class="set-sub"><span>2023년 2월 13일 변경</span><span>이전: 사진</span></li>' +
+      '<li><b>잠금 화면</b><span>번호 네 자리</span></li><li><b>배터리</b><span>' + (DEVS[dev].bat || '') + '%</span></li><li><b>휴대폰 정보</b><span>별꽃의 휴대폰</span></li></ul>';
+  }
+  // 외골수 숨긴 폴더 [임시 12-03]: 메모 '열지 마.'(S14-MEMO-009)를 누르면 빨간 글씨가 쏟아진 뒤 열린다
+  var HID_MEMO = 'S14-MEMO-009';
+  var HID_WORDS = ['싫어', '죽어', '열지 마', '씨발', '꺼져', '건드리지 마', '우리 사랑을 왜 찢어 놔', '죽어버려'];
+  function hidFlood(dev) {
+    var w = [], i;
+    for (i = 0; i < 48; i++) w.push('<span style="left:' + (+hash('l' + i) % 80) + '%;top:' + (+hash('t' + i) % 92) + '%;font-size:' + (14 + (+hash('f' + i) % 26)) + 'px;animation-delay:' + (i * 0.07).toFixed(2) + 's">' + esc(HID_WORDS[i % HID_WORDS.length]) + '</span>');
+    if (!st.hid) { st.hid = 1; save(); }
+    return appBar(dev, '메모', href(dev, 'memo')) + '<div class="d-note"><h2>(제목 없음)</h2><p>열지 마.</p></div><div class="hid-flood">' + w.join('') + '<a class="btn" href="' + href(dev, 'hid') + '">숨긴 폴더</a></div>';
+  }
+  function hidApp(dev, id) {
+    if (id && POST[id]) return appBar(dev, '숨긴 폴더', href(dev, 'hid')) + noteView(POST[id]);
+    var list = devPosts(dev, '숨긴 폴더').sort(byDate());
+    return appBar(dev, '숨긴 폴더', href(dev, 'memo')) + '<ul class="d-notes">' + list.map(function (p) {
+      return '<li><a href="' + href(dev, 'hid', p.id) + '"><b>' + esc(p.t || '') + '</b><p>' + esc(excerpt(p.x.replace(/^\([^)]*\)\s*/, ''), 40)) + '</p><em>' + ymd(p.d) + '</em></a></li>';
+    }).join('') + '</ul>';
   }
   function erApp(dev) {
     var list = devKind(dev, 'ER').sort(byDate());
@@ -1408,12 +1450,12 @@
   // ── 인터넷: 새 탭 = 즐겨찾기 갤러리 + 주소창. 즐겨찾기는 이 기기 브라우저에만 저장 ─────
   var FAV_KEY = 'hw4-fav';
   var SITE_URL = { S1: 'namunjari.kr', S4: 'hancut.me', S5: 'haewonilbo.co.kr', S6: 'geumbangul.kr', S7: 'eoffice.dowonchem.co.kr', S8: 'cheonmyeong.co.kr',
-    S9: 'saweonjeung.com', S11: 'haru.gl', S16: 'cafe.eunhaeng-market.kr', S17: 'dowonchem.co.kr', S19: 'viewtube.co.kr', S20: 'mureumpyo-dic.kr', find: '검색' };
+    S9: 'saweonjeung.com', S11: 'haru.gl', S16: 'cafe.eunhaeng-market.kr', S17: 'dowonchem.co.kr', S19: 'wagle.tv', S20: 'luckypedia.kr', find: '검색' };
   var TILE = {
     S1: ['남은자리', '<img src="img/brand/namunjari_white.png" alt="">', '#56635a'], S4: ['한컷', '<img src="img/brand/hancut_mark.png" alt="">', '#fff'], S5: ['해원일보', '報', '#163a6b'],
     S6: ['금방울당', '<img src="img/brand/geumbangul_color.png" alt="">', '#a50f0f'], S7: ['도원 사내망', '<img src="img/brand/dowon_color.png" alt="">', '#fff'],
     S8: ['천명그룹', '<img src="img/brand/cheonmyeong_mark.png" alt="">', '#fff'], S9: ['사원증', '社', '#2b2b2b'], S11: ['하루글', '<img src="img/brand/harugl_color.png" alt="">', '#fff'],
-    S16: ['은행동 시장', '市', '#2f7d32'], S17: ['도원화학', '<img src="img/brand/dowon_color.png" alt="">', '#fff'], S19: ['뷰튜브', '▶', '#ff5a36'], S20: ['물음표 사전', '?', '#3b5b8c']
+    S16: ['은행동 시장', '市', '#2f7d32'], S17: ['도원화학', '<img src="img/brand/dowon_color.png" alt="">', '#fff'], S19: ['와글TV', '▶', '#ff5a36'], S20: ['럭키백과', '?', '#3b5b8c']
   };
   function favLoad() { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '{}'); } catch (e) { return {}; } }
   function favOf(dev) { var f = favLoad()[dev]; return f || (DEVS[dev].fav || []).slice(); }
@@ -1477,7 +1519,9 @@
     else if (app === 'alarm') h = alarmApp(dev);
     else if (app === 'calc') h = calcApp(dev);
     else if (app === 'vault') h = vaultApp(dev, a2);
-    else if (app === 'locked') h = lockedApp(dev);
+    else if (app === 'locked') h = lockedApp(dev, a2);
+    else if (app === 'set') h = setApp(dev);
+    else if (app === 'hid') h = hidApp(dev, a2);
     else if (app === 'er') h = erApp(dev);
     else if (app === 's6') h = s6App(dev);
     else return phone(dev, devHome(dev));
@@ -1490,8 +1534,8 @@
     [/금방울당\s*신도|신도\s*사랑방/, '#/S6/b/' + encodeURIComponent('신도 사랑방')],
     [/은행동\s*시장|상인회|한일\s*상회/, '#/S16'],
     [/남은\s*자리|namunjari/, '#/S1'], [/해원\s*일보|뉴스|신문/, '#/S5'], [/금방울/, '#/S6'], [/사내망|e-?office/, '#/S7'], [/도원\s*화학|dowon|dw\s*-?\s*[37]|세척액|세정제/, '#/S17'],
-    [/백과|위키|사전/, '#/S20'],
-    [/구름재/, '#/S19?q=' + encodeURIComponent('구름재')], [/뷰\s*튜브|viewtube|사건\s*파일|진실의\s*방|오늘의\s*미스터리/, '#/S19'],
+    [/럭키|백과|위키|사전/, '#/S20'],
+    [/구름재/, '#/S19?q=' + encodeURIComponent('구름재')], [/와글|wagle|뷰\s*튜브|viewtube|사건\s*파일|진실의\s*방|오늘의\s*미스터리/, '#/S19'],
     [/천명\s*그룹|천명건설|천명개발/, '#/S8'], [/사원증/, '#/S9'], [/하루글|늦은\s*편지/, '#/S11'], [/nare_nowhere/, '#/S4/u/nare_nowhere'], [/한컷|hancut/, '#/S4']
   ];
   var FIND_SITES = ['S1', 'S5', 'S6', 'S8', 'S9', 'S4', 'S11', 'S16', 'S17', 'S7'];
@@ -1675,8 +1719,8 @@
   }
   SK.S17 = { list: s17List, post: s17Post, shell: s17Shell };
 
-  // ── S19 뷰튜브 (가칭, 이름 [작가]) · 가상 동영상 사이트. 소리 없이 자막 ─────
-  var S19_CH = { '해원 사건파일': ['#c62828', 'vt_casefile'], '진실의 방': ['#4a148c', 'vt_truthroom'], '오늘의 미스터리': ['#1e3a5f', 'vt_mystery'] };
+  // ── S19 와글TV ([임시] 12-03, 옛 가칭 뷰튜브) · 가상 동영상 사이트. 소리 없이 자막 ─────
+  var S19_CH = { '해원 사건파일': ['#c62828', 'vt_casefile'], '진실의 방': ['#4a148c', 'vt_truthroom'], '오늘의 미스터리': ['#1e3a5f', 'vt_mystery'], '남은 오후': ['#6d6a5f', 'vt_daily'] };
   function s19Name(b) { return /\[작가\]/.test(b) ? tbd('채널 이름 · 작가') : esc(b); }
   function s19Topic(t) { var m = (t || '').match(/^\(주제\)\s*(.*)$/); return m ? tbd('제목 · 작가') + '<small class="vt-topic">주제: ' + esc(m[1]) + '</small>' : esc(t); }
   function s19Views(v) { v = +v || 0; return v >= 10000 ? (Math.round(v / 1000) / 10) + '만회' : v.toLocaleString() + '회'; }
@@ -1684,7 +1728,7 @@
   function s19Thumb(p, big) { var c = (S19_CH[p.b] || ['#555'])[0]; return '<span class="vt-thumb' + (big ? ' big' : '') + '" style="--vt:' + c + '"><i>▶</i><small>썸네일 그림 자리</small><em>' + (4 + (+hash(p.id) % 18)) + ':' + ('0' + (+hash(p.id + 's') % 60)).slice(-2) + '</em></span>'; }
   function s19Shell(active, body, title) {
     var chips = '<a href="#/S19"' + (!active ? ' class="on"' : '') + '>전체</a>' + (D.boards.S19 || []).map(function (b) { return '<a href="' + href('S19', 'b', b.name) + '"' + (active === b.name ? ' class="on"' : '') + '>' + s19Name(b.name) + '</a>'; }).join('');
-    return { html: '<header class="vt-h"><a class="vt-logo" href="#/S19"><b>▶</b>뷰튜브 <small>가칭</small></a><form class="vt-q" onsubmit="return false"><input placeholder="검색" disabled></form></header><nav class="vt-chips">' + chips + '</nav><main class="vt-main">' + body + '</main><footer class="vt-f">뷰튜브(가칭 · 이름은 작가) · 소리 없는 화면, 자막으로 봅니다</footer>', title: title || '뷰튜브' };
+    return { html: '<header class="vt-h"><a class="vt-logo" href="#/S19"><b>▶</b>와글TV</a><form class="vt-q" onsubmit="return false"><input placeholder="검색" disabled></form></header><nav class="vt-chips">' + chips + '</nav><main class="vt-main">' + body + '</main><footer class="vt-f">와글TV · 소리 없는 화면, 자막으로 봅니다</footer>', title: title || '와글TV' };
   }
   function s19Card(o) {
     var p = o.p;
@@ -1704,17 +1748,18 @@
   }
   function s19Post(p) {
     var more = sitePosts('S19', p.b).filter(function (o) { return o.p.id !== p.id; });
-    var body = p.x.trim() ? rich(p.x, p.id) : tbd();
+    var parts = p.x.split(/\n*\[자막\]\n/), desc = parts[0].trim(), subs = (parts[1] || '').trim();
+    var body = desc ? rich(desc, p.id) : tbd();
     return s19Shell(p.b, '<div class="vt-player">' + s19Thumb(p, 1) + '<span class="vt-mute">🔇 소리 없음 · 자막</span></div>' +
       '<div class="vt-info"><h1>' + s19Topic(p.t) + '</h1><p>조회수 ' + s19Views(p.v) + ' · ' + ymd(p.d) + '</p>' +
       '<div class="vt-row"><a href="' + href('S19', 'b', p.b) + '">' + s19Av(p.b) + '<b>' + s19Name(p.b) + '</b></a><button class="vt-sub" data-act="toast" data-msg="구독할 수 없습니다.">구독</button></div>' +
       '<details class="vt-box" open><summary>설명란</summary>' + body + '</details>' +
-      '<div class="vt-box"><b>자막</b>' + '<p>' + tbd('자막 한두 단락 · 작가') + '</p></div></div>' +
+      '<div class="vt-box"><b>자막</b>' + (subs ? subs.split(/\n{2,}/).map(function (x) { return '<p>' + esc(x).replace(/\n/g, '<br>') + '</p>'; }).join('') : '<p>' + tbd('자막 · 작가') + '</p>') + '</div></div>' +
       commentsHTML(p, { label: '댓글' }) + (more.length ? '<h2 class="vt-sec">이 채널의 다른 영상</h2><ul class="vt-list sm">' + more.map(s19Card).join('') + '</ul>' : ''), p.b);
   }
   SK.S19 = { list: s19List, post: s19Post, shell: s19Shell };
 
-  // ── S20 물음표 사전 (가칭) · 국어사전 형식의 낱말 사전 ─────
+  // ── S20 럭키백과 (12-03 작가 이름) · 국어사전 형식의 낱말 사전 ─────
   var WIKI = {}; (D.wiki || []).forEach(function (w) { WIKI[w.t] = w; });
   function wikiLink(t) { return WIKI[t] ? '<a class="wk-l" href="' + href('S20', 'w', t) + '">' + esc(t) + '</a>' : esc(t); }
   function wikiSense(m) { return esc(m).replace(/『([^』]+)』/g, '<span class="dc-f">『$1』</span>').replace(/≒(\S+?)\./g, '<span class="dc-syn">≒$1</span>.'); }
@@ -1725,9 +1770,9 @@
     return head + pos + senses + (full && w.see.length ? '<div class="dc-see"><b>참고 어휘</b> ' + w.see.map(wikiLink).join(', ') + '</div>' : '');
   }
   function wikiShell(body, title, q) {
-    return { html: '<header class="wk-h"><a class="wk-logo" href="#/S20"><b>?</b><span>물음표 사전<small>우리말 낱말 사전</small></span></a></header>' +
+    return { html: '<header class="wk-h"><a class="wk-logo" href="#/S20"><b>?</b><span>럭키백과<small>우리말 낱말 사전</small></span></a></header>' +
       '<form class="wk-q" onsubmit="location.hash=\'#/S20?q=\'+encodeURIComponent(this.q.value);return false"><input name="q" type="search" value="' + esc(q || '') + '" placeholder="낱말 검색" autocomplete="off"><button>검색</button></form>' +
-      '<main class="wk-main">' + body + '</main><footer class="wk-f">물음표 사전(가칭)</footer>', title: title || '물음표 사전' };
+      '<main class="wk-main">' + body + '</main><footer class="wk-f">럭키백과</footer>', title: title || '럭키백과' };
   }
   function wikiPage(parts, q) {
     var what = parts[1], arg = parts[2] ? decodeURIComponent(parts[2]) : '', all = (D.wiki || []).slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; });
@@ -1750,7 +1795,7 @@
     return wikiShell('<div class="wk-doc">' + (pick ? '<section class="dc-today"><small>오늘의 낱말</small>' + wikiEntry(pick, false) + '</section>' : '') +
       '<p class="wk-from">표제어 ' + all.length + '개 · 가나다순</p>' + Object.keys(groups).sort().map(function (k) {
         return '<section class="dc-idx"><h2>' + k + '</h2><p>' + groups[k].map(function (o) { return wikiLink(o.t); }).join(' · ') + '</p></section>';
-      }).join('') + '</div>', '물음표 사전');
+      }).join('') + '</div>', '럭키백과');
   }
 
 
@@ -1903,10 +1948,12 @@
     } else if (act === 'share-close') { e.preventDefault(); closeSheet();
     } else if (act === 'play') { e.preventDefault(); toast('파일을 재생할 수 없습니다. (손상된 파일)');
     } else if (act === 'gm-all') {
-      e.preventDefault(); ['S12', 'S13', 'S14', 'S15', 'S18', 'S3F'].forEach(function (d) { st.open[d] = true; }); save(); toast('휴대폰과 보안 폴더를 모두 열었습니다.'); route();
+      e.preventDefault(); ['S12', 'S13', 'S14', 'S15', 'S18', 'S3F', 'S13F'].forEach(function (d) { st.open[d] = true; }); save(); toast('휴대폰과 보안 폴더를 모두 열었습니다.'); route();
     } else if (act === 'gm-att') {
       e.preventDefault(); st.first = st.first || {}; st.first.S13 = Date.now() - 16 * 60 * 1000; save(); toast('첨부 4를 받았습니다.'); route();
     } else if (act === 'gm-out') { e.preventDefault(); try { sessionStorage.removeItem(GM_KEY); } catch (x) { } route();
+    } else if (act === 'lk-yes') { e.preventDefault(); st.lkwarn = (st.lkwarn || 0) + 1; save(); route();
+    } else if (act === 'lk-no') { e.preventDefault(); st.lkwarn = 0; save(); location.hash = href(a.dataset.dev);
     } else if (act === 'toast') { e.preventDefault(); toast(a.dataset.msg || '');
     } else if (act === 'fav') {
       e.preventDefault();

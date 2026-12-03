@@ -214,7 +214,7 @@ def build():
         if m:
             accounts[m.group(1)] = {"s": site, "h": hashes(m.group(1), m.group(2))}
             continue
-        m = re.match(r"^(S1[2-58]A?) PIN (\d{4}|\d{8})$", acct)  # 4의 인물별 휴대폰 잠금 (시트 로그인 탭)
+        m = re.match(r"^(S1[2-58][AF]?) PIN (\d{4}|\d{8})$", acct)  # 4의 인물별 휴대폰 잠금 (시트 로그인 탭)
         if m:
             devices[m.group(1)] = {"k": "pin", "h": secret(m.group(1), m.group(2))}
             continue
@@ -222,7 +222,7 @@ def build():
             m = re.search(r"입력값\s*(\S+)", r["비밀번호를 아는 경로"])
             if m:
                 devices["S3F"] = {"k": "word", "h": secret("S3F", m.group(1))}
-    for need in ("S3F", "S12", "S13", "S14", "S15", "S15A", "S18"):
+    for need in ("S3F", "S12", "S13", "S13F", "S14", "S15", "S15A", "S18"):
         if need not in devices:
             sys.exit(f"로그인 탭에서 {need} 잠금 정보를 찾지 못했습니다")
 
@@ -242,7 +242,7 @@ def build():
     gm_rows = []
     for r in rows("logins"):
         acct = r["계정"]
-        m = re.match(r"^(S1[2-58]A?) PIN (\d+)$", acct)
+        m = re.match(r"^(S1[2-58][AF]?) PIN (\d+)$", acct)
         if m:
             gm_rows.append(["휴대폰", r["누가 열 수 있나"], m.group(1), m.group(2), r["비밀번호를 아는 경로"]])
         elif acct.startswith("S3 보안 폴더"):
@@ -258,7 +258,7 @@ def build():
     bundle = {
         "now": NOW, "sites": sites, "boards": boards, "users": users, "posts": posts,
         "comments": comments, "messages": messages, "ads": ads,
-        # S20 물음표 사전(가칭): 설정서에 나오는 낱말 사전 (국어사전 형식, 시트 '사전' 탭)
+        # S20 럭키백과: 설정서에 나오는 낱말 사전 (국어사전 형식, 시트 '사전' 탭)
         "wiki": [{"t": r["표제어"], "o": r["원어"], "p": r["품사"], "f": r["분야"], "m": [x for x in r["뜻풀이"].split("\n") if x.strip()], "see": [x.strip() for x in r["참고 어휘"].split(",") if x.strip()], "n": r["차수"]} for r in rows("wiki")],
         "auth": {"salt": SALT, "accounts": accounts, "devices": devices, "auto": autologin}, "gm": gm,
     }

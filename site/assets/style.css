@@ -1206,3 +1206,28 @@ body.in-web #app { padding-top: 46px; }
 .dc-list b { color: #1a3d7c; } .dc-list small { color: #666; } .dc-list span { display: block; font-size: 13px; color: #54595d; }
 .d-bar .d-home { margin-left: 8px; font-size: 18px; color: inherit; text-decoration: none; opacity: .75; }
 .web-note { font-size: 12.5px; color: #888; padding: 6px 16px; }
+
+/* 별꽃 잠긴 폴더 「다 정리한 것」: 경고창 네 번 → 연기처럼 걷히며 열림 [임시 12-03] */
+.vault .pl-hint { font-size: 13px; color: #778; margin: 6px 0 0; }
+.lk-dim { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(0, 0, 0, .45); animation: lkIn .25s; }
+.lk-alert { width: 78%; background: #fff; border-radius: 16px; overflow: hidden; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+.lk-alert p { margin: 0; padding: 22px 18px; font-size: 15px; line-height: 1.6; }
+.lk-alert div { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #e5e5e5; }
+.lk-alert button { padding: 13px 0; border: 0; background: none; font: inherit; font-size: 15px; color: #2a62c9; }
+.lk-alert button + button { border-left: 1px solid #e5e5e5; font-weight: 700; color: #c62828; }
+.lk-full { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 24px; background: #0b0b12; color: #f3f3f3; text-align: center; animation: lkIn .8s; }
+.lk-full p { font-size: 24px; font-weight: 700; line-height: 1.5; }
+.lk-full div { display: flex; gap: 12px; }
+.lk-open { animation: lkSmoke 2.6s ease-out both; }
+@keyframes lkIn { from { opacity: 0; } }
+@keyframes lkSmoke { 0% { opacity: 0; filter: blur(14px) grayscale(1); transform: scale(1.04); } 60% { opacity: .7; filter: blur(4px) grayscale(.6); } 100% { opacity: 1; filter: none; transform: none; } }
+.set-l li { display: flex; justify-content: space-between; gap: 12px; padding: 13px 16px; border-bottom: 1px solid #f2f2f2; font-size: 15px; }
+.set-l li span { color: #888; }
+.set-l li.set-sub { padding-top: 0; font-size: 12.5px; border-bottom-color: #e8e8e8; }
+
+/* 외골수 숨긴 폴더: '열지 마.' 메모를 열면 빨간 글씨가 쏟아진다 [임시 12-03] */
+.hid-flood { position: absolute; inset: 0; z-index: 20; overflow: hidden; background: rgba(10, 0, 0, .0); animation: hidBg 3.6s forwards; }
+.hid-flood span { position: absolute; color: #d10000; font-weight: 800; white-space: nowrap; opacity: 0; transform: scale(1.6) rotate(-4deg); animation: hidW .35s forwards; text-shadow: 0 0 6px rgba(255, 0, 0, .4); }
+.hid-flood .btn { z-index: 2; box-shadow: 0 4px 18px rgba(0,0,0,.6); position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); opacity: 0; animation: lkIn .6s 4s forwards; background: #fff; color: #900; }
+@keyframes hidBg { to { background: rgba(10, 0, 0, .82); } }
+@keyframes hidW { to { opacity: 1; transform: none; } }
