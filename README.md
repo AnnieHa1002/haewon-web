@@ -11,7 +11,7 @@
 <!-- QR:START -->
 | 사이트 | QR | 주소 |
 | --- | --- | --- |
-| 진행 화면 (타이머·향·소리) — **테이블 가운데 노트북·태블릿용** | <img src="qr/stage.svg" width="140" alt="진행 화면 (타이머·향·소리) QR"> | `https://annieha1002.github.io/haewon-web/stage.html` |
+| 진행 화면 (타이머·향·소리) — **상담 포스터 뒷면 오른쪽 단, 진행표 바로 밑 (25mm 안팎)** | <img src="qr/stage.svg" width="140" alt="진행 화면 (타이머·향·소리) QR"> | `https://annieha1002.github.io/haewon-web/stage.html` |
 | S2 송은혜의 휴대폰 — **보관함 꾸러미의 '제비의 휴대폰' 카드에 인쇄** | <img src="qr/s2.svg" width="140" alt="S2 송은혜의 휴대폰 QR"> | `https://annieha1002.github.io/haewon-web/#/S2` |
 | 하늘바라기의 휴대폰 (번호 0717) — **하늘바라기 설정지 「지금, 여기」 첫 쪽에 인쇄** | <img src="qr/phone-haneul.svg" width="140" alt="하늘바라기의 휴대폰 (번호 0717) QR"> | `https://annieha1002.github.io/haewon-web/#/haneul` |
 | 별꽃의 휴대폰 (번호 5050) — **별꽃 설정지 「지금, 여기」 첫 쪽에 인쇄** | <img src="qr/phone-byeolkkot.svg" width="140" alt="별꽃의 휴대폰 (번호 5050) QR"> | `https://annieha1002.github.io/haewon-web/#/byeolkkot` |
@@ -19,7 +19,7 @@
 | 가우디의 휴대폰 (번호 1998) — **가우디 설정지 「지금, 여기」 첫 쪽에 인쇄** | <img src="qr/phone-gaudi.svg" width="140" alt="가우디의 휴대폰 (번호 1998) QR"> | `https://annieha1002.github.io/haewon-web/#/gaudi` |
 | 바름의 휴대폰 (잠금 2008-10-25) — **3막 천 가방 '가방 8 · 바름의 휴대폰' 카드에 인쇄** | <img src="qr/phone-barum.svg" width="140" alt="바름의 휴대폰 (잠금 2008-10-25) QR"> | `https://annieha1002.github.io/haewon-web/#/barum` |
 | S3 이다음의 휴대폰 — **외골수 카드 1에 인쇄** | <img src="qr/s3.svg" width="140" alt="S3 이다음의 휴대폰 QR"> | `https://annieha1002.github.io/haewon-web/#/S3` |
-| 엔딩북 (투표 뒤) — **진행 화면 마지막 구간의 '엔딩북 열기'와 같은 곳. 종이 엔딩북 대신 쓸 때만 인쇄** | <img src="qr/ending.svg" width="140" alt="엔딩북 (투표 뒤) QR"> | `https://annieha1002.github.io/haewon-web/ending/` |
+| 엔딩북 (투표 뒤) — **엔딩북 QR 카드(63×88mm) 앞면. 진행 카드 F 바로 아래에 엎어 둔다** | <img src="qr/ending.svg" width="140" alt="엔딩북 (투표 뒤) QR"> | `https://annieha1002.github.io/haewon-web/ending/` |
 | 기록 지우기 — **진행 화면 메뉴에 있음. 다음 팀 전에 기기마다 찍기** | <img src="qr/reset.svg" width="140" alt="기록 지우기 QR"> | `https://annieha1002.github.io/haewon-web/#/reset` |
 <!-- QR:END -->
 
