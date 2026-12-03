@@ -392,12 +392,12 @@
   var S1_TAG = { '공지': '공지', '자유게시판': '자유', '천명타워 유족방': '천명타워', '잊어도 될까요': '토론', '산재·사고 유족방': '산재' };
   function s1Shell(active, body, title) {
     var me = sess('S1');
-    var h = '<header class="s1-h"><a class="s1-logo" href="#/S1"><img src="img/brand/namunjari_white.png" alt="남은자리"></a><span class="s1-tag">떠난 사람의 자리를 지키는 사람들</span>' +
+    var h = '<header class="s1-h"><a class="s1-logo" href="#/S1"><img src="img/brand/namunjari_white.png" alt=""><span>남은자리<small>떠난 사람의 자리를 지키는 사람들</small></span></a>' +
       '<a class="s1-acct" href="' + href('S1', me ? 'me' : 'login') + '">' + (me ? esc(nick(me)) + ' 님' : '로그인') + '</a></header>' +
-      adSlot('S1', 'top', NOW, active) +
-      '<nav class="tabs s1-tabs"><a href="#/S1"' + (active === '' ? ' class="on"' : '') + '>전체글</a>';
-    D.boards.S1.forEach(function (b) { h += '<a href="' + href('S1', 'b', b.name) + '"' + (active === b.name ? ' class="on"' : '') + '>' + esc(b.name) + '</a>'; });
-    h += '<a href="' + href('S1', 'msg') + '"' + (active === 'msg' ? ' class="on"' : '') + '>쪽지함</a></nav>';
+      '<nav class="s1-tabs" aria-label="남은자리 게시판"><a href="#/S1"' + (active === '' ? ' aria-current="page"' : '') + '>전체글</a>';
+    D.boards.S1.forEach(function (b) { h += '<a href="' + href('S1', 'b', b.name) + '"' + (active === b.name ? ' aria-current="page"' : '') + '>' + esc(b.name) + '</a>'; });
+    h += '<a href="' + href('S1', 'msg') + '"' + (active === 'msg' ? ' aria-current="page"' : '') + '>쪽지함</a></nav>' +
+      adSlot('S1', 'top', NOW, active);
     return { html: h + '<main class="s1-main">' + body + '</main>' + adSlot('S1', 'bottom', NOW) + '<footer class="s1-f">남은자리 · 운영 남은자리지기 · 회원 ' + num(3184) + '명<br>고인과 유족을 평가하는 글은 경고 없이 삭제됩니다.</footer>', title: title || '남은자리' };
   }
   function s1Row(o, withTag) {
@@ -419,7 +419,8 @@
     }
     var desc = board ? (D.boards.S1.find(function (b) { return b.name === board; }) || {}).desc : '';
     var rows = slice(all, page).map(function (o) { return s1Row(o, !board); });
-    var body = (desc ? '<p class="bdesc">' + esc(desc) + '</p>' : '') + pinned + '<ul class="s1-list">' + withMidAds('S1', rows, 6, board + page) + '</ul>' +
+    var body = '<h1 class="s1-board-title">' + esc(board || '전체글') + '</h1>' +
+      (desc ? '<p class="bdesc">' + esc(desc) + '</p>' : '') + pinned + '<ul class="s1-list">' + withMidAds('S1', rows, 6, board + page) + '</ul>' +
       pager(all.length, page, board ? href('S1', 'b', board) : '#/S1', {}) + searchForm('S1', '', '제목·내용·닉네임');
     return s1Shell(board || '', body, board || '남은자리');
   }
@@ -461,23 +462,26 @@
 
   // ── S5 해원일보 ─────────────────────────────────────────
   function s5Shell(active, body, d, title) {
-    var h = '<header class="s5-h"><div class="s5-date">' + kdate(NOW) + '</div><a class="s5-logo" href="#/S5"><img src="img/brand/haewon_ilbo_' + ((d || NOW) < '2000' ? '1999' : '2023') + '.png" alt="해원일보"></a><div class="s5-sub">解冤日報 · 해원의 내일을 기록합니다</div></header>' +
-      '<nav class="tabs s5-tabs"><a href="#/S5"' + (active === '' ? ' class="on"' : '') + '>홈</a>';
-    D.boards.S5.forEach(function (b) { h += '<a href="' + href('S5', 'b', b.name) + '"' + (active === b.name ? ' class="on"' : '') + '>' + esc(b.name) + '</a>'; });
-    h += '<a href="' + href('S5', 'search') + '"' + (active === 'search' ? ' class="on"' : '') + '>기사 검색</a></nav>';
+    var edition = d || NOW;
+    var h = '<header class="s5-h"><div class="s5-date"><time datetime="' + edition.slice(0, 10) + '">' + kdate(edition) + '</time>' +
+      '<a href="' + href('S5', 'search') + '"' + (active === 'search' ? ' aria-current="page"' : '') + '>기사 검색</a></div>' +
+      '<a class="s5-logo" href="#/S5"><img src="img/brand/haewon_ilbo_' + (edition < '2000' ? '1999' : '2023') + '.png" alt="해원일보"></a></header>' +
+      '<nav class="tabs s5-tabs" aria-label="해원일보 지면"><a href="#/S5"' + (active === '' ? ' aria-current="page"' : '') + '>홈</a>';
+    D.boards.S5.forEach(function (b) { h += '<a href="' + href('S5', 'b', b.name) + '"' + (active === b.name ? ' aria-current="page"' : '') + '>' + esc(b.name) + '</a>'; });
+    h += '</nav>';
     h += adSlot('S5', 'top', d || NOW, active);
     return { html: h + '<main class="s5-main">' + body + '</main>' + adSlot('S5', 'bottom', NOW) + '<footer class="s5-f">해원일보 · 해원시 중앙로 12 · 등록번호 해원 가00031<br>© 해원일보. 무단 전재 및 재배포 금지</footer>', title: title || '해원일보' };
   }
-  function s5Item(o, big) {
+  function s5Item(o, lead, summary) {
     var p = o.p, s = o.s, t = titleOf(p, s);
     if (s.k !== 'show') return '<li class="s5-it dim"><a href="' + href('S5', 'p', p.id) + '"><h3>' + esc(t) + '</h3><div class="s5-m">' + ymd(p.d) + '</div></a></li>';
-    return '<li class="s5-it' + (big ? ' big' : '') + '"><a href="' + href('S5', 'p', p.id) + '"><h3>' + esc(t) + '</h3>' +
-      (big ? '<p>' + esc(excerpt(s.body, 90)) + '</p>' : '') + '<div class="s5-m">' + esc(p.b) + ' · ' + ymd(p.d) + (commentCount(p, s) ? ' · 댓글 ' + commentCount(p, s) : '') + '</div></a></li>';
+    return '<li class="s5-it' + (lead ? ' lead' : '') + '"><a href="' + href('S5', 'p', p.id) + '"><h3>' + esc(t) + '</h3>' +
+      (lead || summary ? '<p>' + esc(excerpt(s.body, 90)) + '</p>' : '') + '<div class="s5-m">' + esc(p.b) + ' · ' + ymd(p.d) + (commentCount(p, s) ? ' · 댓글 ' + commentCount(p, s) : '') + '</div></a></li>';
   }
   function s5List(board, q) {
     var page = +q.p || 1, all = sitePosts('S5', board);
     var rows = slice(all, page).map(function (o, i) { return s5Item(o, i === 0 && page === 1); });
-    return s5Shell(board || '', (board ? '<h2 class="s5-sec">' + esc(board) + '</h2>' : '<h2 class="s5-sec">최신 기사</h2>') +
+    return s5Shell(board || '', '<h1 class="s5-sec">' + esc(board || '최신 기사') + '</h1>' +
       '<ul class="s5-list">' + withMidAds('S5', rows, 5, board + page) + '</ul>' + pager(all.length, page, board ? href('S5', 'b', board) : '#/S5', {}) + searchForm('S5', '', '기사 검색'));
   }
   function s5Search(q) {
@@ -491,7 +495,7 @@
       Object.keys(years).sort().map(function (y) { return '<a href="' + href('S5', 'search') + qs({ q: term, y: y }) + '"' + (year === y ? ' class="on"' : '') + '>' + y + '</a>'; }).join('') + '</div>';
     var body = '<h2 class="s5-sec">기사 아카이브</h2><p class="bdesc">1999년 이후 해원일보 기사를 검색할 수 있습니다.</p>' +
       '<form class="search" data-site="S5" data-route="search"><input name="q" type="search" value="' + esc(term) + '" placeholder="예: 천명타워, 화재, 낙뢰" enterkeyhint="search"><input type="hidden" name="y" value="' + esc(year) + '"><button>검색</button></form>' + chips +
-      '<p class="hits">' + (term ? '‘' + esc(term) + '’ ' : '') + '검색 결과 ' + hits.length + '건</p><ul class="s5-list">' + slice(hits, page).map(function (o) { return s5Item(o, true); }).join('') + '</ul>' +
+      '<p class="hits">' + (term ? '‘' + esc(term) + '’ ' : '') + '검색 결과 ' + hits.length + '건</p><ul class="s5-list">' + slice(hits, page).map(function (o) { return s5Item(o, false, true); }).join('') + '</ul>' +
       pager(hits.length, page, href('S5', 'search'), { q: term, y: year });
     return s5Shell('search', body);
   }
@@ -501,7 +505,7 @@
     if (s.k === 'blind' || s.k === 'del') body = '<div class="blind">' + BLIND_MSG + '<small>독자 기고 게시 원칙에 따라 노출이 중단되었습니다.</small></div>';
     else body = '<article class="post-x s5-x">' + rich(s.body, p.id) + '</article>';
     var mid = adsFor('S5', 'mid', p.d, p.id);
-    var h = '<div class="s5-ah"><div class="crumb">' + esc(p.b) + '</div><h1>' + esc(titleOf(p, s)) + '</h1><div class="s5-by">' + esc(nick(p.a)) + ' · 입력 ' + when(p.d) + '</div></div>' + body +
+    var h = '<div class="s5-ah"><div class="crumb"><a href="' + href('S5', 'b', p.b) + '">' + esc(p.b) + '</a></div><h1>' + esc(titleOf(p, s)) + '</h1><div class="s5-by">' + esc(nick(p.a)) + ' · 입력 ' + when(p.d) + '</div></div>' + body +
       (mid.length ? adHTML(mid[+hash(p.id) % mid.length].ad, 'ad-mid') : '') +
       commentsHTML(p, { label: '독자 댓글', empty: '첫 댓글을 남겨 주세요.' });
     return s5Shell(p.b, h, p.d, p.t);
@@ -600,13 +604,14 @@
   // ── S6 금방울당 ────────────────────────────────────────
   function s6Shell(active, body, title) {
     var me = sess('S6');
-    var h = '<header class="s6-h"><img class="s6-banner" src="img/brand/geumbangul_banner.png" alt=""><a class="s6-logo" href="#/S6"><img src="img/brand/geumbangul_color.png" alt="금방울당"></a><div class="s6-sub">금방울보살 · 신내림 38년 · 해원시 외곽</div>' +
-      '<div class="s6-mq"><span>★ 삼재풀이 · 천도재 · 재수굿 · 부적 · 망향 ★ 상담 예약은 회원 메시지함으로 ★ 하늘이 듣고 계십니다 ★ 상담 전화 0OO-OOO-OOOO ★</span></div></header>' +
-      adSlot('S6', 'top', NOW, active) + '<nav class="s6-nav">';
+    var h = '<header class="s6-h"><div class="s6-masthead"><a class="s6-logo" href="#/S6"><img src="img/brand/geumbangul_color.png" alt="금방울당"></a>' +
+      '<div class="s6-sub">금방울보살 · 신내림 38년 · 해원시 외곽</div></div>' +
+      '<p class="s6-services">삼재풀이 · 천도재 · 재수굿 · 부적 · 망향<br>상담 예약은 회원 메시지함으로 · 0OO-OOO-OOOO</p></header>' +
+      adSlot('S6', 'top', NOW, active) + '<nav class="s6-nav" aria-label="금방울당 메뉴">';
     D.boards.S6.forEach(function (b) {
       if (HIDDEN['S6/' + b.name]) return;
       var r = b.name === '회원 메시지함' ? href('S6', 'msg') : href('S6', 'b', b.name);
-      h += '<a href="' + r + '"' + (active === b.name || (active === 'msg' && b.name === '회원 메시지함') ? ' class="on"' : '') + '>' + esc(b.name) + '</a>';
+      h += '<a href="' + r + '"' + (active === b.name || (active === 'msg' && b.name === '회원 메시지함') ? ' aria-current="page"' : '') + '>' + esc(b.name) + '</a>';
     });
     h += '</nav><div class="s6-acct">' + (me ? '★ <b>' + esc(nick(me)) + '</b> 회원님 어서 오세요 · <a href="' + href('S6', 'me') + '">내 정보</a>' : '<a href="' + href('S6', 'login') + '">회원 로그인</a>') + '</div>';
     return { html: h + '<main class="s6-main">' + body + '</main>' + adSlot('S6', 'bottom', NOW) +
