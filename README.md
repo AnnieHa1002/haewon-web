@@ -86,6 +86,8 @@
 
 ## 사진
 
+아직 비어 있는 그림(배경·사진첩·썸네일)의 상세 의뢰서는 `docs/그림-의뢰서.md`.
+
 `site/assets/photos.js`에 글ID → 사진 파일을 적으면 그 글의 `[사진: …]` 자리가 사진으로 바뀐다. 적지 않은 글은 사진 설명 글로 보인다.
 제작 에셋은 `img/<글ID>.jpg`, `img/brand/`(로고), `img/avatar/`(프로필, `app.js`의 `AVATAR`), `img/icon/`(휴대폰 아이콘). 광고·회사 소개·한컷 둘러보기 사진은 Unsplash(`img/ad/`, `img/s4/`), 출처는 `site/img/CREDITS.md`.
 
