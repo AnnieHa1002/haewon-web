@@ -20,6 +20,7 @@ TARGETS = [
     ("phone-gaudi", "gaudi", "가우디의 휴대폰 (번호 1998) — **가우디 설정지 「지금, 여기」 첫 쪽에 인쇄**"),
     ("phone-barum", "barum", "바름의 휴대폰 (잠금 2008-10-25) — **3막 천 가방 '가방 8 · 바름의 휴대폰' 카드에 인쇄**"),
     ("s3", "S3", "S3 이다음의 휴대폰 — **외골수 카드 1에 인쇄**"),
+    ("ending", "ending/", "엔딩북 (투표 뒤) — **진행 화면 마지막 구간의 '엔딩북 열기'와 같은 곳. 종이 엔딩북 대신 쓸 때만 인쇄**"),
     ("reset", "reset", "기록 지우기 — **진행 화면 메뉴에 있음. 다음 팀 전에 기기마다 찍기**"),
 ]
 
@@ -27,7 +28,7 @@ out = os.path.join(ROOT, "qr")
 os.makedirs(out, exist_ok=True)
 rows = []
 for name, route, label in TARGETS:
-    url = BASE + (route if route.endswith(".html") else "#/" + route if route else "")
+    url = BASE + (route if route.endswith((".html", "/")) else "#/" + route if route else "")
     segno.make(url, error="m").save(os.path.join(out, name + ".svg"), scale=6, border=2)
     if name == "reset":  # 진행 화면 메뉴에 띄운다
         segno.make(url, error="m").save(os.path.join(ROOT, "site", "img", "qr-reset.svg"), scale=6, border=2)

@@ -45,9 +45,9 @@
     { bgm: 'final', act: '투표', what: '하나, 둘, 셋', sub: '화면을 두 번 누르면 하나, 둘, 셋', min: 1, smoke: .1, pulse: true, arm: 'vote', hold: true,
       snd: { rain: .25, thunder: .05, drone: .3, root: 46.25 },
       notice: ['투표', '하나, 둘, 셋에 동시에', '용의자는 손가락으로 가리킵니다. 자기 자신은 가리킬 수 없습니다.\n제비 스스로 한 일이라고 생각하면 하늘을 가리킵니다. 기권은 주먹을 쥡니다.\n준비되면 화면을 두 번 누르세요.'] },
-    { bgm: 'end', act: '엔딩북', what: '엔딩북을 읽습니다', min: 35, smoke: 0,
+    { bgm: 'end', act: '엔딩북', what: '엔딩북을 읽습니다', min: 35, smoke: 0, book: true,
       snd: { rain: .16, thunder: 0, drone: .18, root: 65.4, major: true },
-      notice: ['엔딩북', '결과가 나면 엔딩북을 여세요', '재투표도 동률이거나 모두 기권했다면 ‘그 밖의 경우’를 읽으세요.'] }
+      notice: ['엔딩북', '결과가 나면 엔딩북을 여세요', '화면 아래 ‘엔딩북 열기’를 누르면 투표 결과와 각자 고른 A·B를 묻고, 읽을 장면을 차례대로 펼쳐 줍니다.\n재투표도 동률이거나 모두 기권했다면 ‘그 밖의 경우’를 고르세요.'] }
   ];
   var TOTAL = PHASES.reduce(function (n, p) { return n + p.min * 60; }, 0);
   var NOTICE_MS = 14000;
@@ -289,6 +289,7 @@
     $('act').textContent = p.act;
     $('what').textContent = p.what;
     $('sub').textContent = sub;
+    $('book').hidden = !p.book;
     var c = $('clock');
     c.textContent = S.done || S.gated ? '00:00' : mmss(rem);
     c.classList.toggle('low', rem < 60 && !S.done);

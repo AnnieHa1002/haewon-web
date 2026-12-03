@@ -21,6 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/build.py
+      - run: python3 tools/build_ending.py
       - name: 한빛 엔딩북 (구글 문서 최신본)
         run: python3 tools/build_hanbit.py
         env:

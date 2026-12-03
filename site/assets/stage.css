@@ -71,3 +71,6 @@ button { font: inherit; }
 #panel .wipe { margin: 6px 0 12px; padding: 10px 12px; border: 1px solid #23252c; border-radius: 10px; font-size: 13px; color: var(--dim); }
 #panel .wipe summary { cursor: pointer; color: var(--ink); }
 #panel .wipe img { display: block; width: 180px; margin: 8px auto 0; background: #fff; border-radius: 6px; }
+
+/* 마지막 구간: 웹 엔딩북으로 (새 탭에서 열어 소리는 계속) */
+#book { pointer-events: auto; position: relative; z-index: 3; display: inline-block; margin-top: 2vh; border: 1px solid #8a6b3f; color: #f0d29d; background: rgba(20, 16, 11, .75); padding: 14px 34px; border-radius: 99px; font-family: var(--serif); font-size: clamp(16px, 2.2vw, 22px); letter-spacing: .12em; text-decoration: none; }
