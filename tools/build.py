@@ -237,6 +237,9 @@ def build():
             autologin.setdefault(r["사이트ID"], []).append([site, acct])
     # 시트에 없는 자동 로그인 (저장소 임시, 12-02): 별꽃 휴대폰에서 한컷은 자기 계정 wiro_c로 열린다
     autologin.setdefault("S13", []).append(["S4", "wiro_c"])
+    # 외골수 휴대폰에서 사내망(S7)은 자기 사번으로 열린다 (12-02 작가 확정, 설정지에서 사번·비밀번호는 뺌)
+    if ["S7", "DW11-0347"] not in autologin.get("S14", []):
+        autologin.setdefault("S14", []).append(["S7", "DW11-0347"])
 
     # 진행자 페이지(#/gm)의 번호표: GM 코드로만 풀리게 암호화한다(평문 번호는 배포 파일에 두지 않는다)
     gm_rows = []

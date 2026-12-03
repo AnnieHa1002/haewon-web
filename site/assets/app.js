@@ -1311,7 +1311,7 @@
   }
   function vaultLock() {
     var wait = lockedFor('S3F');
-    return '<form class="vault" data-vault="S3F"><div class="vault-ic">🔒</div><p>보안 폴더 비밀번호를 입력하세요.</p>' +
+    return '<form class="vault" data-vault="S3F"><div class="vault-ic">🔒</div><p>보안 폴더 비밀번호를 입력하세요.</p><p class="pl-hint">힌트: 봄, 바다</p>' +
       '<input name="pw" type="password" autocomplete="off" ' + (wait ? 'disabled placeholder="' + wait + '초 후에 다시 시도하세요"' : 'placeholder="비밀번호"') + '><button class="btn"' + (wait ? ' disabled' : '') + '>확인</button><p class="login-err" hidden></p></form>';
   }
   function vaultApp(dev, id) {
