@@ -1002,7 +1002,10 @@
     return sbar(dev) + '<div class="home ' + d.wall + ' p-lock"><div class="pl-clock">' + ptime(dev) + '</div><div class="pl-date">7월 24일 목요일</div>' + extra +
       '<form class="vault pl-form" data-vault="' + dev + '"><p>잠금 해제 번호 ' + (n === 8 ? '' : '네 자리') + '</p><input name="pw" type="password" inputmode="numeric" maxlength="' + (n === 8 ? 10 : 4) + '" autocomplete="off" ' +
       (wait ? 'disabled placeholder="' + wait + '초 후에 다시"' : 'placeholder="' + (n === 8 ? '••••-••-••' : '••••') + '"') + '><button class="btn"' + (wait ? ' disabled' : '') + '>열기</button><p class="login-err" hidden></p></form>' +
-      (d.tbd ? '<span class="wall-tbd">' + esc(d.tbd) + ' — 그림 자리</span>' : '') + '</div>';
+      wallpaperCaption(d) + '</div>';
+  }
+  function wallpaperCaption(dev) {
+    return dev.tbd ? '<span class="wall-tbd">' + esc(dev.tbd) + '</span>' : '';
   }
   function appIcon(dev, a) {
     var d = DEVS[dev], m = APP[a] || ['', '', '?'], label = m[0], to = href(dev, a), b = badge(dev, a), ic;
@@ -1038,7 +1041,7 @@
     var grid = d.apps.filter(function (a) { return dock.indexOf(a) < 0; });
     var folder = open && d.folders && d.folders[open] ? '<div class="fold-bg"><a class="fold-x" href="' + href(dev) + '" aria-label="닫기"></a><div class="fold"><b>' + esc(d.folders[open][0]) + '</b><div class="home-grid">' + d.folders[open][1].map(function (a) { return appIcon(dev, a); }).join('') + '</div></div></div>' : '';
     return sbar(dev) + '<div class="home ' + d.wall + (dev === 'S12' ? ' burn-' + Math.min(3, Math.floor((st.burn || 0) / 3)) : '') + '">' + widget(dev) + '<div class="home-grid">' + grid.map(function (a) { return appIcon(dev, a); }).join('') + '</div>' +
-      (dev === 'S2' ? caseHint() : '') + (d.tbd ? '<span class="wall-tbd">' + esc(d.tbd) + ' — 그림 자리</span>' : '') +
+      (dev === 'S2' ? caseHint() : '') + wallpaperCaption(d) +
       '<div class="dock">' + dock.map(function (a) { return appIcon(dev, a); }).join('') + '</div><a class="homebar" href="' + href(dev) + '" aria-label="홈"></a></div>' + folder;
   }
   function appBar(dev, title, back, right) {
@@ -1104,15 +1107,24 @@
     return appBar(dev, cname(dev, id), href(dev, 'doran'), pair) + html;
   }
   // 이다음 휴대폰(S3)과 외골수 휴대폰(S14) 나란히: 같은 대화방을 두 기기에서. 메시지마다 보낸 기기와 시각
-  function pairApp(dev) {
+  function pairApp(dev, view) {
+    var views = [['both', '나란히'], ['S14', '외골수'], ['S3', '이다음']];
+    view = views.some(function (v) { return v[0] === view; }) ? view : 'both';
     var list = D.messages.filter(function (m) { return m.s === 'S3' && (m.f === 'sojin_doran' || m.to === 'sojin_doran'); }).sort(byDate());
     function col(owner, name) {
-      return '<div class="pair-col"><div class="pair-h">' + name + '</div>' + list.map(function (m) {
+      return '<div class="pair-col' + (owner === 'next_stop' ? ' from-s3' : '') + '"><div class="pair-h">' + name + '</div>' + list.map(function (m) {
         var mine = m.f === owner, from = m.f === 'sojin_doran' ? '소진 휴대폰' : '이다음 휴대폰';
         return '<div class="pm ' + (mine ? 'me' : 'you') + '"><div class="bub">' + esc(m.x) + '</div><em>' + from + ' · ' + ymd(m.d) + ' ' + hm(m.d) + '</em></div>';
       }).join('') + '</div>';
     }
-    return appBar(dev, '나란히 보기', href(dev, 'doran', dev === 'S14' ? 'next_stop' : 'sojin_doran')) + '<div class="pair">' + col('sojin_doran', '외골수 휴대폰 · 다음이 ♥') + col('next_stop', '이다음 휴대폰 · 소진') + '</div>';
+    var tabs = '<nav class="pair-views" aria-label="대화 보기 방식">' + views.map(function (v) {
+      return '<a href="' + (v[0] === 'both' ? href(dev, 'pair') : href(dev, 'pair', v[0])) + '"' +
+        (v[0] === view ? ' aria-current="page"' : '') + '>' + v[1] + '</a>';
+    }).join('') + '</nav>';
+    return appBar(dev, '대화 비교', href(dev, 'doran', dev === 'S14' ? 'next_stop' : 'sojin_doran')) + tabs +
+      '<div class="pair' + (view === 'both' ? '' : ' single') + '">' +
+      (view !== 'S3' ? col('sojin_doran', '외골수 휴대폰 · 다음이 ♥') : '') +
+      (view !== 'S14' ? col('next_stop', '이다음 휴대폰 · 소진') : '') + '</div>';
   }
 
   // ── 문자 ─────
@@ -1150,7 +1162,12 @@
   }
   function photoApp(dev, id) {
     var b = DEVS[dev].board.photo;
-    if (id) return appBar(dev, '사진', href(dev, 'photo')) + '<div class="d-photo">' + rich(POST[id].x, POST[id].id) + '<div class="d-meta">' + esc(POST[id].t) + ' · ' + when(POST[id].d) + '</div></div>';
+    if (id && POST[id]) {
+      var p = POST[id], src = PHOTO[id];
+      return appBar(dev, '사진', href(dev, 'photo')) + '<div class="d-photo">' + rich(p.x, p.id) +
+        (src ? '<a class="photo-original" href="' + esc(src) + '" target="_blank" rel="noopener">원본 사진 열기 (새 탭)</a>' : '') +
+        '<div class="d-meta">' + esc(p.t) + ' · ' + when(p.d) + '</div></div>';
+    }
     var list = devPosts(dev, b).sort(byDate(1));
     return appBar(dev, b === '수첩 사진' ? '사진 · 수첩' : '사진') + (list.length ? '<div class="d-gal">' + list.map(function (p) {
       var bg = PHOTO[p.id] ? '#333 url(&quot;' + esc(PHOTO[p.id]) + '&quot;) center/cover' : 'linear-gradient(150deg,' + tint(p.id, 18, 72) + ',' + tint(p.id + 'g', 22, 52) + ')';
@@ -1490,10 +1507,16 @@
     return out.filter(function (h) { if (seenH[h]) return false; seenH[h] = 1; return true; });
   }
   function suggHTML(q) {
-    var list = suggest(q);
-    function label(h) { var s = h.replace(/^#\//, '').split('/')[0]; return (TILE[s] ? TILE[s][0] : s) + (/신도 사랑방/.test(decodeURIComponent(h)) ? ' · 신도 사랑방' : ''); }
-    return list.map(function (h) { return '<a href="' + h + '">' + esc(label(h)) + '<small>' + esc(SITE_URL[h.replace(/^#\//, '').split('/')[0]] || '') + '</small></a>'; }).join('') +
-      '<a href="#/find' + qs({ q: q.trim() }) + '">⌕ ‘' + esc(q.trim()) + '’ 검색</a>';
+    var primary = addrDestination(q), list = [primary].concat(suggest(q).filter(function (h) { return h !== primary; }));
+    var general = href('find') + qs({ q: q.trim() });
+    if (primary !== general) list.push(general);
+    return list.map(function (h) {
+      var target = parse(h), site = target.parts[0], name = TILE[site] ? TILE[site][0] : site;
+      var label = site === 'find' ? '전체 사이트에서 ‘' + q.trim() + '’ 검색'
+        : target.q.q ? name + '에서 ‘' + target.q.q + '’ 검색'
+        : name + (site === 'S20' && target.parts[2] ? ' · ' + target.parts[2] : target.parts[2] === '신도 사랑방' ? ' · 신도 사랑방' : '');
+      return '<a href="' + esc(h) + '">' + esc(label) + (site === 'find' ? '' : '<small>' + esc(SITE_URL[site] || '') + '</small>') + '</a>';
+    }).join('');
   }
 
   // ── 휴대폰 라우팅 ─────
@@ -1506,7 +1529,7 @@
     if (!app || (d.folders && d.folders[app])) return phone(dev, devHome(dev, app));
     var h;
     if (app === 'doran') h = doranApp(dev, a2);
-    else if (app === 'pair') h = pairApp(dev);
+    else if (app === 'pair') h = pairApp(dev, a2);
     else if (app === 'sms') h = smsApp(dev, a2);
     else if (app === 'mail') h = mailApp(dev, a2, a3);
     else if (app === 'memo') h = memoApp(dev, a2);
@@ -1538,15 +1561,18 @@
     [/구름재/, '#/S19?q=' + encodeURIComponent('구름재')], [/와글|wagle|뷰\s*튜브|viewtube|사건\s*파일|진실의\s*방|오늘의\s*미스터리/, '#/S19'],
     [/천명\s*그룹|천명건설|천명개발/, '#/S8'], [/사원증/, '#/S9'], [/하루글|늦은\s*편지/, '#/S11'], [/nare_nowhere/, '#/S4/u/nare_nowhere'], [/한컷|hancut/, '#/S4']
   ];
-  var FIND_SITES = ['S1', 'S5', 'S6', 'S8', 'S9', 'S4', 'S11', 'S16', 'S17', 'S7'];
+  var FIND_SITES = ['S1', 'S5', 'S6', 'S8', 'S9', 'S4', 'S11', 'S16', 'S17', 'S7', 'S19'];
   function addrBar(dev, q) {
     return '<form class="addr" data-addr="' + (dev || '') + '"><span>⌕</span><input name="q" type="search" value="' + esc(q || '') + '" placeholder="사이트 이름이나 낱말 (예: 해원일보)" enterkeyhint="go" autocomplete="off"></form>';
   }
-  function addrGo(text) {
-    var t = text.trim(); if (!t) return;
-    if (WIKI[t]) { location.hash = href('S20', 'w', t); return; }
+  function addrDestination(text) {
+    var t = text.trim();
+    if (Object.prototype.hasOwnProperty.call(WIKI, t)) return href('S20', 'w', t);
     var hit = ADDR.find(function (a) { return a[0].test(t.toLowerCase()); });
-    location.hash = hit ? hit[1] : '#/find' + qs({ q: t });
+    return hit ? hit[1] : href('find') + qs({ q: t });
+  }
+  function addrGo(text) {
+    if (text.trim()) location.hash = addrDestination(text);
   }
   function findPage(q) {
     var t = (q.q || '').trim(), only = q.s || '', groups = [], total = 0;
@@ -1725,10 +1751,10 @@
   function s19Topic(t) { var m = (t || '').match(/^\(주제\)\s*(.*)$/); return m ? tbd('제목 · 작가') + '<small class="vt-topic">주제: ' + esc(m[1]) + '</small>' : esc(t); }
   function s19Views(v) { v = +v || 0; return v >= 10000 ? (Math.round(v / 1000) / 10) + '만회' : v.toLocaleString() + '회'; }
   function s19Av(b, big) { var c = (S19_CH[b] || ['#555'])[0]; return '<span class="vt-av' + (big ? ' big' : '') + '" style="background:' + c + '">' + (/\[작가\]/.test(b) ? '?' : esc(b.charAt(0))) + '</span>'; }
-  function s19Thumb(p, big) { var c = (S19_CH[p.b] || ['#555'])[0]; return '<span class="vt-thumb' + (big ? ' big' : '') + '" style="--vt:' + c + '"><i>▶</i><small>썸네일 그림 자리</small><em>' + (4 + (+hash(p.id) % 18)) + ':' + ('0' + (+hash(p.id + 's') % 60)).slice(-2) + '</em></span>'; }
-  function s19Shell(active, body, title) {
+  function s19Thumb(p, big) { var c = (S19_CH[p.b] || ['#555'])[0]; return '<span class="vt-thumb' + (big ? ' big' : '') + '" style="--vt:' + c + '"><i aria-hidden="true">▶</i><em>' + (4 + (+hash(p.id) % 18)) + ':' + ('0' + (+hash(p.id + 's') % 60)).slice(-2) + '</em></span>'; }
+  function s19Shell(active, body, title, q) {
     var chips = '<a href="#/S19"' + (!active ? ' class="on"' : '') + '>전체</a>' + (D.boards.S19 || []).map(function (b) { return '<a href="' + href('S19', 'b', b.name) + '"' + (active === b.name ? ' class="on"' : '') + '>' + s19Name(b.name) + '</a>'; }).join('');
-    return { html: '<header class="vt-h"><a class="vt-logo" href="#/S19"><b>▶</b>와글TV</a><form class="vt-q" onsubmit="return false"><input placeholder="검색" disabled></form></header><nav class="vt-chips">' + chips + '</nav><main class="vt-main">' + body + '</main><footer class="vt-f">와글TV · 소리 없는 화면, 자막으로 봅니다</footer>', title: title || '와글TV' };
+    return { html: '<header class="vt-h"><a class="vt-logo" href="#/S19"><b>▶</b>와글TV</a><form class="vt-q" data-video-search><input type="search" name="q" aria-label="와글TV 검색" placeholder="영상 검색" value="' + esc(q || '') + '" enterkeyhint="search"><button>검색</button></form></header><nav class="vt-chips">' + chips + '</nav><main class="vt-main">' + body + '</main><footer class="vt-f">와글TV · 소리 없는 화면, 자막으로 봅니다</footer>', title: title || '와글TV' };
   }
   function s19Card(o) {
     var p = o.p;
@@ -1744,7 +1770,8 @@
       return s19Shell(board, '<div class="vt-banner" style="background:linear-gradient(120deg,' + c + ',#111)"></div><div class="vt-ch">' + s19Av(board, 1) + '<div><h1>' + s19Name(board) + '</h1><p>@' + ((S19_CH[board] || [, 'channel'])[1]) + ' · 구독자 ' + (/작가/.test(subs) ? tbd() : esc(subs.trim())) + ' · 동영상 ' + all.length + '개</p><p class="vt-desc">' + esc(desc) + '</p></div></div>' +
         '<button class="vt-sub" data-act="toast" data-msg="구독할 수 없습니다.">구독</button><h2 class="vt-sec">동영상</h2><ul class="vt-list">' + all.map(s19Card).join('') + '</ul>', board);
     }
-    return s19Shell('', (kw ? '<p class="vt-kw">‘' + esc(kw) + '’ 검색 결과 ' + all.length + '개</p>' : '') + '<ul class="vt-list">' + all.map(s19Card).join('') + '</ul>');
+    return s19Shell('', (kw ? '<p class="vt-kw">‘' + esc(kw) + '’ 검색 결과 ' + all.length + '개</p>' : '') + '<ul class="vt-list">' + all.map(s19Card).join('') + '</ul>' +
+      (kw && !all.length ? '<p class="vt-kw">일치하는 영상이 없습니다. 다른 제목이나 채널 이름으로 검색해 보세요.</p>' : ''), kw ? '와글TV 검색' : '', kw);
   }
   function s19Post(p) {
     var more = sitePosts('S19', p.b).filter(function (o) { return o.p.id !== p.id; });
@@ -1800,12 +1827,14 @@
 
 
   // ── 라우터 ─────────────────────────────────────────────
-  function parse() {
-    var raw = location.hash.replace(/^#\/?/, ''), qi = raw.indexOf('?'), q = {};
+  function parse(hash) {
+    var raw = (hash === undefined ? location.hash : hash).replace(/^#\/?/, ''), qi = raw.indexOf('?'), q = {};
     if (qi >= 0) { raw.slice(qi + 1).split('&').forEach(function (kv) { var a = kv.split('='); if (a[0]) q[a[0]] = decodeURIComponent((a[1] || '').replace(/\+/g, ' ')); }); raw = raw.slice(0, qi); }
     return { parts: raw.split('/').filter(Boolean).map(decodeURIComponent), q: q };
   }
   var curPhone = (function () { try { return sessionStorage.getItem('hw4-cur') || ''; } catch (e) { return ''; } })(); // 휴대폰 인터넷에서 연 사이트
+  var scrollEntries = new Map(), currentEntry, nextEntry = 0;
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   function route() {
     closeSheet();
     var r = parse(), parts = r.parts, q = r.q, site = parts[0], out;
@@ -1841,18 +1870,26 @@
       else if (what === 'c' && sk.company) out = sk.company(parts[2]);
     }
     if (!out) out = hub();
+    if (currentEntry) scrollEntries.set(currentEntry, window.scrollY);
+    var state = history.state || {};
+    var entry = state.hwScroll;
+    if (!scrollEntries.has(entry)) {
+      entry = ++nextEntry;
+      history.replaceState(Object.assign({}, state, { hwScroll: entry }), '');
+    }
+    currentEntry = entry;
     var app = document.getElementById('app');
     app.className = 'skin-' + (out.skin || site || 'hub');
     document.body.className = 'b-' + (out.skin === 'dev' ? 'dev' : (site || 'hub'));
     // 허브로 가는 버튼은 두지 않는다(허브로는 브라우저 뒤로 가기). 휴대폰에서 연 사이트만 휴대폰으로 돌아가는 버튼을 단다.
     // 휴대폰에서 연 사이트는 그 휴대폰의 인터넷 앱 안에서 보인다(위에 브라우저 막대)
-    var inWeb = curPhone && site !== curPhone && (SK[site] || site === 'find');
+    var inWeb = curPhone && site !== curPhone && (SK[site] || site === 'find' || site === 'S20');
     app.innerHTML = (inWeb ? webBar(curPhone, site) : '') + out.html;
     document.body.classList.toggle('in-web', !!inWeb);
     document.title = out.title ? out.title : (SITE[site] ? SITE[site].name : '홈');
-    window.scrollTo(0, 0);
-    // 메신저 대화방은 실제 앱처럼 가장 최근 메시지에서 연다
-    if (app.querySelector('.chat')) window.scrollTo(0, document.documentElement.scrollHeight);
+    // 처음 연 대화방은 최근 메시지에서 시작하고, 방문한 화면은 읽던 위치로 돌아간다.
+    var y = scrollEntries.get(entry);
+    window.scrollTo(0, y === undefined && app.querySelector('.chat') ? document.documentElement.scrollHeight : (y || 0));
     var cj = app.querySelector('.cal-jump .on'); if (cj) cj.parentNode.scrollLeft = cj.offsetLeft - cj.parentNode.offsetWidth / 2 + cj.offsetWidth / 2;
     clearInterval(route.dl);
     if (app.querySelector('[data-late]')) route.dl = setInterval(function () {
@@ -1903,6 +1940,12 @@
       var w = lockedFor(dev);
       if (w) { route(); toast(w + '초 동안 입력할 수 없습니다.'); return; }
       var er3 = f.querySelector('.login-err'); er3.hidden = false; er3.textContent = DEVS[dev] ? '번호가 맞지 않습니다.' : '비밀번호가 맞지 않습니다.'; f.pw.value = '';
+      return;
+    }
+    if (f.hasAttribute('data-video-search')) {
+      e.preventDefault();
+      var keyword = f.q.value.trim();
+      location.hash = href('S19') + (keyword ? qs({ q: keyword }) : '');
       return;
     }
     if (f.classList.contains('addr')) { e.preventDefault(); addrGo(f.q.value); return; }
@@ -2026,7 +2069,7 @@
   window.addEventListener('hashchange', route);
   // 휴대폰 홈에서 뒤로 가기를 눌러도 사이트를 빠져나가지 않게: 홈에 한 칸을 더 쌓아 둔다
   function atPhoneHome() { var p = parse().parts; return !!(DEVS[p[0]] && !p[1]); }
-  function guardHome() { try { if (atPhoneHome() && !(history.state && history.state.hw)) history.pushState({ hw: 1 }, '', location.href); } catch (e) { } }
+  function guardHome() { try { if (atPhoneHome() && !(history.state && history.state.hw)) history.pushState(Object.assign({}, history.state, { hw: 1 }), '', location.href); } catch (e) { } }
   window.addEventListener('popstate', function () { if (atPhoneHome()) setTimeout(guardHome, 0); });
   window.addEventListener('hashchange', guardHome);
   setTimeout(guardHome, 0);
