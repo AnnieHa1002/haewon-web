@@ -1035,7 +1035,7 @@
     var d = DEVS[dev], dock = dockOf(dev);
     var grid = d.apps.filter(function (a) { return dock.indexOf(a) < 0; });
     var folder = open && d.folders && d.folders[open] ? '<div class="fold-bg"><a class="fold-x" href="' + href(dev) + '" aria-label="닫기"></a><div class="fold"><b>' + esc(d.folders[open][0]) + '</b><div class="home-grid">' + d.folders[open][1].map(function (a) { return appIcon(dev, a); }).join('') + '</div></div></div>' : '';
-    return sbar(dev) + '<div class="home ' + d.wall + '">' + widget(dev) + '<div class="home-grid">' + grid.map(function (a) { return appIcon(dev, a); }).join('') + '</div>' +
+    return sbar(dev) + '<div class="home ' + d.wall + (dev === 'S12' ? ' burn-' + Math.min(3, Math.floor((st.burn || 0) / 3)) : '') + '">' + widget(dev) + '<div class="home-grid">' + grid.map(function (a) { return appIcon(dev, a); }).join('') + '</div>' +
       (dev === 'S2' ? caseHint() : '') + (d.tbd ? '<span class="wall-tbd">' + esc(d.tbd) + ' — 그림 자리</span>' : '') +
       '<div class="dock">' + dock.map(function (a) { return appIcon(dev, a); }).join('') + '</div><a class="homebar" href="' + href(dev) + '" aria-label="홈"></a></div>' + folder;
   }
@@ -1459,6 +1459,8 @@
     var d = DEVS[dev], app = parts[1], a2 = parts[2], a3 = parts[3];
     if (d.lock && !isOpen(dev)) return phone(dev, lockScreen(dev));
     if (!st.first || !st.first[dev]) { st.first = st.first || {}; st.first[dev] = Date.now(); save(); }
+    // 하늘바라기 폰: 앱에서 홈으로 돌아올 때마다 배경 부적 모서리가 그을려 간다 (스펙 5-4 ②, 12-03 작가 채택)
+    if (dev === 'S12') { if (app) { if (!st.s12in) { st.s12in = 1; save(); } } else if (st.s12in) { st.s12in = 0; st.burn = (st.burn || 0) + 1; save(); } }
     if (!app || (d.folders && d.folders[app])) return phone(dev, devHome(dev, app));
     var h;
     if (app === 'doran') h = doranApp(dev, a2);
