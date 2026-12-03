@@ -1228,6 +1228,7 @@ body.in-web #app { padding-top: 46px; }
 /* 외골수 숨긴 폴더: '열지 마.' 메모를 열면 빨간 글씨가 쏟아진다 [임시 12-03] */
 .hid-flood { position: absolute; inset: 0; z-index: 20; overflow: hidden; background: rgba(10, 0, 0, .0); animation: hidBg 3.6s forwards; }
 .hid-flood span { position: absolute; color: #d10000; font-weight: 800; white-space: nowrap; opacity: 0; transform: scale(1.6) rotate(-4deg); animation: hidW .35s forwards; text-shadow: 0 0 6px rgba(255, 0, 0, .4); }
-.hid-flood .btn { z-index: 2; box-shadow: 0 4px 18px rgba(0,0,0,.6); position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); opacity: 0; animation: lkIn .6s 4s forwards; background: #fff; color: #900; }
+.hid-flood .btn { z-index: 2; box-shadow: 0 4px 18px rgba(0,0,0,.6); position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); opacity: 0; animation: hidBtn .6s 3.6s forwards; background: #fff; color: #900; }
+@keyframes hidBtn { to { opacity: 1; } }
 @keyframes hidBg { to { background: rgba(10, 0, 0, .82); } }
 @keyframes hidW { to { opacity: 1; transform: none; } }
