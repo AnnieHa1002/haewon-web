@@ -998,14 +998,21 @@
   }
   function phone(dev, inner, inApp) {
     var d = DEVS[dev];
-    return { html: '<div class="phone dv p-' + dev + (d.size ? ' sz-' + d.size : '') + (inApp ? ' in' : '') + '">' + inner + (d.crack ? crackSVG() : '') + '</div>', title: d.title, skin: 'dev' };
+    var html = '<div class="phone dv p-' + dev + (d.size ? ' sz-' + d.size : '') + (inApp ? ' in' : '') + '">' + inner + (d.crack ? crackSVG() : '') + '</div>';
+    if (dev === 'S18' && !inApp) {
+      html = '<div class="bareum-case">' + html + '<div class="bareum-case-trim">' +
+        '<span class="bridge-sticker" role="img" aria-label="노란 케이스에 붙인 블록 다리 스티커"></span></div></div>';
+    }
+    return { html: html, title: d.title, skin: 'dev' };
   }
   function crackSVG() { return '<svg class="crack" viewBox="0 0 100 200" preserveAspectRatio="none"><path d="M78 0 L70 38 L84 61 L66 90 L72 120 M70 38 L52 44 L40 70 M84 61 L100 66 M66 90 L45 104 L30 140 L34 200 M72 120 L95 150" /></svg>'; }
   function lockScreen(dev) {
     var d = DEVS[dev], wait = lockedFor(dev), n = d.lock;
-    var extra = dev === 'S18' ? '<div class="lego-case"><span class="lego">🧱</span><p>노란 케이스 · 레고 다리 스티커</p></div><p class="pl-hint">잠금 힌트: 내 꿈이 생긴 날</p>' : '';
-    return sbar(dev) + '<div class="home ' + d.wall + ' p-lock"><div class="pl-clock">' + ptime(dev) + '</div><div class="pl-date">7월 24일 목요일</div>' + extra +
-      '<form class="vault pl-form" data-vault="' + dev + '"><p>잠금 해제 번호 ' + (n === 8 ? '' : '네 자리') + '</p><input name="pw" type="password" inputmode="numeric" maxlength="' + (n === 8 ? 10 : 4) + '" autocomplete="off" ' +
+    var hint = dev === 'S18' ? '<p class="pl-hint" id="bareum-pin-hint">잠금 힌트: 내 꿈이 생긴 날</p>' : '';
+    return sbar(dev) + '<div class="home ' + d.wall + ' p-lock"><div class="pl-clock">' + ptime(dev) + '</div><div class="pl-date">7월 24일 목요일</div>' +
+      '<form class="vault pl-form" data-vault="' + dev + '">' + hint + '<p>잠금 해제 번호 ' + (n === 8 ? '' : '네 자리') + '</p>' +
+      '<input name="pw" type="password" inputmode="numeric" maxlength="' + (n === 8 ? 10 : 4) + '" autocomplete="off" ' +
+      (hint ? 'aria-describedby="bareum-pin-hint" ' : '') +
       (wait ? 'disabled placeholder="' + wait + '초 후에 다시"' : 'placeholder="' + (n === 8 ? '••••-••-••' : '••••') + '"') + '><button class="btn"' + (wait ? ' disabled' : '') + '>열기</button><p class="login-err" hidden></p></form>' +
       wallpaperCaption(d) + '</div>';
   }

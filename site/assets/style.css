@@ -822,11 +822,49 @@ body.b-S11 { background: #ece6da; }
   background-image: linear-gradient(180deg, #152030b8, transparent 38%, #19202766 66%, #14191bd9), url(../img/S18-WALL.webp);
 }
 .w-lego .dock { background: #222728b8; }
-.lego-case { align-self: center; text-align: center; margin: 18px 0 0; color: #322400; padding: 4px 12px; border-radius: 12px; background: #f2c418; text-shadow: none; }
-.lego-case p { margin: 0 0 2px; font-size: 12px; }
-.lego-case .lego { font-size: 54px; display: block; }
 .pl-hint { text-align: center; font-size: 14px; color: #3b2b00; }
-.w-lego .pl-hint { margin: 8px 0; padding: 4px 10px; border-radius: 8px; background: #17191dd9; color: #fff; }
+.bareum-case {
+  --case-top: 8px;
+  --case-trim: 36px;
+  padding: var(--case-top) 8px 0;
+  border-radius: 25px;
+  background: linear-gradient(135deg, #efd469, #cfa52d);
+  box-shadow: inset 0 0 0 1px #ffe791, inset 0 2px 4px #fff5bc75;
+}
+.bareum-case .phone { border-radius: 18px 18px 14px 14px; background: #14191b; }
+.bareum-case .phone, .bareum-case .dv .home { min-height: calc(100vh - var(--case-top) - var(--case-trim)); }
+.bareum-case .dv .p-lock { padding-bottom: 32px; }
+.bareum-case-trim { display: flex; justify-content: flex-end; align-items: center; height: var(--case-trim); padding: 0 14px; }
+.bridge-sticker {
+  position: relative;
+  width: 48px;
+  height: 23px;
+  transform: rotate(-6deg);
+  border: 1px solid #fffef4;
+  border-radius: 6px;
+  background: #f8f5e6;
+  box-shadow: 0 1px 2px #715b3370;
+}
+.bridge-sticker::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  left: 4px;
+  height: 6px;
+  border-radius: 1px;
+  background: #345c7c;
+  box-shadow: inset 0 -2px #213b52;
+}
+.bridge-sticker::after {
+  content: "";
+  position: absolute;
+  inset: 3px 8px 2px;
+  background:
+    repeating-linear-gradient(90deg, #527f9e 0 4px, transparent 4px 7px) top left / 100% 3px no-repeat,
+    linear-gradient(90deg, #d17b3c 0 7px, transparent 7px calc(100% - 7px), #d17b3c calc(100% - 7px)) bottom / 100% 7px no-repeat;
+}
+.w-lego .pl-form .pl-hint { width: fit-content; margin: 0 auto 8px; padding: 4px 10px; border-radius: 8px; background: #17191dd9; color: #fff; }
 .plan-tbd { margin: 40px 18px; text-align: center; color: #666; line-height: 1.7; }
 .plan-tbd.light { color: #3b2b00; background: rgba(255, 255, 255, .5); border-radius: 18px; padding: 18px; }
 /* 인터넷 */
@@ -1289,8 +1327,6 @@ body.in-web #app { padding-top: 49px; }
 }
 
 @media (max-height: 650px) {
-  .dv .w-lego.p-lock { padding-top: 48px; padding-bottom: 24px; }
-  .w-lego .lego-case { margin-top: 10px; }
-  .w-lego .lego { font-size: 34px; }
+  .bareum-case .dv .p-lock { padding-top: 48px; padding-bottom: 24px; }
   .w-lego .pl-form { padding: 10px 0 16px; }
 }
