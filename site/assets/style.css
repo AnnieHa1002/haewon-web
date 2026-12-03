@@ -1045,11 +1045,17 @@ body.in-web #app { padding-top: 49px; }
 /* 연락처 */
 .d-book { list-style: none; margin: 0; padding: 4px 0 20px; }
 .d-book a { display: flex; align-items: center; gap: 12px; padding: 10px 16px; color: #222; text-decoration: none; border-bottom: 1px solid #f2f3f6; }
-.d-book i { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-style: normal; font-weight: 700; font-size: 16px; flex: none; }
+.d-book i, .d-contact i { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-style: normal; font-weight: 700; font-size: 16px; flex: none; }
 .d-book div { flex: 1; min-width: 0; }
 .d-book b { display: block; font-size: 15px; }
 .d-book small { color: #888; font-size: 12.5px; }
-.d-book span { opacity: .5; }
+.d-book span { color: #636a75; font-size: 20px; }
+.d-contact { display: grid; justify-items: center; gap: 8px; padding: 28px 16px; text-align: center; }
+.d-contact i { width: 58px; height: 58px; font-size: 23px; }
+.d-contact h1 { font-size: 22px; }
+.d-contact p { margin: 0; font-variant-numeric: tabular-nums; }
+.d-contact .d-contact-note { color: #555e6b; }
+.d-contact .btn { margin-top: 8px; min-height: 44px; }
 .sz-big .d-book b { font-size: 19px; } .sz-big .d-book small { font-size: 15px; } .sz-big .d-book i { width: 50px; height: 50px; font-size: 20px; }
 /* 광고 카드 */
 .ad-card { --ad: #5a4a20; display: flex; align-items: stretch; margin: 12px; background: #fff; border: 1px solid #e6e8ec; border-radius: 12px; overflow: hidden; color: #1f2430; text-decoration: none; position: relative; box-shadow: 0 2px 10px rgba(20, 30, 50, .06); }

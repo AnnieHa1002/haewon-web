@@ -1,6 +1,7 @@
 /* 글ID → 사진 파일 (site/ 기준 상대경로). 여기에 없는 글은 사진 설명 글로 보인다.
    [사진] 줄이 없는 글이면 본문 맨 위에 붙는다. 출처·라이선스는 site/img/CREDITS.md. */
 window.HW_PHOTOS = {
+  "S15-PHOTO-001": "img/S15-PHOTO-001.webp",
   "S4-X-J1": "img/s4/X-J1.jpg",
   "S4-X-J2": "img/s4/X-J2.jpg",
   "S4-X-K1": "img/s4/X-K1.jpg",

@@ -1057,8 +1057,8 @@
       (dev === 'S2' ? caseHint() : '') + wallpaperCaption(d) +
       '<div class="dock">' + dock.map(function (a) { return appIcon(dev, a); }).join('') + '</div><a class="homebar" href="' + href(dev) + '" aria-label="홈"></a></div>' + folder;
   }
-  function appBar(dev, title, back, right) {
-    return '<div class="d-bar"><a href="' + (back || href(dev)) + '" aria-label="뒤로">‹</a><b>' + esc(title) + '</b><span>' + (right || '') + (back ? '<a class="d-home" href="' + href(dev) + '" aria-label="휴대폰 홈">⌂</a>' : '') + '</span></div>';
+  function appBar(dev, title, back, right, backAction) {
+    return '<div class="d-bar"><a href="' + (back || href(dev)) + '" aria-label="뒤로"' + (backAction ? ' data-act="' + backAction + '"' : '') + '>‹</a><b>' + esc(title) + '</b><span>' + (right || '') + (back ? '<a class="d-home" href="' + href(dev) + '" aria-label="휴대폰 홈">⌂</a>' : '') + '</span></div>';
   }
   function inApp(dev, h) { return phone(dev, sbar(dev) + '<div class="d-app">' + h + '</div><a class="homebar in" href="' + href(dev) + '" aria-label="홈"></a>', true); }
 
@@ -1174,17 +1174,18 @@
     return '<div class="d-note"><h2>' + esc(p.t) + '</h2><div class="d-meta">' + when(p.d) + '</div>' + body + '</div>';
   }
   function photoApp(dev, id) {
-    var b = DEVS[dev].board.photo;
-    if (id && POST[id]) {
-      var p = POST[id], src = PHOTO[id];
-      return appBar(dev, '사진', href(dev, 'photo')) + '<div class="d-photo">' + rich(p.x, p.id) +
+    var b = DEVS[dev].board.photo, list = devPosts(dev, b).sort(byDate(1));
+    var p = list.find(function (photo) { return photo.id === id; });
+    if (p) {
+      var src = PHOTO[id];
+      return appBar(dev, '사진', href(dev, 'photo'), '', 'album-back') + '<div class="d-photo">' + rich(p.x, p.id) +
         (src ? '<a class="photo-original" href="' + esc(src) + '" target="_blank" rel="noopener">원본 사진 열기 (새 탭)</a>' : '') +
         '<div class="d-meta">' + esc(p.t) + ' · ' + when(p.d) + '</div></div>';
     }
-    var list = devPosts(dev, b).sort(byDate(1));
-    return appBar(dev, b === '수첩 사진' ? '사진 · 수첩' : '사진') + (list.length ? '<div class="d-gal">' + list.map(function (p) {
+    return appBar(dev, b === '수첩 사진' ? '사진 · 수첩' : '사진') + (list.length ? '<div class="d-gal" data-album="' + dev + '">' + list.map(function (p, i) {
       var bg = PHOTO[p.id] ? '#333 url(&quot;' + esc(PHOTO[p.id]) + '&quot;) center/cover' : 'linear-gradient(150deg,' + tint(p.id, 18, 72) + ',' + tint(p.id + 'g', 22, 52) + ')';
-      return '<a href="' + href(dev, 'photo', p.id) + '" style="background:' + bg + '"><span>' + (p.t ? esc(p.t) : '작가') + '</span></a>';
+      var label = p.t || '사진 ' + (i + 1);
+      return '<a href="' + href(dev, 'photo', p.id) + '" aria-label="' + esc(label) + '" style="background:' + bg + '"><span>' + esc(label) + '</span></a>';
     }).join('') + '</div>' : '<p class="d-empty">사진이 없습니다.</p>');
   }
   // 달력: 월 그리드. 날짜를 누르면 그날 일정, 일정을 누르면 글처럼 상세
@@ -1282,7 +1283,7 @@
     S15: [['애 엄마', '010-0596-2214', ''], ['바름이', '010-0910-4488', ''], ['금방울당', BANG, ''], ['설비 업체 사장', '010-0377-5050', ''],
       ['해원정신건강의학과', '055-0662-1200', ''], ['해원경찰서 형사과', '055-0112-3300', ''], ['정해솔 기자', '010-0743-9021', '해원일보'], ['도한결 의원실', '055-0300-2200', '']]
   };
-  function callApp(dev, tab) {
+  function callApp(dev, tab, contact) {
     var d = DEVS[dev], rows = [];
     if (d.board && d.board.call) rows = devPosts(dev, d.board.call).map(function (p) { return { who: p.t, line: p.x, d: p.d }; });
     devKind(dev, 'CALL').forEach(function (m) {
@@ -1291,18 +1292,31 @@
     });
     rows.sort(byDate(1));
     var recent = rows.length ? '<ul class="d-calls">' + rows.map(function (r) { return '<li><b>' + esc(r.who) + '</b><p>' + esc(r.line).replace(/\n/g, '<br>') + '</p><em>' + ymd(r.d) + '</em></li>'; }).join('') + '</ul>' : '<p class="d-empty">최근 기록이 없습니다.</p>';
-    var t = tab || (d.speed ? 'speed' : 'recent');
-    var tabs = '<div class="cal-tabs">' + (d.speed ? [['speed', '단축번호']] : []).concat([['recent', '최근 기록'], ['people', '연락처']]).map(function (x) { return '<a href="' + href(dev, 'call', x[0]) + '"' + (t === x[0] ? ' class="on"' : '') + '>' + x[1] + '</a>'; }).join('') + '</div>';
+    var sections = (d.speed ? [['speed', '단축번호']] : []).concat(dev === 'S14' ? [] : [['recent', '최근 기록']], [['people', '연락처']]);
+    var t = sections.some(function (x) { return x[0] === tab; }) ? tab : sections[0][0];
+    var tabs = sections.length > 1 ? '<nav class="cal-tabs" aria-label="전화">' + sections.map(function (x) {
+      return '<a href="' + href(dev, 'call', x[0]) + '"' + (t === x[0] ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '</a>';
+    }).join('') + '</nav>' : '';
     var speed = d.speed ? '<div class="speed"><a href="#" data-act="toast" data-msg="통화할 수 없습니다."><span class="sp-n">1</span><b>' + esc(d.speed) + '</b><i>📞</i></a></div>' : '';
     var book = (BOOK[dev] || []).slice(), known = {};
     book.forEach(function (c) { known[c[0]] = 1; });
     rows.forEach(function (r) { if (!known[r.who]) { known[r.who] = 1; book.push([r.who, '', '']); } });
     book.sort(function (a, b) { return a[0].replace(/[^가-힣a-z0-9]/gi, '') < b[0].replace(/[^가-힣a-z0-9]/gi, '') ? -1 : 1; });
+    function contactIcon(name) {
+      return '<i aria-hidden="true" style="background:' + tint(name, 40, 62) + '">' + esc(name.replace(/[^가-힣A-Za-z]/g, '').charAt(0)) + '</i>';
+    }
+    var selected = t === 'people' && book.find(function (c) { return c[0] === contact; });
+    if (selected) {
+      return appBar(dev, '연락처', href(dev, 'call', 'people')) + '<section class="d-contact">' + contactIcon(selected[0]) +
+        '<h1>' + esc(selected[0]) + '</h1><p>' + esc(selected[1] || '저장된 번호 없음') + '</p>' +
+        (selected[2] ? '<p class="d-contact-note">' + esc(selected[2]) + '</p>' : '') +
+        '<button type="button" class="btn" data-act="toast" data-msg="통화할 수 없습니다.">전화 걸기</button></section>';
+    }
     var people = '<ul class="d-book">' + book.map(function (c) {
-      return '<li><a href="#" data-act="toast" data-msg="통화할 수 없습니다."><i style="background:' + tint(c[0], 40, 62) + '">' + esc(c[0].replace(/[^가-힣A-Za-z]/g, '').charAt(0)) + '</i><div><b>' + esc(c[0]) + '</b>' +
-        (c[1] || c[2] ? '<small>' + esc([c[1], c[2]].filter(Boolean).join(' · ')) + '</small>' : '') + '</div><span>📞</span></a></li>';
+      return '<li><a href="' + href(dev, 'call', 'people', c[0]) + '">' + contactIcon(c[0]) + '<div><b>' + esc(c[0]) + '</b>' +
+        (c[1] || c[2] ? '<small>' + esc([c[1], c[2]].filter(Boolean).join(' · ')) + '</small>' : '') + '</div><span aria-hidden="true">›</span></a></li>';
     }).join('') + '</ul>';
-    return appBar(dev, '전화') + tabs + (t === 'speed' ? speed : t === 'recent' ? recent : people);
+    return appBar(dev, dev === 'S14' ? '연락처' : '전화') + tabs + (t === 'speed' ? speed : t === 'recent' ? recent : people);
   }
 
   // ── 녹음: 소리 없이 자막. 재생 바가 움직이며 자막이 한 줄씩 ─────
@@ -1553,7 +1567,7 @@
     else if (app === 'memo') h = memoApp(dev, a2);
     else if (app === 'photo') h = photoApp(dev, a2);
     else if (app === 'cal') h = calApp(dev, a2, a3);
-    else if (app === 'call') h = callApp(dev, a2);
+    else if (app === 'call') h = callApp(dev, a2, a3);
     else if (app === 'rec') h = recApp(dev, a2);
     else if (app === 'vrec') h = recApp(dev, a2, true);
     else if (app === 'web') h = webApp(dev, a2);
@@ -1889,14 +1903,18 @@
     }
     if (!out) out = hub();
     if (currentEntry) scrollEntries.set(currentEntry, window.scrollY);
+    var app = document.getElementById('app');
+    var album = app.querySelector('[data-album]');
     var state = history.state || {};
     var entry = state.hwScroll;
     if (!scrollEntries.has(entry)) {
       entry = ++nextEntry;
-      history.replaceState(Object.assign({}, state, { hwScroll: entry }), '');
+      history.replaceState(Object.assign({}, state, {
+        hwScroll: entry,
+        albumBack: !!(album && album.dataset.album === site && parts[1] === 'photo' && parts[2])
+      }), '');
     }
     currentEntry = entry;
-    var app = document.getElementById('app');
     app.className = 'skin-' + (out.skin || site || 'hub');
     document.body.className = 'b-' + (out.skin === 'dev' ? 'dev' : (site || 'hub'));
     // 허브로 가는 버튼은 두지 않는다(허브로는 브라우저 뒤로 가기). 휴대폰에서 연 사이트만 휴대폰으로 돌아가는 버튼을 단다.
@@ -1984,7 +2002,9 @@
     if (!a) return;
     if (a.dataset.ext) { e.preventDefault(); toast('외부 페이지로 연결할 수 없습니다.'); return; }
     var act = a.dataset.act;
-    if (act === 'logout') { e.preventDefault(); delete st.sess[skey(a.dataset.site)]; save(); location.hash = '#/' + a.dataset.site; route(); }
+    if (act === 'album-back' && history.state && history.state.albumBack && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault(); history.back();
+    } else if (act === 'logout') { e.preventDefault(); delete st.sess[skey(a.dataset.site)]; save(); location.hash = '#/' + a.dataset.site; route(); }
     else if (act === 'reset') {
       if (confirm('이 기기의 로그인과 잠금 해제 기록을 모두 지울까요? (다음 게임 전에 누르세요)')) wipe();
 
