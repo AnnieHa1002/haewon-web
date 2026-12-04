@@ -956,7 +956,7 @@
   // ── 휴대폰 일곱 대 ──────────────────────────────────────
   // 기준: 원고 「휴대폰 화면 스펙 · 빌드용」 탭(12-02 새 판). 글은 시트, 화면 모양·여는 조건은 스펙.
   // 홈 = 위젯 한 줄 + 앱 격자 + 아래 고정 줄(독). 독은 전화·도란·인터넷·사진, 없는 앱은 다음 앱으로 채운다.
-  // 상태 표시줄 시각 [임시 12-03]: 4막 마지막 기록(S6-MSG-045, 20:47) 뒤인 20:58에서 시작해, 그 휴대폰을 처음 연 뒤 흐른 만큼 간다
+  // 상태 표시줄 시각 (12-03): 4막 마지막 기록(S6-MSG-045, 20:47) 뒤인 20:58에서 시작해, 그 휴대폰을 처음 연 뒤 흐른 만큼 간다
   var PHONE_T0 = 20 * 60 + 58;
   function ptime(dev) { var t0 = st.first && st.first[dev], m = (PHONE_T0 + (t0 ? Math.floor((Date.now() - t0) / 60000) : 0)) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); }
   var PHONE_DATE = '7월 24일 (목)';
@@ -1384,7 +1384,7 @@
     return appBar(dev, '보안 폴더') + '<div class="d-sec">녹음</div>' + recApp(dev, null, true).replace(/^<div class="d-bar">[\s\S]*?<\/div>/, '') +
       '<div class="d-sec">메모</div><ul class="d-notes">' + memos.map(function (p) { return '<li><a href="' + href(dev, 'vault', p.id) + '"><b>' + esc(p.t) + '</b><p>' + esc(excerpt(p.x, 40)) + '</p><em>' + ymd(p.d) + '</em></a></li>'; }).join('') + '</ul>';
   }
-  // 별꽃 잠긴 폴더 「다 정리한 것」 [임시 12-03]: 번호(S13F) → 경고창 네 번 → 연기처럼 걷히며 열린다. 안의 글은 시트 '잠긴 폴더' 게시판 [작가]
+  // 별꽃 잠긴 폴더 「다 정리한 것」 (12-03): 번호(S13F) → 경고창 네 번 → 연기처럼 걷히며 열린다. 안의 글은 시트 '잠긴 폴더' 게시판 [작가]
   var LK_WARN = ['지금 열어 봐도 괜찮겠어?', '왜 잠갔는지 기억 안 나?<br>잊고 싶어 했잖아.', '다시 보면,<br>또 보고 싶어질 텐데.', '위로야, 여기까지만 하자.<br>진짜 열어 볼 거야?'];
   var LK_TBD = ['나래 사진', '추억', '나래에게 있었던 일', '일기', '마지막 편지', '나래 녹음 (1)', '나래 녹음 (2)'];
   function lockedApp(dev, id) {
@@ -1405,12 +1405,12 @@
       return '<li><a href="' + href(dev, 'locked', p.id) + '"><b>' + esc(p.t || '') + '</b><p>' + esc(excerpt(p.x, 40)) + '</p><em>' + ymd(p.d) + '</em></a></li>';
     }).join('') : LK_TBD.map(function (t) { return '<li><a><b>' + esc(t) + '</b><p>' + tbd() + '</p></a></li>'; }).join('')) + '</ul></div>';
   }
-  // 별꽃 설정 앱 [임시 12-03]: 배경화면을 2023년 2월(나래가 떠난 달)에 사진에서 단색으로 바꿨다
+  // 별꽃 설정 앱 (12-03): 배경화면을 2023년 2월(나래가 떠난 달)에 사진에서 단색으로 바꿨다
   function setApp(dev) {
     return appBar(dev, '설정') + '<ul class="set-l"><li><b>배경화면</b><span>단색 · 짙은 남색</span></li><li class="set-sub"><span>2023년 2월 13일 변경</span><span>이전: 사진</span></li>' +
       '<li><b>잠금 화면</b><span>번호 네 자리</span></li><li><b>배터리</b><span>' + (DEVS[dev].bat || '') + '%</span></li><li><b>휴대폰 정보</b><span>별꽃의 휴대폰</span></li></ul>';
   }
-  // 외골수 숨긴 폴더 [임시 12-03]: 메모 '열지 마.'(S14-MEMO-009)를 누르면 빨간 글씨가 쏟아진 뒤 열린다
+  // 외골수 숨긴 폴더 (12-03): 메모 '열지 마.'(S14-MEMO-009)를 누르면 빨간 글씨가 쏟아진 뒤 열린다
   var HID_MEMO = 'S14-MEMO-009';
   var HID_WORDS = ['싫어', '죽어', '열지 마', '씨발', '꺼져', '건드리지 마', '우리 사랑을 왜 찢어 놔', '죽어버려'];
   function hidFlood(dev) {
@@ -1796,7 +1796,7 @@
   }
   SK.S17 = { list: s17List, post: s17Post, shell: s17Shell };
 
-  // ── S19 와글TV ([임시] 12-03, 옛 가칭 뷰튜브) · 가상 동영상 사이트. 소리 없이 자막 ─────
+  // ── S19 와글TV (12-03, 옛 가칭 뷰튜브) · 가상 동영상 사이트. 소리 없이 자막 ─────
   var S19_CH = { '해원 사건파일': ['#c62828', 'vt_casefile'], '진실의 방': ['#4a148c', 'vt_truthroom'], '오늘의 미스터리': ['#1e3a5f', 'vt_mystery'], '남은 오후': ['#6d6a5f', 'vt_daily'] };
   function s19Name(b) { return /\[작가\]/.test(b) ? tbd('채널 이름 · 작가') : esc(b); }
   function s19Topic(t) { var m = (t || '').match(/^\(주제\)\s*(.*)$/); return m ? tbd('제목 · 작가') + '<small class="vt-topic">주제: ' + esc(m[1]) + '</small>' : esc(t); }
