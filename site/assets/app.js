@@ -1174,10 +1174,16 @@
     if (id === HID_MEMO) return hidFlood(dev);
     if (id) return appBar(dev, '메모', href(dev, 'memo')) + noteView(POST[id]);
     var list = devPosts(dev, b).sort(byDate(1));
+    // 외골수: 숨긴 폴더로 가는 메모는 맨 위에 고정해 보이게 한다 (AI 테플 1차: 아무도 존재를 몰랐다)
+    var pin = '';
+    if (list.some(function (p) { return p.id === HID_MEMO; })) {
+      list = list.filter(function (p) { return p.id !== HID_MEMO; });
+      pin = '<li class="memo-pin"><a href="' + href(dev, 'memo', HID_MEMO) + '"><b>📌 🔒 (제목 없음)</b><p>열지 마.</p><em>' + ymd(POST[HID_MEMO].d) + '</em></a></li>';
+    }
     var extra = dev === 'S14' ? ['S1-FREE-038', 'S1-FREE-039'].filter(function (x) { return POST[x]; }).map(function (x) {
       return '<li><a href="' + href('S1', 'p', x) + '"><b>남은자리에 올린 글 · ' + esc(POST[x].t) + '</b><p>' + esc(excerpt(POST[x].x, 40)) + '</p><em>' + ymd(POST[x].d) + '</em></a></li>';
     }).join('') : '';
-    return appBar(dev, '메모') + '<ul class="d-notes">' + list.map(function (p) {
+    return appBar(dev, '메모') + '<ul class="d-notes">' + pin + list.map(function (p) {
       return '<li><a href="' + href(dev, 'memo', p.id) + '"><b>' + esc(p.t || '') + '</b><p>' + esc(excerpt(p.x, 40)) + '</p><em>' + ymd(p.d) + '</em></a></li>';
     }).join('') + extra + '</ul>';
   }

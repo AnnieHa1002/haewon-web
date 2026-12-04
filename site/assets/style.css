@@ -1342,3 +1342,4 @@ body.in-web #app { padding-top: 49px; }
   .bareum-case .dv .p-lock { padding-top: 48px; padding-bottom: 24px; }
   .w-lego .pl-form { padding: 10px 0 16px; }
 }
+.d-notes .memo-pin b { color: #b3261e; }
